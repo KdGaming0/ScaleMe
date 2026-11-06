@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "scaleme-testmod",
+  "version": "1.0.0",
+  "name": "ScaleMe Test Instance",
+  "description": "Dev-only test world for ScaleMe. Never shipped.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.github.kdgaming0.scaleme.testmod.ScaleMeTestMod"
+    ]
+  },
+  "depends": {
+    "scaleme": "*"
+  }
+}

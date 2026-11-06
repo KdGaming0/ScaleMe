@@ -1,0 +1,8 @@
+{
+  "key.category.scaleme-testmod.test": "ScaleMe Test",
+  "key.scaleme-testmod.next_scene": "Next scene",
+  "key.scaleme-testmod.previous_scene": "Previous scene",
+  "key.scaleme-testmod.next_group": "Next group",
+  "key.scaleme-testmod.previous_group": "Previous group",
+  "key.scaleme-testmod.rebuild": "Rebuild test world"
+}

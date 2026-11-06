@@ -1,0 +1,157 @@
+package com.github.kdgaming0.scaleme.testmod;
+
+import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.List;
+import java.util.Locale;
+
+// Drives a session: opens the world, builds it once chunks are loaded, then moves between scenes.
+final class TestRunner {
+    private static final int BUILD_DELAY_TICKS = 40;
+    private static final int LABEL_REFRESH_TICKS = 40;
+
+    private static final List<Scene> SCENES = TestScenes.all();
+
+    private static boolean titleScreenReached;
+    private static boolean worldOpened;
+    private static int ticksInWorld;
+    private static int sceneIndex;
+    private static Station currentStation;
+
+    private TestRunner() {}
+
+    static void onTitleScreen() {
+        titleScreenReached = true;
+    }
+
+    static void tick(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            ticksInWorld = 0;
+            if (titleScreenReached && !worldOpened && overlayGone(client)) {
+                worldOpened = true;
+                TestWorld.open(client);
+            }
+            return;
+        }
+
+        IntegratedServer server = client.getSingleplayerServer();
+        if (server == null) return;
+
+        ticksInWorld++;
+        if (ticksInWorld == 1) {
+            server.execute(() -> TestWorld.prepare(server));
+        }
+        if (ticksInWorld == BUILD_DELAY_TICKS) {
+            rebuild(client);
+            currentStation = null;
+            showScene(client, sceneIndex);
+        }
+        if (ticksInWorld <= BUILD_DELAY_TICKS) return;
+
+        while (TestKeys.NEXT_SCENE.consumeClick()) showScene(client, sceneIndex + 1);
+        while (TestKeys.PREVIOUS_SCENE.consumeClick()) showScene(client, sceneIndex - 1);
+        while (TestKeys.NEXT_GROUP.consumeClick()) showScene(client, groupStart(1));
+        while (TestKeys.PREVIOUS_GROUP.consumeClick()) showScene(client, groupStart(-1));
+        while (TestKeys.REBUILD.consumeClick()) rebuild(client);
+
+        if (ticksInWorld % LABEL_REFRESH_TICKS == 0) showLabel(client);
+        TestSmoke.tick(client, ticksInWorld);
+    }
+
+    static int sceneCount() {
+        return SCENES.size();
+    }
+
+    static Scene scene() {
+        return SCENES.get(sceneIndex);
+    }
+
+    static void showScene(Minecraft client, int index) {
+        sceneIndex = Math.floorMod(index, SCENES.size());
+        Scene scene = SCENES.get(sceneIndex);
+
+        TestConfig.reset();
+        scene.settings.run();
+        TestZone.set(scene.zone);
+        client.options.setCameraType(scene.camera);
+        if (scene.station != currentStation) teleport(client, scene.station);
+
+        // Only the current scene's text stays in chat, so it doesn't cover the view.
+        // The chat moved to Gui.hud in 26.2.
+        //? if >=26.2 {
+        client.gui.hud.getChat().clearMessages(false);
+        //?} else
+        //client.gui.getChat().clearMessages(false);
+        send(client, Component.literal(scene.expected).withStyle(ChatFormatting.WHITE), false);
+        showLabel(client);
+
+        // Hypixel code only exists on 1.21.9 and newer.
+        //? if >=1.21.9 {
+        if (scene.zone != HypixelLocation.Zone.OFF_HYPIXEL) TestZone.showNotice();
+        //?}
+    }
+
+    // The first scene of the next or previous group. From inside a group, going back lands on its own start.
+    private static int groupStart(int direction) {
+        int index = sceneIndex;
+        String group = SCENES.get(index).group;
+        if (direction > 0) {
+            while (index < SCENES.size() && SCENES.get(index).group.equals(group)) index++;
+            return index;
+        }
+        if (index > 0 && !SCENES.get(index - 1).group.equals(group)) {
+            index--;
+            group = SCENES.get(index).group;
+        }
+        while (index > 0 && SCENES.get(index - 1).group.equals(group)) index--;
+        return index;
+    }
+
+    private static void rebuild(Minecraft client) {
+        IntegratedServer server = client.getSingleplayerServer();
+        if (server != null) server.execute(() -> TestWorld.build(server));
+    }
+
+    private static void teleport(Minecraft client, Station station) {
+        currentStation = station;
+        IntegratedServer server = client.getSingleplayerServer();
+        if (server == null) return;
+
+        String command = String.format(Locale.ROOT, "tp %s %.1f %d -6.5 0 0",
+                client.player.getScoreboardName(), station.x() + 0.5D, TestWorld.FLOOR_Y);
+        server.execute(() -> TestWorld.command(server, command));
+    }
+
+    private static String label() {
+        Scene scene = SCENES.get(sceneIndex);
+        return "[" + (sceneIndex + 1) + "/" + SCENES.size() + "] " + scene.group + ": " + scene.name;
+    }
+
+    private static void showLabel(Minecraft client) {
+        send(client, Component.literal(label()).withStyle(ChatFormatting.YELLOW), true);
+    }
+
+    private static void send(Minecraft client, Component message, boolean actionBar) {
+        IntegratedServer server = client.getSingleplayerServer();
+        if (server == null) return;
+
+        String name = client.player.getScoreboardName();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayerByName(name);
+            if (player != null) player.sendSystemMessage(message, actionBar);
+        });
+    }
+
+    private static boolean overlayGone(Minecraft client) {
+        // The overlay moved to Gui in 26.2.
+        //? if >=26.2 {
+        return client.gui.overlay() == null;
+        //?} else
+        //return client.getOverlay() == null;
+    }
+}
