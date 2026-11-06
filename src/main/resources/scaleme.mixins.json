@@ -1,23 +1,23 @@
 {
   "required": true,
   "package": "com.github.kdgaming0.scaleme.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ArmorStandMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
+    "ArmorStandRendererMixin",
     "AvatarRendererMixin",
-    "CameraTypeMixin",
+    "EntityMixin",
     "EntityRenderDispatcherMixin",
-    "FirstPersonHandsAndItemsMixin",
+    "EntityRendererMixin",
+    "EntityRenderStateMixin",
+    "HudMixin",
     "ItemEntityRendererMixin",
-    "ItemInHandRendererMixin",
-    "LayerRenderStateMixin",
-    "LivingEntityMixin",
-    "LocalPlayerMixin",
     "LivingEntityRendererMixin",
-    "GuiMixin"
+    "MinecraftMixin"
   ]
 }

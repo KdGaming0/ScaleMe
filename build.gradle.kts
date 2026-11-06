@@ -14,9 +14,17 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_17
 }
 
+val excludedMixins = if (sc.current.parsed >= "1.21.2") emptyList() else listOf("ArmorStandRendererMixin", "EntityRenderStateMixin")
+
 // This can be used for publishing on Modrinth and Curseforge
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
     ?.asList().orEmpty().map { it.toString() }
+
+val testmod: SourceSet = sourceSets.create("testmod") {
+    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
+}
+val testInstanceDir = "runs/test/${sc.current.version}"
 
 repositories {
     mavenCentral()
@@ -36,38 +44,17 @@ repositories {
         }
     }
 
-    strictMaven(
-        "https://api.modrinth.com/maven",
-        "Modrinth",
-        "maven.modrinth"
-    )
+    strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
+    strictMaven("https://maven.daqem.com/releases", "DAQEM Studios Maven", "com.daqem.uilib")
+    strictMaven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1", "DevAuth", "me.djtheredstoner")
+    strictMaven("https://maven.azureaaron.net/releases", "AzureAaron Maven", "net.azureaaron")
+}
 
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = "DAQEM Studios Maven"
-                url = uri("https://maven.daqem.com/releases")
-            }
-        }
-        filter {
-            includeGroup("com.daqem.uilib")
-        }
-    }
-
-    maven {
-        url = uri("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
-    }
-
-    exclusiveContent {
-        forRepository {
-            maven {
-                url = uri("https://maven.azureaaron.net/releases")
-            }
-        }
-        filter {
-            includeGroup("net.azureaaron")
-        }
-    }
+val testCarpet: Configuration = if (sc.current.parsed >= "26.1") {
+    configurations.getByName(testmod.runtimeOnlyConfigurationName)
+} else {
+    loom.createRemapConfigurations(testmod)
+    configurations.getByName("modTestmodRuntimeOnly")
 }
 
 dependencies {
@@ -77,23 +64,38 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
 
-    // UI Lib: 1.21.11+ is published on DAQEM's maven; the 1.21.9/1.21.10 build (2.x, "<ver>-1.21.9")
-    // only exists on Modrinth, so it is resolved from there instead.
-    if (sc.current.parsed >= "1.21.11") {
-        modImplementation("com.daqem.uilib:uilib-fabric:${property("deps.uilib_version")}")
-    } else {
+    // UI Lib: 1.21.1 and 1.21.11+ are on DAQEM's maven; the 1.20.1 and 1.21.9/1.21.10 builds
+    // only exist on Modrinth, so they are resolved from there instead.
+    if (sc.current.version in listOf("1.20.1", "1.21.10")) {
         modImplementation("maven.modrinth:ui-lib:${property("deps.uilib_version")}")
+    } else {
+        // UI Lib's POM names an Architectury artifact that isn't on any configured repository;
+        // the runtime copy comes from Modrinth below.
+        modImplementation("com.daqem.uilib:uilib-fabric:${property("deps.uilib_version")}") {
+            exclude(group = "dev.architectury")
+        }
+    }
+
+    // Older UI Lib builds require Architectury at runtime
+    findProperty("deps.architectury_version")?.let {
+        modRuntimeOnly("maven.modrinth:architectury-api:$it")
     }
 
     modImplementation("maven.modrinth:midnightlib:${property("deps.midnightlib_version")}")
     include("maven.modrinth:midnightlib:${property("deps.midnightlib_version")}")
 
-    implementation("net.azureaaron:hm-api:${property("deps.hm_api_version")}")
-    include("net.azureaaron:hm-api:${property("deps.hm_api_version")}")
+    // Only versions that can join Hypixel declare hm-api
+    findProperty("deps.hm_api_version")?.let {
+        modImplementation("net.azureaaron:hm-api:$it")
+        include("net.azureaaron:hm-api:$it")
+    }
 
     modRuntimeOnly("maven.modrinth:resourcepackcached:${property("deps.rpc_version")}")
-    modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:1.2.2")
+    modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:${property("deps.devauth_version")}")
     modRuntimeOnly("maven.modrinth:modmenu:${property("deps.modmenu_version")}")
+
+    // Carpet's /player gives the test instance real-looking players and NPCs
+    testCarpet("maven.modrinth:carpet:${property("deps.carpet_version")}")
 }
 
 loom {
@@ -106,7 +108,21 @@ loom {
     runConfigs.all {
         ideConfigGenerated(true)
         vmArgs("-Dmixin.debug.export=true") // Exports transformed classes for debugging
-        runDir = "../../run" // Shares the run directory between versions
+        runDir = if (name == "testWorld") "../../$testInstanceDir" else "../../run" // Shares the run directory between versions
+    }
+
+    mods {
+        register("scaleme") { sourceSet(sourceSets.main.get()) }
+        register("scaleme-testmod") { sourceSet(testmod) }
+    }
+
+    runs {
+        register("testWorld") {
+            client()
+            source(testmod)
+            configName = "Test World"
+            findProperty("smoke")?.let { vmArg("-Dscaleme.test.smoke=true") }
+        }
     }
 }
 
@@ -130,26 +146,43 @@ tasks {
         }
 
         val props = buildMap {
-            register("id", "mod.id")
             register("name", "mod.name")
             register("version", "mod.version")
             register("minecraft", "mod.mc_compat")
             register("fabricloader", "deps.fabric_loader")
             register("midnightlib", "deps.midnightlib_version")
             register("fabric_api", "deps.fabric_api")
-            register("hm_api", "deps.hm_api_version")
             register("uilib", "deps.uilib_version")
         }
 
         filesMatching("fabric.mod.json") { expand(props) }
 
-        val mixinJava = "JAVA_${requiredJava.majorVersion}"
-        filesMatching("*.mixins.json") { expand("java" to mixinJava) }
+        val mixinLevel = "JAVA_${requiredJava.majorVersion}"
+        val excludedMixinLines = excludedMixins.map { "\"$it\"," }.toSet()
+        inputs.property("mixin_level", mixinLevel)
+        inputs.property("excluded_mixins", excludedMixins.joinToString(","))
+        filesMatching("*.mixins.json") {
+            filter { line -> line.takeUnless { it.trim() in excludedMixinLines }?.replace("\"JAVA_25\"", "\"$mixinLevel\"") }
+        }
     }
 
     jar {
-        from("LICENSE") {
+        from(rootProject.file("LICENSE")) {
             rename { fileName -> "${fileName}_${project.property("mod.id")}" }
+        }
+    }
+
+    named("build") { dependsOn(testmod.classesTaskName) }
+
+    // Starts each session from default settings, and skips the first-launch screens in a new instance.
+    matching { it.name == "runTestWorld" }.configureEach {
+        doFirst {
+            val instance = rootProject.file(testInstanceDir)
+            instance.resolve("config/scaleme.json").delete()
+            instance.resolve("options.txt").takeUnless(File::exists)?.run {
+                parentFile.mkdirs()
+                writeText("onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\n")
+            }
         }
     }
 
@@ -181,10 +214,15 @@ if (sc.current.version in compatibleVersions) {
         displayName.set("${property("mod.name")} v${property("mod.version")} for mc${sc.current.version}")
         version.set("v${property("mod.version")}-mc${sc.current.version}")
         changelog.set(publishChangelog)
-        type.set(STABLE)
+        val modVersion = property("mod.version").toString()
+        type.set(when {
+            "alpha" in modVersion -> ALPHA
+            "beta" in modVersion -> BETA
+            else -> STABLE
+        })
         modLoaders.add("fabric")
 
-        dryRun.set(providers.environmentVariable("MODRINTH_TOKEN").getOrNull() == null)
+        dryRun.set(listOf("MODRINTH_TOKEN", "CURSEFORGE_TOKEN").any { providers.environmentVariable(it).orNull == null })
 
         val modrinthId = providers.gradleProperty("publish.modrinth").orNull
         if (!modrinthId.isNullOrEmpty()) {

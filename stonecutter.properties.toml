@@ -1,22 +1,48 @@
 # See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
 mod.id = "scaleme"
 mod.name = "Scale Me"
-mod.group = "com.github.kd_gaming1"
-mod.version = "3.3.2"
+mod.version = "4.0.0-alpha.1"
 
-deps.fabric_loader = "0.19.5"
-loomx.loom_version = "1.18-SNAPSHOT"
+deps.fabric_loader = "0.20.1"
+deps.devauth_version = "1.2.2"
+loomx.loom_version = "1.19-SNAPSHOT"
+
+["1.20.1"]
+mod.mc_compat = ">=1.20 <=1.20.1"
+mod.mc_releases = ["1.20", "1.20.1"]
+
+deps.fabric_api = "0.92.12+1.20.1"
+deps.midnightlib_version = "1.9.3+1.20.1-fabric"
+deps.modmenu_version = "7.2.2"
+deps.uilib_version = "zTkzAdVf"
+deps.architectury_version = "9.2.14+fabric"
+deps.rpc_version = "G6oo5Ssu"
+deps.carpet_version = "K0Wj117C" # Modrinth version id, test instance only
+
+["1.21.1"]
+mod.mc_compat = ">=1.21 <=1.21.1"
+mod.mc_releases = ["1.21", "1.21.1"]
+
+deps.fabric_api = "0.116.17+1.21.1"
+deps.midnightlib_version = "1.10.0+1.21.1-fabric"
+deps.modmenu_version = "11.0.5"
+deps.uilib_version = "9.0.0"
+deps.architectury_version = "13.0.11+fabric"
+deps.rpc_version = "1.3.0-fabric"
+deps.carpet_version = "f2mvlGrg" # Modrinth version id, test instance only
 
 ["1.21.10"]
-mod.mc_compat = ">=1.21.9 <=1.21.10"
-mod.mc_releases = ["1.21.9", "1.21.10"]
+mod.mc_compat = "1.21.10"
+mod.mc_releases = ["1.21.10"]
 
 deps.fabric_api = "0.138.4+1.21.10"
 deps.midnightlib_version = "1.10.0+1.21.10-fabric"
 deps.hm_api_version = "1.0.1+1.21.2"
 deps.modmenu_version = "16.0.1"
 deps.uilib_version = "2.1.4-1.21.9"
+deps.architectury_version = "18.0.8+fabric"
 deps.rpc_version = "1.3.0-fabric"
+deps.carpet_version = "oiUqSOMA" # Modrinth version id, test instance only
 
 ["1.21.11"]
 mod.mc_compat = "1.21.11"
@@ -28,6 +54,7 @@ deps.hm_api_version = "1.0.1+1.21.2"
 deps.modmenu_version = "17.0.1"
 deps.uilib_version = "19.1.0"
 deps.rpc_version = "1.3.0-fabric"
+deps.carpet_version = "HzPcczDK" # Modrinth version id, test instance only
 
 ["26.1"]
 mod.mc_compat = "~26.1"
@@ -38,7 +65,8 @@ deps.midnightlib_version = "1.10.0+26.1-fabric"
 deps.hm_api_version = "1.0.3+26.1"
 deps.modmenu_version = "18.0.2"
 deps.uilib_version = "20.1.4"
-deps.rpc_version = "1.3.0-fabric"
+deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
+deps.carpet_version = "ygtmLbO3" # Modrinth version id, test instance only
 
 ["26.2"]
 mod.mc_compat = "~26.2"
@@ -49,7 +77,8 @@ deps.midnightlib_version = "1.10.0+26.2-fabric"
 deps.hm_api_version = "1.0.4+26.2"
 deps.modmenu_version = "20.0.3"
 deps.uilib_version = "21.1.2"
-deps.rpc_version = "1.3.0-fabric"
+deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
+deps.carpet_version = "bGrLxJ8v" # Modrinth version id, test instance only
 
 ["26.3"]
 mod.mc_compat = "~26.3"
@@ -60,4 +89,5 @@ deps.midnightlib_version = "1.10.0+26.3-fabric"
 deps.hm_api_version = "1.0.5+26.3"
 deps.modmenu_version = "21.0.0"
 deps.uilib_version = "22.1.0"
-deps.rpc_version = "1.3.0-fabric"
+deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
+deps.carpet_version = "yt9oDFOj" # Modrinth version id, test instance only

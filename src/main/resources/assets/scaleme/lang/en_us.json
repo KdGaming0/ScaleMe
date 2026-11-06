@@ -1,198 +1,79 @@
 {
-  "scaleme.midnightconfig.title": "ScaleMe",
+  "scaleme.midnightconfig.title": "Scale Me",
+  "scaleme.hypixel.limited": "Scale Me: Some of your custom scale settings have been limited here to keep things fair.",
+  "scaleme.hypixel.hide": "[Don't show again]",
+  "scaleme.hypixel.hidden": "Scale Me: This message won't show again. You can turn it back on in the mod settings.",
 
-  "scaleme.midnightconfig.category.hand_item": "Held Item",
-  "scaleme.midnightconfig.category.animation": "Swing Animation",
-  "scaleme.midnightconfig.category.scale": "Sizes",
+  "scaleme.midnightconfig.category.scale": "Entity Scale",
   "scaleme.midnightconfig.category.view": "Camera & Crosshair",
+  "scaleme.midnightconfig.category.other": "Other",
 
-  "scaleme.midnightconfig.handDesc": "How the item in your hand is drawn in first person. The three sections below are independent — turn ones you want. Options stay hidden until the section they belong to is on.",
+  "scaleme.midnightconfig.avatarScale": "§f§o────── Player Size ──────",
 
-  "scaleme.midnightconfig.armPosDesc": "§lHand Position§r — where your hand sits on screen",
+  "scaleme.midnightconfig.ownerScale": "Your Scale",
+  "scaleme.midnightconfig.ownerScale.tooltip": "How big your own character appears to you.",
 
-  "scaleme.midnightconfig.enableArmPositionOverride": "Custom Hand Position",
-  "scaleme.midnightconfig.enableArmPositionOverride.tooltip": "Moves the whole hand — arm and item together — to a new spot on screen.\n\nUse this first for big changes. Item Size & Angle then fine-tunes the item on top of wherever the hand ends up.",
+  "scaleme.midnightconfig.othersScale": "Other Players' Scale",
+  "scaleme.midnightconfig.othersScale.tooltip": "How big other players character appear to you.",
 
-  "scaleme.midnightconfig.armBaseX": "Hand Position — Left / Right",
-  "scaleme.midnightconfig.armBaseX.tooltip": "How far to the side your hand sits.\nVanilla: 0.56 · Lower moves it toward the centre of the screen.",
+  "scaleme.midnightconfig.npcScale": "NPC Scale",
+  "scaleme.midnightconfig.npcScale.tooltip": "How big player based NPCs on servers appear.",
 
-  "scaleme.midnightconfig.armBaseY": "Hand Position — Up / Down",
-  "scaleme.midnightconfig.armBaseY.tooltip": "How high your hand sits.\nVanilla: -0.52 · Higher raises the hand into view.",
+  "scaleme.midnightconfig.nameTags": "§f§o────── Name Tags ──────",
 
-  "scaleme.midnightconfig.armBaseZ": "Hand Position — Near / Far",
-  "scaleme.midnightconfig.armBaseZ.tooltip": "How far in front of you your hand sits.\nVanilla: -0.72 · Lower pushes it further away.",
+  "scaleme.midnightconfig.moveNameTagWithScale": "Move Name Tags With Scale",
+  "scaleme.midnightconfig.moveNameTagWithScale.tooltip": "Keeps name tags just above resized players, NPCs and dropped items.",
 
-  "scaleme.midnightconfig.armHeightScale": "Equip Dip Amount",
-  "scaleme.midnightconfig.armHeightScale.tooltip": "How far the hand dips down while an item is being raised or swapped.\nVanilla: -0.6 · Set to 0 to hold the item perfectly still during the equip animation.",
+  "scaleme.midnightconfig.splitNameTagScale": "Separate Name Tag Scales",
+  "scaleme.midnightconfig.splitNameTagScale.tooltip": "Gives each kind of name tag its own slider.",
 
-  "scaleme.midnightconfig.itemTransformDesc": "§lItem Size & Angle§r — adjusts the item only, not the arm",
+  "scaleme.midnightconfig.nameTagScale": "Name Tag Scale",
+  "scaleme.midnightconfig.nameTagScale.tooltip": "How big name tags appear.",
 
-  "scaleme.midnightconfig.enableItemTransformOverride": "Custom Item Size & Angle",
-  "scaleme.midnightconfig.enableItemTransformOverride.tooltip": "Resizes, nudges and rotates the item in your hand.\n\nApplied on top of Hand Position, so both can be used together. The arm itself is not affected.",
+  "scaleme.midnightconfig.ownerNameTagScale": "Your Name Tag Scale",
+  "scaleme.midnightconfig.ownerNameTagScale.tooltip": "How big your own name tag appears.",
 
-  "scaleme.midnightconfig.itemScale": "Item Size",
-  "scaleme.midnightconfig.itemScale.tooltip": "How big the item appears. 1.0 is normal size.",
+  "scaleme.midnightconfig.othersNameTagScale": "Other Players' Name Tag Scale",
+  "scaleme.midnightconfig.othersNameTagScale.tooltip": "How big other players' name tags appear.",
 
-  "scaleme.midnightconfig.itemTranslationX": "Item Offset — Left / Right",
-  "scaleme.midnightconfig.itemTranslationX.tooltip": "Nudges the item sideways. 0 leaves it where the hand puts it.",
+  "scaleme.midnightconfig.npcNameTagScale": "NPC Name Tag Scale",
+  "scaleme.midnightconfig.npcNameTagScale.tooltip": "How big NPC name tags appear.",
 
-  "scaleme.midnightconfig.itemTranslationY": "Item Offset — Up / Down",
-  "scaleme.midnightconfig.itemTranslationY.tooltip": "Nudges the item up or down. 0 leaves it where the hand puts it.",
+  "scaleme.midnightconfig.armorStandNameTagScale": "Armor Stand Name Tag Scale",
+  "scaleme.midnightconfig.armorStandNameTagScale.tooltip": "How big armor stand name tags appear. On servers floating text is often a armor stand nametag.",
 
-  "scaleme.midnightconfig.itemTranslationZ": "Item Offset — Near / Far",
-  "scaleme.midnightconfig.itemTranslationZ.tooltip": "Nudges the item toward or away from the camera. 0 leaves it where the hand puts it.",
+  "scaleme.midnightconfig.itemNameTagScale": "Dropped Item Name Tag Scale",
+  "scaleme.midnightconfig.itemNameTagScale.tooltip": "How big the name tags on dropped items appear.",
 
-  "scaleme.midnightconfig.itemRotationX": "Item Tilt",
-  "scaleme.midnightconfig.itemRotationX.tooltip": "Tips the item forward or back, like nodding.",
+  "scaleme.midnightconfig.otherNameTagScale": "Other Name Tag Scale",
+  "scaleme.midnightconfig.otherNameTagScale.tooltip": "How big name tags on everything else, such as named mobs, appear.",
 
-  "scaleme.midnightconfig.itemRotationY": "Item Turn",
-  "scaleme.midnightconfig.itemRotationY.tooltip": "Turns the item to face left or right.",
+  "scaleme.midnightconfig.Items": "§f§o────── Dropped Items ──────",
 
-  "scaleme.midnightconfig.itemRotationZ": "Item Roll",
-  "scaleme.midnightconfig.itemRotationZ.tooltip": "Rolls the item clockwise or counterclockwise.",
+  "scaleme.midnightconfig.droppedItemScale": "Dropped Item Scale",
+  "scaleme.midnightconfig.droppedItemScale.tooltip": "How big items lying on the ground appear.",
 
-  "scaleme.midnightconfig.offhandDesc": "§lOff-Hand§r — by default the off-hand mirrors everything above",
+  "scaleme.midnightconfig.viewSettings": "§f§o────── View Settings ──────",
 
-  "scaleme.midnightconfig.enableSeparateHandTransforms": "Give the Off-Hand Its Own Settings",
-  "scaleme.midnightconfig.enableSeparateHandTransforms.tooltip": "Lets the off-hand use different values from the main hand.\n\nWhen off, the off-hand simply copies the main hand.\nEach off-hand option below appears only once the matching main-hand section is also on.",
+  "scaleme.midnightconfig.perspectiveCycle": "Camera Views",
+  "scaleme.midnightconfig.perspectiveCycle.tooltip": "Which camera views the F5 rotation goes through.",
+  "scaleme.midnightconfig.enum.PerspectiveCycle.VANILLA": "All Views",
+  "scaleme.midnightconfig.enum.PerspectiveCycle.SKIP_FRONT": "Skip Front View",
+  "scaleme.midnightconfig.enum.PerspectiveCycle.SKIP_BACK": "Skip Back View",
 
-  "scaleme.midnightconfig.armBaseXOffhand": "Off-Hand Position — Left / Right",
-  "scaleme.midnightconfig.armBaseXOffhand.tooltip": "Off-hand version of Hand Position — Left / Right.\nVanilla: 0.56",
+  "scaleme.midnightconfig.thirdPersonCrosshair": "Crosshair in Third Person",
+  "scaleme.midnightconfig.thirdPersonCrosshair.tooltip": "Keeps the crosshair visible in the chosen third-person views.",
+  "scaleme.midnightconfig.enum.ThirdPersonCrosshair.OFF": "Off",
+  "scaleme.midnightconfig.enum.ThirdPersonCrosshair.BACK": "Back View",
+  "scaleme.midnightconfig.enum.ThirdPersonCrosshair.FRONT": "Front View",
+  "scaleme.midnightconfig.enum.ThirdPersonCrosshair.BOTH": "Both Views",
 
-  "scaleme.midnightconfig.armBaseYOffhand": "Off-Hand Position — Up / Down",
-  "scaleme.midnightconfig.armBaseYOffhand.tooltip": "Off-hand version of Hand Position — Up / Down.\nVanilla: -0.52",
+  "scaleme.midnightconfig.showOwnNameTag": "Show Your Own Name Tag",
+  "scaleme.midnightconfig.showOwnNameTag.tooltip": "Displays your own name above your head while in third person.",
 
-  "scaleme.midnightconfig.armBaseZOffhand": "Off-Hand Position — Near / Far",
-  "scaleme.midnightconfig.armBaseZOffhand.tooltip": "Off-hand version of Hand Position — Near / Far.\nVanilla: -0.72",
+  "scaleme.midnightconfig.hideOtherPlayers": "Hide Other Players",
+  "scaleme.midnightconfig.hideOtherPlayers.tooltip": "Stops other players from being drawn. Useful in crowded areas.\nNPCs stay visible.",
 
-  "scaleme.midnightconfig.armHeightScaleOffhand": "Off-Hand Equip Dip Amount",
-  "scaleme.midnightconfig.armHeightScaleOffhand.tooltip": "Off-hand version of Equip Dip Amount.\nVanilla: -0.6",
-
-  "scaleme.midnightconfig.itemScaleOffhand": "Off-Hand Item Size",
-  "scaleme.midnightconfig.itemScaleOffhand.tooltip": "Off-hand version of Item Size. 1.0 is normal size.",
-
-  "scaleme.midnightconfig.itemTranslationXOffhand": "Off-Hand Offset — Left / Right",
-  "scaleme.midnightconfig.itemTranslationXOffhand.tooltip": "Off-hand version of Item Offset — Left / Right.",
-
-  "scaleme.midnightconfig.itemTranslationYOffhand": "Off-Hand Offset — Up / Down",
-  "scaleme.midnightconfig.itemTranslationYOffhand.tooltip": "Off-hand version of Item Offset — Up / Down.",
-
-  "scaleme.midnightconfig.itemTranslationZOffhand": "Off-Hand Offset — Near / Far",
-  "scaleme.midnightconfig.itemTranslationZOffhand.tooltip": "Off-hand version of Item Offset — Near / Far.",
-
-  "scaleme.midnightconfig.itemRotationXOffhand": "Off-Hand Item Tilt",
-  "scaleme.midnightconfig.itemRotationXOffhand.tooltip": "Off-hand version of Item Tilt.",
-
-  "scaleme.midnightconfig.itemRotationYOffhand": "Off-Hand Item Turn",
-  "scaleme.midnightconfig.itemRotationYOffhand.tooltip": "Off-hand version of Item Turn.",
-
-  "scaleme.midnightconfig.itemRotationZOffhand": "Off-Hand Item Roll",
-  "scaleme.midnightconfig.itemRotationZOffhand.tooltip": "Off-hand version of Item Roll.",
-
-  "scaleme.midnightconfig.animDesc": "How your arm behaves when you attack or use an item.",
-
-  "scaleme.midnightconfig.enableSwordBlock": "Sword Blocking",
-  "scaleme.midnightconfig.enableSwordBlock.tooltip": "Hold right-click with a sword to enter a blocking pose, like pre-1.9.\n\nThis is a visual pose only. The keybind defaults to right mouse button and can be changed under Controls.",
-
-  "scaleme.midnightconfig.swingBasicsDesc": "§lSwing Behaviour§r — timing and steadiness",
-
-  "scaleme.midnightconfig.disableSwingAnimation": "Turn Off Swinging Entirely",
-  "scaleme.midnightconfig.disableSwingAnimation.tooltip": "Your arm stays completely still when you click.\n\nThis replaces every other option in this category, so the rest are hidden while it is on.",
-
-  "scaleme.midnightconfig.suppressRepeatedSwingAnimation": "Hide Repeated Swings While Holding Attack",
-  "scaleme.midnightconfig.suppressRepeatedSwingAnimation.tooltip": "Shows the first swing when you hold Attack, then stops later swings until you release the button.\n\nThis changes the visual animation only — attacking and mining continue normally.",
-
-  "scaleme.midnightconfig.holdRepeatedSwingsAtBottom": "Hold Repeated Swings at Bottom",
-  "scaleme.midnightconfig.holdRepeatedSwingsAtBottom.tooltip": "Keeps your arm in its deepest downward chop after the first swing finishes.\n\nTurn this off to let the arm return to its normal resting position instead.",
-
-  "scaleme.midnightconfig.swingAnimationSpeed": "Swing Speed",
-  "scaleme.midnightconfig.swingAnimationSpeed.tooltip": "How quickly the swing plays. 1.0 is normal speed, higher is faster.\n\nThis changes the animation only — it does not affect how fast you can actually attack or mine.",
-
-  "scaleme.midnightconfig.ignoreSwingSpeedEffects": "Keep Swing Speed Constant",
-  "scaleme.midnightconfig.ignoreSwingSpeedEffects.tooltip": "Haste and Mining Fatigue no longer speed up or slow down the animation.\n\nOn: the swing always runs at the Swing Speed set above.\nOff: Swing Speed multiplies whatever speed those effects would give you.",
-
-  "scaleme.midnightconfig.disableSwingBobbing": "Stop Item Bouncing While Swinging",
-  "scaleme.midnightconfig.disableSwingBobbing.tooltip": "Holds the item steady instead of letting it bounce with your attack cooldown.\n\nWhile on, this takes priority over the Equip Dip Amount setting in Held Item.",
-
-  "scaleme.midnightconfig.swingShapeDesc": "§lSwing Shape§r — the path the item travels",
-
-  "scaleme.midnightconfig.enableSwingOverride": "Custom Swing Shape",
-  "scaleme.midnightconfig.enableSwingOverride.tooltip": "Replaces the vanilla swing arc with your own.\n\nLeave off to keep the normal swing shape while still using the speed and bouncing options above. Every slider below lists its vanilla value, so you can rebuild the default at any time.",
-
-  "scaleme.midnightconfig.swingArcXAmount": "Downward Chop",
-  "scaleme.midnightconfig.swingArcXAmount.tooltip": "The main downward motion of the swing.\nVanilla: -80° · Closer to 0 gives a flatter, shorter swing.",
-
-  "scaleme.midnightconfig.swingArcYAmount": "Sideways Sweep",
-  "scaleme.midnightconfig.swingArcYAmount.tooltip": "How far the item sweeps across during the swing.\nVanilla: -20° · Negative sweeps left, positive sweeps right.",
-
-  "scaleme.midnightconfig.swingArcZAmount": "Sideways Tilt",
-  "scaleme.midnightconfig.swingArcZAmount.tooltip": "How much the item leans over as it swings.\nVanilla: -20°",
-
-  "scaleme.midnightconfig.swingPreRotationY": "Resting Angle",
-  "scaleme.midnightconfig.swingPreRotationY.tooltip": "The angle the item is turned to before the swing starts.\nVanilla: 45° · Lower keeps the item facing you more directly.",
-
-  "scaleme.midnightconfig.swingCounterRotation": "Return to Centre After Swinging",
-  "scaleme.midnightconfig.swingCounterRotation.tooltip": "Swings the item back toward the middle of the screen as the motion finishes. This is normal Minecraft behaviour.\n\nTurn off to hold the resting angle throughout, closer to how 1.8 looked.",
-
-  "scaleme.midnightconfig.swingArmXScale": "Lunge — Left / Right",
-  "scaleme.midnightconfig.swingArmXScale.tooltip": "How far the item drifts sideways mid-swing.\nVanilla: -0.4 · Set to 0 to remove the sideways drift.",
-
-  "scaleme.midnightconfig.swingArmYScale": "Lunge — Up / Down",
-  "scaleme.midnightconfig.swingArmYScale.tooltip": "How far the item drifts up and down mid-swing.\nVanilla: 0.2 · Set to 0 to remove the vertical drift.",
-
-  "scaleme.midnightconfig.swingArmZScale": "Lunge — Forward / Back",
-  "scaleme.midnightconfig.swingArmZScale.tooltip": "How far the item thrusts toward the screen mid-swing.\nVanilla: -0.2 · Set to 0 to remove the forward thrust.",
-
-  "scaleme.midnightconfig.swingArmXMultiplyBySide": "Mirror Lunge for the Off-Hand",
-  "scaleme.midnightconfig.swingArmXMultiplyBySide.tooltip": "Flips the sideways lunge for the off-hand so both hands mirror each other. This is normal Minecraft behaviour.\n\nTurn off to make both hands drift the same direction.",
-
-  "scaleme.midnightconfig.scaleDesc": "Sizes of players, NPCs and dropped items. Every slider here is independent — 1.0 means off, so nothing changes until you move one.",
-
-  "scaleme.midnightconfig.playerScale": "Your Size",
-  "scaleme.midnightconfig.playerScale.tooltip": "How big your own character appears. 1.0 = off.\n\nOnly changes what you see — other players still see you at normal size, and your first-person view is unaffected.",
-
-  "scaleme.midnightconfig.otherPlayersScale": "Other Players' Size",
-  "scaleme.midnightconfig.otherPlayersScale.tooltip": "How big other players appear to you. 1.0 = off.\n\nOn Hypixel this applies on SkyBlock only, so it can never give an advantage in PvP or minigames.",
-
-  "scaleme.midnightconfig.villagerNpcScale": "Villager Size",
-  "scaleme.midnightconfig.villagerNpcScale.tooltip": "How big villagers appear. 1.0 = off.",
-
-  "scaleme.midnightconfig.hypixelNpcScale": "Hypixel NPC Size",
-  "scaleme.midnightconfig.hypixelNpcScale.tooltip": "How big Hypixel NPCs appear. 1.0 = off.\n\nOnly works on Hypixel, and is always left at normal size inside Dungeons.",
-
-  "scaleme.midnightconfig.scaleNameTags": "Resize Name Tags Too",
-  "scaleme.midnightconfig.scaleNameTags.tooltip": "Name tags grow and shrink along with the entity instead of staying a fixed size.\n\nOnly matters when one of the size sliders above is in use.",
-
-  "scaleme.midnightconfig.groundItemDesc": "§lDropped Items§r",
-
-  "scaleme.midnightconfig.groundItemScale": "Dropped Item Size",
-  "scaleme.midnightconfig.groundItemScale.tooltip": "How big items lying on the ground appear. 1.0 = off.",
-
-  "scaleme.midnightconfig.viewDescription": "Crosshair visibility and third-person camera behaviour.",
-
-  "scaleme.midnightconfig.enableCrosshairInThirdPerson": "Crosshair in Third Person",
-  "scaleme.midnightconfig.enableCrosshairInThirdPerson.tooltip": "Keeps the crosshair visible when the camera is behind you.",
-
-  "scaleme.midnightconfig.enableCrosshairInThirdPersonFront": "Crosshair in Front View",
-  "scaleme.midnightconfig.enableCrosshairInThirdPersonFront.tooltip": "Keeps the crosshair visible when the camera faces you from the front.",
-
-  "scaleme.midnightconfig.disableSelfieCam": "Skip the Front View",
-  "scaleme.midnightconfig.disableSelfieCam.tooltip": "Removes the front-facing camera from the F5 rotation, so it cycles straight from behind-the-back back to first person.",
-
-  "scaleme.midnightconfig.showOwnNametagInThirdPerson": "Show Your Own Name Tag",
-  "scaleme.midnightconfig.showOwnNametagInThirdPerson.tooltip": "Displays your own name above your head while in third person.",
-
-  "scaleme.midnightconfig.hidePlayers": "Hide Other Players",
-  "scaleme.midnightconfig.hidePlayers.tooltip": "Stops other players from being drawn. Useful in crowded areas.\n\nYou are never hidden from yourself.",
-
-  "scaleme.midnightconfig.hidePlayersOnlyOnSkyblock": "Only Hide Them on SkyBlock",
-  "scaleme.midnightconfig.hidePlayersOnlyOnSkyblock.tooltip": "Limits hiding to Hypixel SkyBlock. Everywhere else, other players stay visible.",
-
-  "scaleme.midnightconfig.spacer1": "",
-  "scaleme.midnightconfig.spacer2": "",
-  "scaleme.midnightconfig.spacer3": "",
-  "scaleme.midnightconfig.spacer4": "",
-  "scaleme.midnightconfig.spacer5": "",
-  "scaleme.midnightconfig.spacer6": "",
-  "scaleme.midnightconfig.spacer7": ""
+  "scaleme.midnightconfig.showHypixelNotice": "Show Hypixel Limit Message",
+  "scaleme.midnightconfig.showHypixelNotice.tooltip": "Shows a chat message the first time your size settings are limited on Hypixel each time you connect."
 }

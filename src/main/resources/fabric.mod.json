@@ -2,16 +2,19 @@
   "schemaVersion": 1,
   "id": "scaleme",
   "version": "${version}",
-  "name": "ScaleMe",
-  "description": "Client-side player model scaling for Minecraft",
+  "name": "${name}",
+  "description": "Client-side player/item model scaling mod for Fabric.",
   "authors": ["Kd_Gaming1"],
   "contact": {},
   "license": "GNU General Public License v3.0",
   "icon": "assets/scaleme/icon.png",
   "environment": "client",
   "entrypoints": {
+    "main": [
+      "com.github.kdgaming0.scaleme.ScaleMe"
+    ],
     "client": [
-      "com.github.kd_gaming1.scaleme.ScaleMe"
+      "com.github.kdgaming0.scaleme.ScaleMeClient"
     ]
   },
   "mixins": [
