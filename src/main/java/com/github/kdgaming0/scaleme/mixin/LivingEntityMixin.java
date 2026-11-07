@@ -1,0 +1,65 @@
+package com.github.kdgaming0.scaleme.mixin;
+
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.SwingTiming;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+//? if >=26.3 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.world.item.component.SwingAnimation;
+//?} else {
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+*///?}
+
+@Mixin(LivingEntity.class)
+public abstract class LivingEntityMixin {
+
+    //? if >=26.3 {
+    @WrapOperation(
+            method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/LivingEntity$SwingState;startIfAble(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;I)Z"
+            )
+    )
+    private boolean scaleme$customSwing(LivingEntity.SwingState swingState, InteractionHand hand, SwingAnimation animation,
+                                        int vanillaTicks, Operation<Boolean> original) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self instanceof LocalPlayer)) return original.call(swingState, hand, animation, vanillaTicks);
+
+        if (ScaleMeConfig.customHandEnabled && ScaleMeConfig.finishSwingBeforeRestart) {
+            LivingEntity.SwingDescription current = self.getCurrentSwing();
+            if (current != null && current.hand() == hand && self.isSwinging()) return false;
+        }
+
+        return SwingTiming.start(self, hand, animation, vanillaTicks,
+                ticks -> original.call(swingState, hand, animation, ticks));
+    }
+    //?} else {
+    /*@ModifyReturnValue(method = "getCurrentSwingDuration()I", at = @At("RETURN"))
+    private int scaleme$customSwingDuration(int vanillaTicks) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self instanceof LocalPlayer)) return vanillaTicks;
+
+        InteractionHand hand = self.swingingArm == null ? InteractionHand.MAIN_HAND : self.swingingArm;
+        //? if >=1.21.11 {
+        float baseDuration = self.getItemInHand(hand).getSwingAnimation().duration();
+        //?} else
+        //float baseDuration = 6.0F;
+        return SwingTiming.durationTicks(self, hand, baseDuration, vanillaTicks);
+    }
+
+    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("HEAD"), cancellable = true)
+    private void scaleme$finishSwingFirst(InteractionHand hand, boolean updateSelf, CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self instanceof LocalPlayer) || !ScaleMeConfig.customHandEnabled || !ScaleMeConfig.finishSwingBeforeRestart) return;
+        if (self.swinging && self.swingingArm == hand) ci.cancel();
+    }
+    *///?}
+}

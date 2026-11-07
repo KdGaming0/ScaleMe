@@ -11,12 +11,17 @@
   "client": [
     "ArmorStandRendererMixin",
     "AvatarRendererMixin",
+    "CameraMixin",
     "EntityMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "EntityRenderStateMixin",
+    "FirstPersonHandsAndItemsMixin",
+    "FirstPersonHandsAndItemsRendererMixin",
+    "GameRendererMixin",
     "HudMixin",
     "ItemEntityRendererMixin",
+    "LivingEntityMixin",
     "LivingEntityRendererMixin",
     "MinecraftMixin"
   ]

@@ -14,7 +14,10 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_17
 }
 
-val excludedMixins = if (sc.current.parsed >= "1.21.2") emptyList() else listOf("ArmorStandRendererMixin", "EntityRenderStateMixin")
+val excludedMixins = buildList {
+    if (sc.current.parsed < "1.21.2") addAll(listOf("ArmorStandRendererMixin", "EntityRenderStateMixin"))
+    if (sc.current.parsed < "26.1") add("CameraMixin")
+}
 
 // This can be used for publishing on Modrinth and Curseforge
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
@@ -122,6 +125,7 @@ loom {
             source(testmod)
             configName = "Test World"
             findProperty("smoke")?.let { vmArg("-Dscaleme.test.smoke=true") }
+            findProperty("group")?.let { vmArg("-Dscaleme.test.group=$it") }
         }
     }
 }

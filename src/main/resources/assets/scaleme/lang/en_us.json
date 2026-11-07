@@ -5,6 +5,7 @@
   "scaleme.hypixel.hidden": "Scale Me: This message won't show again. You can turn it back on in the mod settings.",
 
   "scaleme.midnightconfig.category.scale": "Entity Scale",
+  "scaleme.midnightconfig.category.hand": "Hand",
   "scaleme.midnightconfig.category.view": "Camera & Crosshair",
   "scaleme.midnightconfig.category.other": "Other",
 
@@ -52,6 +53,104 @@
 
   "scaleme.midnightconfig.droppedItemScale": "Dropped Item Scale",
   "scaleme.midnightconfig.droppedItemScale.tooltip": "How big items lying on the ground appear.",
+
+  "scaleme.midnightconfig.heldItem": "§f§o────── Held Item ──────",
+
+  "scaleme.midnightconfig.customHandEnabled": "Custom Hand",
+  "scaleme.midnightconfig.customHandEnabled.tooltip": "Master switch for all first-person hand settings.",
+
+  "scaleme.midnightconfig.handFov": "Hand FOV",
+  "scaleme.midnightconfig.handFov.tooltip": "Field of view used to draw your hand, separate from the camera FOV.\nLower makes the hand look bigger and flatter, higher makes it smaller and more stretched. Vanilla is 70.",
+
+  "scaleme.midnightconfig.mainItemSize": "Size",
+  "scaleme.midnightconfig.mainItemX": "Left / Right (X)",
+  "scaleme.midnightconfig.mainItemX.tooltip": "Positive moves the item outward, away from the center of the screen.",
+  "scaleme.midnightconfig.mainItemY": "Up / Down (Y)",
+  "scaleme.midnightconfig.mainItemZ": "Forward / Back (Z)",
+  "scaleme.midnightconfig.mainItemZ.tooltip": "Positive moves the item away from you.",
+  "scaleme.midnightconfig.mainItemPitch": "Pitch (Tilt Forward / Back)",
+  "scaleme.midnightconfig.mainItemYaw": "Yaw (Turn Left / Right)",
+  "scaleme.midnightconfig.mainItemRoll": "Roll (Twist)",
+
+  "scaleme.midnightconfig.keepItemTransformWhileUsing": "Keep Position While Using Items",
+  "scaleme.midnightconfig.keepItemTransformWhileUsing.tooltip": "When off, eating, drinking, bows, shields and other use animations use the vanilla position.",
+
+  "scaleme.midnightconfig.offHand": "§f§o────── Off-Hand ──────",
+
+  "scaleme.midnightconfig.offHandSamePosition": "Same Position as Main Hand",
+  "scaleme.midnightconfig.offHandSamePosition.tooltip": "Uses the main hand values, mirrored to the other side.",
+
+  "scaleme.midnightconfig.offItemSize": "Off-Hand Size",
+  "scaleme.midnightconfig.offItemX": "Off-Hand Left / Right (X)",
+  "scaleme.midnightconfig.offItemY": "Off-Hand Up / Down (Y)",
+  "scaleme.midnightconfig.offItemZ": "Off-Hand Forward / Back (Z)",
+  "scaleme.midnightconfig.offItemPitch": "Off-Hand Pitch",
+  "scaleme.midnightconfig.offItemYaw": "Off-Hand Yaw",
+  "scaleme.midnightconfig.offItemRoll": "Off-Hand Roll",
+
+  "scaleme.midnightconfig.emptyHand": "§f§o────── Empty Hand ──────",
+
+  "scaleme.midnightconfig.emptyHandSize": "Empty Hand Size",
+  "scaleme.midnightconfig.emptyHandX": "Empty Hand Left / Right (X)",
+  "scaleme.midnightconfig.emptyHandY": "Empty Hand Up / Down (Y)",
+  "scaleme.midnightconfig.emptyHandZ": "Empty Hand Forward / Back (Z)",
+
+  "scaleme.midnightconfig.handAnimation": "§f§o────── Animation ──────",
+
+  "scaleme.midnightconfig.mainEquipAnimation": "Equip Animation (%)",
+  "scaleme.midnightconfig.mainEquipAnimation.tooltip": "How far the hand dips when switching items, using items or during the attack cooldown.\n0% turns all dipping off.",
+
+  "scaleme.midnightconfig.lowerOnAttackCooldown": "Lower on Attack Cooldown",
+  "scaleme.midnightconfig.lowerOnAttackCooldown.tooltip": "Lets the item dip after each attack while the cooldown recharges.",
+
+  "scaleme.midnightconfig.mainLowerAfterUse": "Lower After Using an Item",
+  "scaleme.midnightconfig.mainLowerAfterUse.tooltip": "Lets the item dip after using it, for example throwing an ender pearl.",
+
+  "scaleme.midnightconfig.mainSwingStyle": "Swing Style",
+  "scaleme.midnightconfig.mainSwingStyle.tooltip": "Item Default uses whatever the item normally does, like Stab for spears.",
+  "scaleme.midnightconfig.enum.SwingStyle.ITEM_DEFAULT": "Item Default",
+  "scaleme.midnightconfig.enum.SwingStyle.WHACK": "Whack",
+  "scaleme.midnightconfig.enum.SwingStyle.STAB": "Stab",
+  "scaleme.midnightconfig.enum.SwingStyle.NONE": "None",
+
+  "scaleme.midnightconfig.mainSwingSpeed": "Swing Speed (%)",
+  "scaleme.midnightconfig.mainSwingSpeed.tooltip": "How fast the swing animation plays. 0% turns the swing animation off. Only visual: attack speed and cooldown are not changed.",
+
+  "scaleme.midnightconfig.mainIgnoreHaste": "Ignore Haste",
+  "scaleme.midnightconfig.mainIgnoreHaste.tooltip": "Haste no longer speeds up the swing animation.",
+
+  "scaleme.midnightconfig.mainIgnoreMiningFatigue": "Ignore Mining Fatigue",
+  "scaleme.midnightconfig.mainIgnoreMiningFatigue.tooltip": "Mining Fatigue no longer slows down the swing animation.",
+
+  "scaleme.midnightconfig.mainSwingStrength": "Swing Strength (%)",
+  "scaleme.midnightconfig.mainSwingStrength.tooltip": "How far the item rotates when swinging. 0% keeps it pointing forward.",
+
+  "scaleme.midnightconfig.mainSwingMovement": "Swing Movement (%)",
+  "scaleme.midnightconfig.mainSwingMovement.tooltip": "How far the item moves across the screen when swinging.",
+
+  "scaleme.midnightconfig.finishSwingBeforeRestart": "Finish Swing Before Restarting",
+  "scaleme.midnightconfig.finishSwingBeforeRestart.tooltip": "Clicking during a swing no longer restarts it halfway. The other hand can still swing meanwhile.",
+
+  "scaleme.midnightconfig.offHandSameAnimation": "Off-Hand Same Animation as Main Hand",
+  "scaleme.midnightconfig.offHandSameAnimation.tooltip": "Uses the main hand animation settings for the off-hand.",
+
+  "scaleme.midnightconfig.offEquipAnimation": "Off-Hand Equip Animation (%)",
+  "scaleme.midnightconfig.offLowerAfterUse": "Off-Hand Lower After Using an Item",
+
+  "scaleme.midnightconfig.offSwingStyle": "Off-Hand Swing Style",
+  "scaleme.midnightconfig.offSwingSpeed": "Off-Hand Swing Speed (%)",
+  "scaleme.midnightconfig.offIgnoreHaste": "Off-Hand Ignore Haste",
+  "scaleme.midnightconfig.offIgnoreMiningFatigue": "Off-Hand Ignore Mining Fatigue",
+  "scaleme.midnightconfig.offSwingStrength": "Off-Hand Swing Strength (%)",
+  "scaleme.midnightconfig.offSwingMovement": "Off-Hand Swing Movement (%)",
+
+  "scaleme.midnightconfig.handMovement": "§f§o────── Movement ──────",
+
+  "scaleme.midnightconfig.handSway": "Hand Sway (%)",
+  "scaleme.midnightconfig.handSway.tooltip": "How much the hand lags behind when you turn.",
+
+  "scaleme.midnightconfig.handBobbing": "Hand Bobbing",
+  "scaleme.midnightconfig.handBobbing.tooltip": "Bobs the hand while walking. Camera bobbing is not affected.",
 
   "scaleme.midnightconfig.viewSettings": "§f§o────── View Settings ──────",
 

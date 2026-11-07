@@ -5,6 +5,7 @@ import eu.midnightdust.lib.config.MidnightConfig;
 @SuppressWarnings("unused")
 public class ScaleMeConfig extends MidnightConfig {
     public static final String SCALE = "scale";
+    public static final String HAND = "hand";
     public static final String VIEW = "view";
     public static final String OTHER = "other";
 
@@ -63,6 +64,170 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
     public static float droppedItemScale = 1.0f;
 
+    @Comment(category = HAND, centered = true)
+    public static Comment heldItem;
+
+    @Entry(category = HAND)
+    public static boolean customHandEnabled = false;
+
+    @Entry(category = HAND, isSlider = true, min = 30, max = 110)
+    public static int handFov = 70;
+
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float mainItemSize = 1.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float mainItemX = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float mainItemY = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float mainItemZ = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -180.0f, max = 180.0f, precision = 1)
+    public static float mainItemPitch = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -180.0f, max = 180.0f, precision = 1)
+    public static float mainItemYaw = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -180.0f, max = 180.0f, precision = 1)
+    public static float mainItemRoll = 0.0f;
+
+    @Entry(category = HAND)
+    public static boolean keepItemTransformWhileUsing = false;
+
+    @Comment(category = HAND, centered = true)
+    public static Comment offHand;
+
+    @Entry(category = HAND)
+    public static boolean offHandSamePosition = true;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float offItemSize = 1.0f;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float offItemX = 0.0f;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float offItemY = 0.0f;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float offItemZ = 0.0f;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = -180.0f, max = 180.0f, precision = 1)
+    public static float offItemPitch = 0.0f;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = -180.0f, max = 180.0f, precision = 1)
+    public static float offItemYaw = 0.0f;
+
+    @Condition(requiredOption = "offHandSamePosition", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = -180.0f, max = 180.0f, precision = 1)
+    public static float offItemRoll = 0.0f;
+
+    @Comment(category = HAND, centered = true)
+    public static Comment emptyHand;
+
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float emptyHandSize = 1.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float emptyHandX = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float emptyHandY = 0.0f;
+
+    @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
+    public static float emptyHandZ = 0.0f;
+
+    @Comment(category = HAND, centered = true)
+    public static Comment handAnimation;
+
+    @Entry(category = HAND, isSlider = true, min = 0, max = 100)
+    public static int mainEquipAnimation = 100;
+
+    @Entry(category = HAND)
+    public static boolean lowerOnAttackCooldown = true;
+
+    @Entry(category = HAND)
+    public static boolean mainLowerAfterUse = true;
+
+    // Swing types were added in 1.21.11.
+    //? if >=1.21.11 {
+    @Entry(category = HAND)
+    public static SwingStyle mainSwingStyle = SwingStyle.ITEM_DEFAULT;
+    //?}
+
+    @Entry(category = HAND, isSlider = true, min = 0, max = 300)
+    public static int mainSwingSpeed = 100;
+
+    @Entry(category = HAND)
+    public static boolean mainIgnoreHaste = false;
+
+    @Entry(category = HAND)
+    public static boolean mainIgnoreMiningFatigue = false;
+
+    @Entry(category = HAND, isSlider = true, min = 0, max = 200)
+    public static int mainSwingStrength = 100;
+
+    @Entry(category = HAND, isSlider = true, min = 0, max = 200)
+    public static int mainSwingMovement = 100;
+
+    @Entry(category = HAND)
+    public static boolean finishSwingBeforeRestart = false;
+
+    @Entry(category = HAND)
+    public static boolean offHandSameAnimation = true;
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0, max = 100)
+    public static int offEquipAnimation = 100;
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND)
+    public static boolean offLowerAfterUse = true;
+
+    //? if >=1.21.11 {
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND)
+    public static SwingStyle offSwingStyle = SwingStyle.ITEM_DEFAULT;
+    //?}
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0, max = 300)
+    public static int offSwingSpeed = 100;
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND)
+    public static boolean offIgnoreHaste = false;
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND)
+    public static boolean offIgnoreMiningFatigue = false;
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0, max = 200)
+    public static int offSwingStrength = 100;
+
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0, max = 200)
+    public static int offSwingMovement = 100;
+
+    @Comment(category = HAND, centered = true)
+    public static Comment handMovement;
+
+    @Entry(category = HAND, isSlider = true, min = 0, max = 100)
+    public static int handSway = 100;
+
+    @Entry(category = HAND)
+    public static boolean handBobbing = true;
+
     @Comment(category = VIEW, centered = true)
     public static Comment viewSettings;
 
@@ -81,6 +246,9 @@ public class ScaleMeConfig extends MidnightConfig {
     public enum PerspectiveCycle {VANILLA, SKIP_FRONT, SKIP_BACK}
 
     public enum ThirdPersonCrosshair {OFF, BACK, FRONT, BOTH}
+
+    //? if >=1.21.11
+    public enum SwingStyle {ITEM_DEFAULT, WHACK, STAB, NONE}
 
     @Entry(category = OTHER)
     public static boolean showHypixelNotice = true;

@@ -16,6 +16,11 @@ stonecutter parameters {
                 "Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V"
             )
         }
+        string(current.parsed < "26.2") {
+            // In the hand mixins: ItemInHandRenderer's render methods became submit... in 26.2
+            replace("submitArmWithItem", "renderArmWithItem")
+            replace("submitHandsWithItems", "renderHandsWithItems")
+        }
         string(current.parsed < "26.1") {
             // CameraRenderState moved into the .state.level package in 26.1
             replace(
