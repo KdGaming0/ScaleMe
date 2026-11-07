@@ -12,6 +12,9 @@ public final class Scene {
     final Runnable settings;
     CameraType camera = CameraType.FIRST_PERSON;
     HypixelLocation.Zone zone = HypixelLocation.Zone.OFF_HYPIXEL;
+    String mainHand = "air";
+    String offHand = "air";
+    String[] effects = new String[0];
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
         this.group = group;
@@ -23,6 +26,19 @@ public final class Scene {
 
     public Scene camera(CameraType camera) {
         this.camera = camera;
+        return this;
+    }
+
+    // Item ids for the player's hands, such as "iron_sword". Hands are empty otherwise.
+    public Scene hands(String mainHand, String offHand) {
+        this.mainHand = mainHand;
+        this.offHand = offHand;
+        return this;
+    }
+
+    // Effect ids to give the player, such as "haste". Effects are cleared otherwise.
+    public Scene effects(String... effects) {
+        this.effects = effects;
         return this;
     }
 

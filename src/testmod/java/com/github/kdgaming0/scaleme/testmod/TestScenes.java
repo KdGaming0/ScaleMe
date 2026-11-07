@@ -113,6 +113,8 @@ public final class TestScenes {
                 "Look up, then turn slowly sideways until the stands leave the screen. Their wide tags must not pop out while any part is visible.",
                 () -> ScaleMeConfig.nameTagScale = 5.0F));
 
+        addHandScenes(s);
+
         s.add(new Scene("View", "Skip front view", PLAYERS,
                 "Press F5 a few times: first person, then back view, with no front view.",
                 () -> ScaleMeConfig.perspectiveCycle = ScaleMeConfig.PerspectiveCycle.SKIP_FRONT));
@@ -137,7 +139,7 @@ public final class TestScenes {
                 "Notch is gone, while the NPC and you are still visible.",
                 () -> ScaleMeConfig.hideOtherPlayers = true).camera(BACK));
         s.add(new Scene("View", "Config menu", PLAYERS,
-                "Type /scaleme: the config menu opens with its Scale and View tabs. Also check the Mod Menu config button.", () -> {}));
+                "Type /scaleme: the config menu opens with its Entity Scale, Hand, Camera & Crosshair and Other tabs. Also check the Mod Menu config button.", () -> {}));
 
         // Hypixel code only exists on 1.21.9 and newer.
         //? if >=1.21.9 {
@@ -145,6 +147,223 @@ public final class TestScenes {
         //?}
 
         return s;
+    }
+
+    // First-person hand scenes. Each one turns on the custom hand settings, apart from the vanilla comparisons.
+    // Spear and swing style scenes only exist where the game has them (1.21.11 and newer).
+    private static void addHandScenes(List<Scene> s) {
+        String sword = "iron_sword";
+        //? if >=1.21.11
+        String spear = "iron_spear";
+        String shield = "shield";
+        String stone = "stone";
+
+        // Position
+        s.add(new Scene("Hand", "Baseline", PLAYERS,
+                "Sword in the right hand, shield in the left, both in the vanilla spot. Click: a normal vanilla swing.",
+                () -> {}).hands(sword, shield));
+        s.add(new Scene("Hand", "Custom hand off", PLAYERS,
+                "Every hand setting is changed but Custom Hand is off: everything looks and swings exactly like the baseline.", () -> {
+                    ScaleMeConfig.handFov = 40;
+                    ScaleMeConfig.mainItemSize = 2.0F;
+                    ScaleMeConfig.mainItemX = 0.5F;
+                    ScaleMeConfig.mainItemRoll = 90.0F;
+                    ScaleMeConfig.mainSwingSpeed = 0;
+                    ScaleMeConfig.handSway = 0;
+                    ScaleMeConfig.handBobbing = false;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Item size and sideways", PLAYERS,
+                "The sword and the shield are both larger and moved outward, mirrored.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemSize = 1.5F;
+                    ScaleMeConfig.mainItemX = 0.3F;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Item height and depth", PLAYERS,
+                "The sword and the shield both sit higher and further from you than in the baseline.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemY = 0.3F;
+                    ScaleMeConfig.mainItemZ = 0.4F;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Item rotation", PLAYERS,
+                "The sword is tilted forward, turned and rolled. The shield is turned the mirrored way.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemPitch = 30.0F;
+                    ScaleMeConfig.mainItemYaw = 45.0F;
+                    ScaleMeConfig.mainItemRoll = 45.0F;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Separate off-hand position", PLAYERS,
+                "The sword is in the vanilla spot. The shield is half size, lower and rolled.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.offHandSamePosition = false;
+                    ScaleMeConfig.offItemSize = 0.5F;
+                    ScaleMeConfig.offItemY = -0.2F;
+                    ScaleMeConfig.offItemRoll = 45.0F;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Vanilla position while using", PLAYERS,
+                "The shield is moved up. Hold right-click: the shield blocks from its vanilla spot, and goes back up when you let go.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemY = 0.3F;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Keep position while using", PLAYERS,
+                "The shield is moved up. Hold right-click: the shield blocks from the moved-up spot.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemY = 0.3F;
+                    ScaleMeConfig.keepItemTransformWhileUsing = true;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Empty hand", PLAYERS,
+                "Your bare right arm is larger than vanilla, higher and closer to the middle of the screen.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.emptyHandSize = 1.5F;
+                    ScaleMeConfig.emptyHandX = -0.2F;
+                    ScaleMeConfig.emptyHandY = 0.2F;
+                }));
+        s.add(new Scene("Hand", "Hand field of view", PLAYERS,
+                "The sword and shield look zoomed in compared with the baseline. The world view is unchanged.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.handFov = 40;
+                }).hands(sword, shield));
+
+        // Dips
+        s.add(new Scene("Hand", "No equip dip", PLAYERS,
+                "Scroll the hotbar: the sword appears and disappears with no dip.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainEquipAnimation = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "No dip on attack cooldown", PLAYERS,
+                "Click: the sword swings but doesn't dip down afterwards while the attack recharges.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.lowerOnAttackCooldown = false;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "No dip after use", PLAYERS,
+                "Right-click the floor with the stone in your right hand: it is placed and the hand doesn't dip.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainLowerAfterUse = false;
+                }).hands(stone, shield));
+
+        // Swing style. Swing types and spears were added in 1.21.11.
+        //? if >=1.21.11 {
+        s.add(new Scene("Hand", "Spear, vanilla", PLAYERS,
+                "Click with the spear: a vanilla stab.",
+                () -> {}).hands(spear, shield));
+        s.add(new Scene("Hand", "Whack style", PLAYERS,
+                "Click with the spear: it swings like a sword instead of stabbing.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingStyle = ScaleMeConfig.SwingStyle.WHACK;
+                }).hands(spear, shield));
+        s.add(new Scene("Hand", "Stab style", PLAYERS,
+                "Click with the sword: it stabs forward like a spear instead of swinging.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingStyle = ScaleMeConfig.SwingStyle.STAB;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "No swing style", PLAYERS,
+                "Click with the sword: it doesn't swing at all, and hits still land.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingStyle = ScaleMeConfig.SwingStyle.NONE;
+                }).hands(sword, shield));
+        //?}
+
+        // Swing timing
+        s.add(new Scene("Hand", "Slow swing", PLAYERS,
+                "Click: the swing takes about twice as long and plays smoothly, without jumps.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingSpeed = 50;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Swing off", PLAYERS,
+                "Click: the sword doesn't move at all. Hitting still works.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingSpeed = 0;
+                }).hands(sword, shield));
+        // Before 26.3 both hands share one swing, so the off hand can only take over in the second half of a swing.
+        s.add(new Scene("Hand", "Finish swing, other hand", PLAYERS,
+                //? if >=26.3 {
+                "Click fast: each slow sword swing finishes before the next starts. Right-click the floor mid-swing: the left hand still swings.",
+                //?} else
+                //"Click fast: each slow sword swing finishes before the next starts. Right-click the floor late in a swing: the left hand takes over and swings.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.finishSwingBeforeRestart = true;
+                    ScaleMeConfig.mainSwingSpeed = 25;
+                }).hands(sword, stone));
+        s.add(new Scene("Hand", "Haste and Fatigue, vanilla", PLAYERS,
+                "With Haste and Mining Fatigue, click: the swing is faster than normal, because Haste wins.",
+                () -> {}).hands(sword, shield).effects("haste", "mining_fatigue"));
+        s.add(new Scene("Hand", "Ignore Haste with Fatigue", PLAYERS,
+                "With Haste and Mining Fatigue, click: the swing is normal speed, neither faster nor slowed by Fatigue.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainIgnoreHaste = true;
+                }).hands(sword, shield).effects("haste", "mining_fatigue"));
+        s.add(new Scene("Hand", "Mining Fatigue, vanilla", PLAYERS,
+                "With Mining Fatigue, click: the swing is clearly slower than normal.",
+                () -> {}).hands(sword, shield).effects("mining_fatigue"));
+        s.add(new Scene("Hand", "Ignore Mining Fatigue", PLAYERS,
+                "With Mining Fatigue, click: the swing is normal speed.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainIgnoreMiningFatigue = true;
+                }).hands(sword, shield).effects("mining_fatigue"));
+
+        // Swing shape
+        s.add(new Scene("Hand", "No swing turn", PLAYERS,
+                "Click: the sword moves forward and back without turning.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingStrength = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "No swing movement", PLAYERS,
+                "Click: the sword turns in place without moving.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingMovement = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Strong swing", PLAYERS,
+                "Click: the sword turns about twice as far as vanilla, with the same timing.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingStrength = 200;
+                }).hands(sword, shield));
+        //? if >=1.21.11 {
+        s.add(new Scene("Hand", "Stab without turn", PLAYERS,
+                "Click with the spear: it stabs straight forward, with no tilt during the stab.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingStrength = 0;
+                }).hands(spear, shield));
+        //?}
+
+        // Off-hand animation, kept apart from the main hand
+        s.add(new Scene("Hand", "Off-hand swing off", PLAYERS,
+                "Click: the sword swings. Right-click the floor with the stone: it is placed, and the left hand doesn't swing.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.offHandSameAnimation = false;
+                    ScaleMeConfig.offSwingSpeed = 0;
+                }).hands(sword, stone));
+        s.add(new Scene("Hand", "Off-hand animation apart", PLAYERS,
+                //? if >=1.21.11 {
+                "Click: a normal sword swing. Right-click the floor with the stone: the left hand stabs with no turn and doesn't dip after placing.",
+                //?} else
+                //"Click: a normal sword swing. Right-click the floor with the stone: the left hand swings with no turn and doesn't dip after placing.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.offHandSameAnimation = false;
+                    //? if >=1.21.11
+                    ScaleMeConfig.offSwingStyle = ScaleMeConfig.SwingStyle.STAB;
+                    ScaleMeConfig.offSwingStrength = 0;
+                    ScaleMeConfig.offLowerAfterUse = false;
+                }).hands(sword, stone));
+        s.add(new Scene("Hand", "Main-hand animation only", PLAYERS,
+                "The main hand has a slow, strong swing, but the off hand is kept apart. Right-click the floor with the stone: a normal left-hand swing.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.offHandSameAnimation = false;
+                    ScaleMeConfig.mainSwingSpeed = 50;
+                    ScaleMeConfig.mainSwingStrength = 200;
+                }).hands(sword, stone));
+
+        // Movement
+        s.add(new Scene("Hand", "No sway", PLAYERS,
+                "Turn quickly: the hand stays fixed on screen instead of lagging behind.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.handSway = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "No bobbing", PLAYERS,
+                "Walk: the hand doesn't bob, but the view still does.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.handBobbing = false;
+                }).hands(sword, shield));
     }
 
     //? if >=1.21.9 {

@@ -6,7 +6,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -15,7 +18,8 @@ final class TestRunner {
     private static final int BUILD_DELAY_TICKS = 40;
     private static final int LABEL_REFRESH_TICKS = 40;
 
-    private static final List<Scene> SCENES = TestScenes.all();
+    private static final Logger LOGGER = LoggerFactory.getLogger("ScaleMe Test");
+    private static final List<Scene> SCENES = selectedScenes();
 
     private static boolean titleScreenReached;
     private static boolean worldOpened;
@@ -24,6 +28,26 @@ final class TestRunner {
     private static Station currentStation;
 
     private TestRunner() {}
+
+    // -Pgroup=Hand (or a comma-separated list) keeps only those groups. Unknown names keep every scene.
+    private static List<Scene> selectedScenes() {
+        List<Scene> all = TestScenes.all();
+        String option = System.getProperty("scaleme.test.group", "").trim();
+        if (option.isEmpty()) return all;
+
+        List<String> groups = new ArrayList<>();
+        for (String group : option.split(",")) groups.add(group.trim().toLowerCase(Locale.ROOT));
+
+        List<Scene> selected = new ArrayList<>();
+        for (Scene scene : all) {
+            if (groups.contains(scene.group.toLowerCase(Locale.ROOT))) selected.add(scene);
+        }
+        if (selected.isEmpty()) {
+            LOGGER.warn("No test scenes in group(s) '{}', showing all scenes", option);
+            return all;
+        }
+        return selected;
+    }
 
     static void onTitleScreen() {
         titleScreenReached = true;
@@ -80,6 +104,7 @@ final class TestRunner {
         TestZone.set(scene.zone);
         client.options.setCameraType(scene.camera);
         if (scene.station != currentStation) teleport(client, scene.station);
+        equip(client, scene);
 
         // Only the current scene's text stays in chat, so it doesn't cover the view.
         // The chat moved to Gui.hud in 26.2.
@@ -125,6 +150,21 @@ final class TestRunner {
         String command = String.format(Locale.ROOT, "tp %s %.1f %d -6.5 0 0",
                 client.player.getScoreboardName(), station.x() + 0.5D, TestWorld.FLOOR_Y);
         server.execute(() -> TestWorld.command(server, command));
+    }
+
+    private static void equip(Minecraft client, Scene scene) {
+        IntegratedServer server = client.getSingleplayerServer();
+        if (server == null) return;
+
+        String name = client.player.getScoreboardName();
+        server.execute(() -> {
+            TestWorld.command(server, "item replace entity " + name + " weapon.mainhand with " + scene.mainHand);
+            TestWorld.command(server, "item replace entity " + name + " weapon.offhand with " + scene.offHand);
+            TestWorld.command(server, "effect clear " + name);
+            for (String effect : scene.effects) {
+                TestWorld.command(server, "effect give " + name + " " + effect + " infinite 1 true");
+            }
+        });
     }
 
     private static String label() {
