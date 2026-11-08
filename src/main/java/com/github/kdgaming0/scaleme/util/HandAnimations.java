@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.world.InteractionHand;
+
 //? if >=1.21.11
 import net.minecraft.world.item.SwingAnimationType;
 

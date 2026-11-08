@@ -12,6 +12,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+
+import java.util.function.Consumer;
+
 //? if >=26.3 {
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -36,8 +39,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 //import net.minecraft.client.renderer.MultiBufferSource;
 //? if >=1.21.11
 import net.minecraft.world.item.SwingAnimationType;
-
-import java.util.function.Consumer;
 
 //? if >=26.3 {
 @Mixin(FirstPersonHandsAndItemsRenderer.class)

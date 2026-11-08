@@ -3,13 +3,14 @@ package com.github.kdgaming0.scaleme.util;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+
 //? if >=26.3 {
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 //?} else
 //import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.HumanoidArm;
 
 public final class HeldItemTransform {
     private HeldItemTransform() {

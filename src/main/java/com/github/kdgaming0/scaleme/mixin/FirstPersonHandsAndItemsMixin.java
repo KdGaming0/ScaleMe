@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 //? if >=26.3 {
 import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -30,7 +31,7 @@ public abstract class FirstPersonHandsAndItemsMixin {
             method = "tick(Lnet/minecraft/client/player/LocalPlayer;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getItemSwapScale(F)F")
     )
-    //?} elif >=1.21.11 {
+            //?} elif >=1.21.11 {
     /*@ModifyExpressionValue(
             method = "tick()V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getItemSwapScale(F)F")

@@ -7,6 +7,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+
 //? if >=26.3
 import net.minecraft.world.item.component.SwingAnimation;
 
@@ -37,7 +38,8 @@ public final class SwingTiming {
             MobEffectInstance fatigue = entity.getEffect(MobEffects.MINING_FATIGUE);
             //?} else
             //MobEffectInstance fatigue = entity.getEffect(MobEffects.DIG_SLOWDOWN);
-            if (fatigue != null && !HandAnimations.ignoreMiningFatigue(hand)) duration += (1 + fatigue.getAmplifier()) * 2;
+            if (fatigue != null && !HandAnimations.ignoreMiningFatigue(hand))
+                duration += (1 + fatigue.getAmplifier()) * 2;
         }
 
         return Math.max(duration / speed, 1.0F);
