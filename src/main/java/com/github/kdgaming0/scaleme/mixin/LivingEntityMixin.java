@@ -16,6 +16,8 @@ import net.minecraft.world.item.component.SwingAnimation;
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//? if >=1.21.11
+import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 *///?}
 
 @Mixin(LivingEntity.class)
@@ -49,8 +51,9 @@ public abstract class LivingEntityMixin {
         if (!(self instanceof LocalPlayer)) return vanillaTicks;
 
         InteractionHand hand = self.swingingArm == null ? InteractionHand.MAIN_HAND : self.swingingArm;
+        // The settings menu's Hand page can show another item than the one held.
         //? if >=1.21.11 {
-        float baseDuration = self.getItemInHand(hand).getSwingAnimation().duration();
+        float baseDuration = PreviewHeldItem.inHand((LocalPlayer) self, hand, self.getItemInHand(hand)).getSwingAnimation().duration();
         //?} else
         //float baseDuration = 6.0F;
         return SwingTiming.durationTicks(self, hand, baseDuration, vanillaTicks);

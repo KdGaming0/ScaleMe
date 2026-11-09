@@ -17,6 +17,8 @@ public class ScaleMeTestMod implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof TitleScreen) TestRunner.onTitleScreen();
+            //? if >=1.21.10
+            TestMenu.onInit(client, screen);
         });
         ClientTickEvents.END_CLIENT_TICK.register(TestRunner::tick);
     }

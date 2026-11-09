@@ -11,6 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.world.item.ItemStack;
+//?}
 //? if >=26.3 {
 import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -125,4 +131,26 @@ public abstract class FirstPersonHandsAndItemsMixin {
         return Mth.lerp(ScaleMeConfig.handSway / 100.0F, player.getViewYRot(partialTicks), bob);
     }
     *///?}
+
+    //? if >=1.21.10 {
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack scaleme$previewMainHand(LocalPlayer player, Operation<ItemStack> original) {
+        return PreviewHeldItem.mainHand(player, original.call(player));
+    }
+
+    @WrapOperation(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"))
+    private static ItemStack scaleme$previewMainHandSelection(LocalPlayer player, Operation<ItemStack> original) {
+        return PreviewHeldItem.mainHand(player, original.call(player));
+    }
+
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getOffhandItem()Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack scaleme$previewOffHand(LocalPlayer player, Operation<ItemStack> original) {
+        return PreviewHeldItem.offHand(player, original.call(player));
+    }
+
+    @WrapOperation(method = "evaluateWhichHandsToRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getOffhandItem()Lnet/minecraft/world/item/ItemStack;"))
+    private static ItemStack scaleme$previewOffHandSelection(LocalPlayer player, Operation<ItemStack> original) {
+        return PreviewHeldItem.offHand(player, original.call(player));
+    }
+    //?}
 }

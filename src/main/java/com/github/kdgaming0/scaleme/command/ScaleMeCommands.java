@@ -11,6 +11,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.Supplier;
+
+//? if >=1.21.10
+import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 //? if >=26.1 {
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 //?} else
@@ -26,17 +30,29 @@ public final class ScaleMeCommands {
         //noinspection unused
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
                 literal("scaleme")
-                        .executes(ScaleMeCommands::openConfig)
+                        .executes(ScaleMeCommands::openMenu)
                         .then(literal("config").executes(ScaleMeCommands::openConfig))
                         //? if >=1.21.9
                         .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
         ));
     }
 
+    // Version 1.20.1 and 1.21.1 don't have the custom screen.
+    private static int openMenu(CommandContext<FabricClientCommandSource> context) {
+        //? if >=1.21.10 {
+        return openScreen(ScaleMeScreen::new);
+        //?} else
+        //return openConfig(context);
+    }
+
     private static int openConfig(CommandContext<FabricClientCommandSource> context) {
+        return openScreen(() -> MidnightConfig.getScreen(null, ScaleMe.MOD_ID));
+    }
+
+    private static int openScreen(Supplier<Screen> screenFactory) {
         Minecraft client = Minecraft.getInstance();
         Runnable open = () -> {
-            Screen screen = MidnightConfig.getScreen(null, ScaleMe.MOD_ID);
+            Screen screen = screenFactory.get();
             //? if >=26.2 {
             client.gui.setScreen(screen);
             //?} else

@@ -99,6 +99,9 @@ final class TestRunner {
         sceneIndex = Math.floorMod(index, SCENES.size());
         Scene scene = SCENES.get(sceneIndex);
 
+        // Closed first, so it restores the camera and HUD before the next scene sets them.
+        //? if >=1.21.10
+        TestMenu.close(client);
         TestConfig.reset();
         scene.settings.run();
         TestZone.set(scene.zone);
@@ -114,6 +117,10 @@ final class TestRunner {
         //client.gui.getChat().clearMessages(false);
         send(client, Component.literal(scene.expected).withStyle(ChatFormatting.WHITE), false);
         showLabel(client);
+        //? if >=1.21.10
+        if (scene.menuPage >= 0) TestMenu.open(client, scene.menuPage);
+        //? if >=1.21.10
+        if (scene.classicMenuTab >= 0) TestMenu.openClassic(client, scene.classicMenuTab);
 
         // Hypixel code only exists on 1.21.9 and newer.
         //? if >=1.21.9 {
@@ -167,7 +174,7 @@ final class TestRunner {
         });
     }
 
-    private static String label() {
+    static String label() {
         Scene scene = SCENES.get(sceneIndex);
         return "[" + (sceneIndex + 1) + "/" + SCENES.size() + "] " + scene.group + ": " + scene.name;
     }

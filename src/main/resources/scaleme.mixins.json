@@ -11,18 +11,25 @@
   "client": [
     "ArmorStandRendererMixin",
     "AvatarRendererMixin",
+    "CachedPerspectiveProjectionMatrixBufferMixin",
     "CameraMixin",
     "EntityMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "EntityRenderStateMixin",
+    "EntryInfoAccessor",
     "FirstPersonHandsAndItemsMixin",
     "FirstPersonHandsAndItemsRendererMixin",
     "GameRendererMixin",
+    "GuiGraphicsExtractorMixin",
     "HudMixin",
     "ItemEntityRendererMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
+    "MidnightConfigAccessor",
+    "MidnightConfigScreenMixin",
+    "ProjectionMixin",
+    "WindowMixin",
     "MinecraftMixin"
   ]
 }

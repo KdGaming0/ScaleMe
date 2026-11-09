@@ -15,6 +15,8 @@ public final class Scene {
     String mainHand = "air";
     String offHand = "air";
     String[] effects = new String[0];
+    int menuPage = -1;
+    int classicMenuTab = -1;
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
         this.group = group;
@@ -39,6 +41,18 @@ public final class Scene {
     // Effect ids to give the player, such as "haste". Effects are cleared otherwise.
     public Scene effects(String... effects) {
         this.effects = effects;
+        return this;
+    }
+
+    // Opens the live settings menu on this page (0 Scale, 1 Hand, 2 View) once the scene is set up.
+    public Scene menu(int page) {
+        this.menuPage = page;
+        return this;
+    }
+
+    // Opens MidnightLib's menu (/scaleme config) on this tab (0 Entity Scale, 1 Hand, ...) once the scene is set up.
+    public Scene classicMenu(int tab) {
+        this.classicMenuTab = tab;
         return this;
     }
 

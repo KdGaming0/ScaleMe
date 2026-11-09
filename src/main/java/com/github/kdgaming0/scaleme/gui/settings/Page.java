@@ -1,0 +1,122 @@
+package com.github.kdgaming0.scaleme.gui.settings;
+
+//? if >=1.21.10 {
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+/**
+ * One tab of the menu: its rows and how its preview shows them.
+ */
+public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
+
+    public enum PreviewMode {
+        /**
+         * Players, a mob, a label and an item drawn in the menu.
+         */
+        LINEUP,
+        /**
+         * The real first-person view, with the hands swinging on a loop.
+         */
+        FIRST_PERSON,
+        /**
+         * The real camera, switchable between first and third person.
+         */
+        CAMERA
+    }
+
+    /**
+     * Every setting on this page, hidden ones included.
+     */
+    public Stream<Setting> settings() {
+        return rows.stream().flatMap(row -> row.settings().stream());
+    }
+
+    /**
+     * Puts every setting on this page back to its default, hidden ones included.
+     */
+    public void reset() {
+        settings().forEach(Setting::reset);
+    }
+
+    static Builder builder(String titleKey, PreviewMode mode) {
+        return new Builder(Component.translatable(titleKey), mode);
+    }
+
+    static final class Builder {
+        private static final BooleanSupplier ALWAYS = () -> true;
+
+        private final Component title;
+        private final PreviewMode mode;
+        private final List<SettingRow> rows = new ArrayList<>();
+        private BooleanSupplier visible = ALWAYS;
+        private BooleanSupplier enabled = ALWAYS;
+
+        private Builder(Component title, PreviewMode mode) {
+            this.title = title;
+            this.mode = mode;
+        }
+
+        Builder header(String key) {
+            rows.add(new SettingRow.Header(Component.translatable("scaleme.screen.section." + key), visible, enabled));
+            return this;
+        }
+
+        Builder setting(String field, PreviewTarget target) {
+            Setting setting = Setting.of(field, target);
+            if (setting != null) rows.add(new SettingRow.Single(setting, visible, enabled));
+            return this;
+        }
+
+        /**
+         * Sliders named {@code prefix + suffix}, such as mainItemX, mainItemY and mainItemZ, in one row.
+         */
+        Builder group(String titleKey, PreviewTarget target, String prefix, String... suffixes) {
+            List<Setting> settings = new ArrayList<>();
+            List<Component> labels = new ArrayList<>();
+            for (String suffix : suffixes) {
+                Setting setting = Setting.of(prefix + suffix, target);
+                if (setting == null) continue;
+                settings.add(setting);
+                labels.add(Component.translatable("scaleme.screen.axis." + suffix.toLowerCase(Locale.ROOT)));
+            }
+            if (!settings.isEmpty()) {
+                rows.add(new SettingRow.Group(Component.translatable("scaleme.screen.group." + titleKey),
+                        List.copyOf(settings), List.copyOf(labels), visible, enabled));
+            }
+            return this;
+        }
+
+        /**
+         * Rows added inside are only shown while the condition holds.
+         */
+        Builder visibleWhen(BooleanSupplier condition, Consumer<Builder> rows) {
+            BooleanSupplier outer = visible;
+            visible = () -> outer.getAsBoolean() && condition.getAsBoolean();
+            rows.accept(this);
+            visible = outer;
+            return this;
+        }
+
+        /**
+         * Rows added inside are greyed out while the condition doesn't hold.
+         */
+        Builder enabledWhen(BooleanSupplier condition, Consumer<Builder> rows) {
+            BooleanSupplier outer = enabled;
+            enabled = () -> outer.getAsBoolean() && condition.getAsBoolean();
+            rows.accept(this);
+            enabled = outer;
+            return this;
+        }
+
+        Page build() {
+            return new Page(title, mode, List.copyOf(rows));
+        }
+    }
+}
+//?}

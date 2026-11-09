@@ -1,6 +1,11 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+//? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.gui.ScaleMeState;
+import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
+import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+//?}
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import net.minecraft.client.CameraType;
 
@@ -139,7 +144,11 @@ public final class TestScenes {
                 "Notch is gone, while the NPC and you are still visible.",
                 () -> ScaleMeConfig.hideOtherPlayers = true).camera(BACK));
         s.add(new Scene("View", "Config menu", PLAYERS,
-                "Type /scaleme: the config menu opens with its Entity Scale, Hand, Camera & Crosshair and Other tabs. Also check the Mod Menu config button.", () -> {}));
+                "Type /scaleme config: the config menu opens with its Entity Scale, Hand, Camera & Crosshair and Other tabs. Also check the Mod Menu config button.", () -> {}));
+
+        //? if >=1.21.10 {
+        addMenuScenes(s);
+        //?}
 
         // Hypixel code only exists on 1.21.9 and newer.
         //? if >=1.21.9 {
@@ -148,6 +157,85 @@ public final class TestScenes {
 
         return s;
     }
+
+    // The live settings menu (/scaleme), opened on one page. Settings changed in the menu are not saved by these scenes.
+    //? if >=1.21.10 {
+    private static void addMenuScenes(List<Scene> s) {
+        s.add(new Scene("Menu", "Scale: players", PLAYERS,
+                "Settings on the left. Group buttons Players / Labels & Mobs / Items on top, Players selected. "
+                        + "You, Player and NPC stand on one floor line with their name tags and reach the dashed Normal size line. "
+                        + "Every ↺ button is greyed out.",
+                () -> {}).menu(0));
+        s.add(new Scene("Menu", "Scale: players changed", PLAYERS,
+                "You are twice as tall, Player is half size, the NPC three times as tall. The lineup zooms out so the NPC "
+                        + "and its tag fit, ×2.00, ×0.50 and ×3.00 show under the labels, and the three scale ↺ buttons are active.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    ScaleMeConfig.othersScale = 0.5F;
+                    ScaleMeConfig.npcScale = 3.0F;
+                }).menu(0));
+        s.add(new Scene("Menu", "Scale: labels and mobs", PLAYERS,
+                "Labels & Mobs selected: NPC, Floating Text and Pig. The pig's tag is twice as large, the floating text three times.", () -> {
+                    ScaleMeConfig.splitNameTagScale = true;
+                    ScaleMeConfig.otherNameTagScale = 2.0F;
+                    ScaleMeConfig.armorStandNameTagScale = 3.0F;
+                    ScaleMeState.session().lineupGroup = LineupGroup.LABELS;
+                }).menu(0));
+        s.add(new Scene("Menu", "Scale: items", PLAYERS,
+                "Items selected: an apple, an iron sword and a grass block, twice as large and resting still on the floor, "
+                        + "with ×2.00 under each and a dashed Normal size line at half their height.", () -> {
+                    ScaleMeConfig.droppedItemScale = 2.0F;
+                    ScaleMeState.session().lineupGroup = LineupGroup.ITEMS;
+                }).menu(0));
+        s.add(new Scene("Menu", "Hand: custom hand off", PLAYERS,
+                "Auto Swing / Swing Main Hand / Swing Off-Hand on top, a hint below asks to turn on Custom Hand. "
+                        + "The view is centred on the area right of the panel: sword and shield both fully visible, crosshair in its middle.",
+                () -> {}).hands("iron_sword", "shield").menu(1));
+        s.add(new Scene("Menu", "Hand: changed", PLAYERS,
+                "The sword is larger and moved outward, the shield smaller and lower; both are fully visible beside the panel.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemSize = 1.5F;
+                    ScaleMeConfig.mainItemX = 0.3F;
+                    ScaleMeConfig.offHandSamePosition = false;
+                    ScaleMeConfig.offItemSize = 0.7F;
+                    ScaleMeConfig.offItemY = -0.2F;
+                }).hands("iron_sword", "shield").menu(1));
+        s.add(new Scene("Menu", "Hand: next item", PLAYERS,
+                "Items: Your Hotbar. The Main row shows Empty Hand, your hand is empty, and the hotbar highlight is on "
+                        + "slot 2, while the real slot 1 still holds the sword. The HUD is centred beside the panel.",
+                () -> {
+                    ScaleMeState.session().presetItems = false;
+                    PreviewHeldItem.setSlot(1);
+                }).hands("iron_sword", "shield").menu(1));
+        s.add(new Scene("Menu", "Hand: preset items", PLAYERS,
+                "Items: Preset. The hotbar shows sword, pickaxe, bow, crossbow, trident, spear, grass block, apple and "
+                        + "an empty slot, with slot 2 highlighted. Main row and hand: Diamond Pickaxe; Off row and off-hand: "
+                        + "Shield. No vignette in the preview.",
+                () -> PreviewHeldItem.setSlot(1)).hands("iron_sword", "shield").menu(1));
+        s.add(new Scene("Menu", "Hand: off-hand picked", PLAYERS,
+                "Items: Preset. The Off row, the off-hand and the hotbar's off-hand slot show a Grass Block; the main "
+                        + "hand shows the Iron Sword from preset slot 1.",
+                () -> {
+                    PreviewHeldItem.setSlot(0);
+                    PreviewHeldItem.setOffHandSlot(6);
+                }).hands("iron_sword", "shield").menu(1));
+        s.add(new Scene("Menu", "Hand: panel on the right", PLAYERS,
+                "Same as the baseline hands, but the panel is on the right and the view is centred in the area left of it.",
+                () -> ScaleMeState.session().panelOnRight = true).hands("iron_sword", "shield").menu(1));
+        // MidnightLib reloads the config file when its menu opens, so these scenes only show the defaults.
+        s.add(new Scene("Menu", "Classic menu: hand tab", PLAYERS,
+                "/scaleme config on the Hand tab with defaults: every row below Custom Hand is greyed out, and the "
+                        + "Off-Hand size, position and rotation rows are hidden because Mirror is on.",
+                () -> {}).classicMenu(1));
+        s.add(new Scene("Menu", "View page", PLAYERS,
+                "Back view centred beside the panel, crosshair in the middle of that area, your name tag above you. "
+                        + "First Person / Back View / Front View buttons on top, Back View pressed in.",
+                () -> {
+                    ScaleMeConfig.thirdPersonCrosshair = ScaleMeConfig.ThirdPersonCrosshair.BOTH;
+                    ScaleMeConfig.showOwnNameTag = true;
+                }).menu(2));
+    }
+    //?}
 
     // First-person hand scenes. Each one turns on the custom hand settings, apart from the vanilla comparisons.
     // Spear and swing style scenes only exist where the game has them (1.21.11 and newer).

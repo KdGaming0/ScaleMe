@@ -17,6 +17,9 @@ val requiredJava: JavaVersion = when {
 val excludedMixins = buildList {
     if (sc.current.parsed < "1.21.2") addAll(listOf("ArmorStandRendererMixin", "EntityRenderStateMixin"))
     if (sc.current.parsed < "26.1") add("CameraMixin")
+    if (sc.current.parsed < "26.1") add("ProjectionMixin")
+    if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1") add("CachedPerspectiveProjectionMatrixBufferMixin")
+    if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "WindowMixin"))
 }
 
 // This can be used for publishing on Modrinth and Curseforge
@@ -66,16 +69,20 @@ dependencies {
     loomx.applyMojangMappings()
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
+    // Minecraft ships jspecify from 1.21.11
+    if (sc.current.parsed < "1.21.11") compileOnly("org.jspecify:jspecify:1.0.0")
 
-    // UI Lib: 1.21.1 and 1.21.11+ are on DAQEM's maven; the 1.20.1 and 1.21.9/1.21.10 builds
-    // only exist on Modrinth, so they are resolved from there instead.
-    if (sc.current.version in listOf("1.20.1", "1.21.10")) {
-        modImplementation("maven.modrinth:ui-lib:${property("deps.uilib_version")}")
-    } else {
-        // UI Lib's POM names an Architectury artifact that isn't on any configured repository;
-        // the runtime copy comes from Modrinth below.
-        modImplementation("com.daqem.uilib:uilib-fabric:${property("deps.uilib_version")}") {
-            exclude(group = "dev.architectury")
+    // UI Lib is only declared where the live menu exists (1.21.10+). 1.21.11+ is on DAQEM's maven; the
+    // 1.21.9/1.21.10 build only exists on Modrinth, so it is resolved from there instead.
+    findProperty("deps.uilib_version")?.let {
+        if (sc.current.version == "1.21.10") {
+            modImplementation("maven.modrinth:ui-lib:$it")
+        } else {
+            // UI Lib's POM names an Architectury artifact that isn't on any configured repository;
+            // the runtime copy comes from Modrinth below.
+            modImplementation("com.daqem.uilib:uilib-fabric:$it") {
+                exclude(group = "dev.architectury")
+            }
         }
     }
 
@@ -156,7 +163,6 @@ tasks {
             register("fabricloader", "deps.fabric_loader")
             register("midnightlib", "deps.midnightlib_version")
             register("fabric_api", "deps.fabric_api")
-            register("uilib", "deps.uilib_version")
         }
 
         filesMatching("fabric.mod.json") { expand(props) }
@@ -235,7 +241,7 @@ if (sc.current.version in compatibleVersions) {
                 accessToken.set(providers.environmentVariable("MODRINTH_TOKEN"))
                 minecraftVersions.addAll(compatibleVersions)
                 requires { slug = "P7dR8mSH" } // Fabric API
-                requires { slug = "AOEDs9Al" } // UI Lib
+                if (hasProperty("deps.uilib_version")) requires { slug = "AOEDs9Al" } // UI Lib
                 optional { slug = "mOgUt4GM" } // ModMenu
                 embeds   { slug = "codAaoxh" } // MidnightLib
             }
@@ -249,7 +255,7 @@ if (sc.current.version in compatibleVersions) {
                 minecraftVersions.addAll(compatibleVersions)
                 client.set(true)
                 requires { slug = "fabric-api" } // Fabric API
-                requires { slug = "ui" } // UI Lib
+                if (hasProperty("deps.uilib_version")) requires { slug = "ui" } // UI Lib
                 optional { slug = "modmenu" } // ModMenu
                 embeds   { slug = "midnightlib" } // MidnightLib
             }

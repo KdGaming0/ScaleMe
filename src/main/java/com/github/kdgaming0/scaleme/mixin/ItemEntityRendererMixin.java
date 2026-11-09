@@ -1,6 +1,5 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
@@ -11,13 +10,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
+import com.github.kdgaming0.scaleme.util.DroppedItemTags;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.AABB;
 //?} else {
 /*import com.llamalad7.mixinextras.sugar.Local;
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import net.minecraft.client.resources.model.BakedModel;
@@ -49,21 +48,7 @@ public abstract class ItemEntityRendererMixin {
             at = @At("TAIL")
     )
     private void scaleme$moveNameTag(ItemEntity entity, ItemEntityRenderState state, float partialTicks, CallbackInfo ci) {
-        if (!ScaleMeConfig.moveNameTagWithScale) return;
-
-        float scale = EntityScales.droppedItemScale();
-        if (scale == 1.0F || state.nameTagAttachment == null || state.item.isEmpty()) return;
-
-        AABB bounds = state.item.getModelBoundingBox();
-
-        float bob = Mth.sin(state.ageInTicks / 10.0F + state.bobOffset) * 0.1F + 0.1F;
-        double itemTop = bob + 0.0625D + bounds.getYsize();
-
-        state.nameTagAttachment = state.nameTagAttachment.add(
-                0.0,
-                (scale - 1.0D) * itemTop,
-                0.0
-        );
+        DroppedItemTags.raise(state);
     }
     //?} else {
     /*@Inject(

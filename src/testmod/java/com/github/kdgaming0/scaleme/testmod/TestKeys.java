@@ -6,20 +6,15 @@ import net.minecraft.client.KeyMapping;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //?} else
 //import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-//? if >=1.21.11 {
+//? if >=1.21.9
 import net.minecraft.resources.Identifier;
-//?} elif >=1.21.9 {
-/*import net.minecraft.resources.ResourceLocation;
-*///?}
 
 // The keys that move between scenes. TestRunner reads them every tick.
 final class TestKeys {
-    // Categories became objects in 1.21.9, and ResourceLocation was renamed to Identifier in 1.21.11.
-    //? if >=1.21.11 {
+    // Categories became objects in 1.21.9.
+    //? if >=1.21.9 {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("scaleme-testmod", "test"));
-    //?} elif >=1.21.9 {
-    /*private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("scaleme-testmod", "test"));
-    *///?} else
+    //?} else
     //private static final String CATEGORY = "key.category.scaleme-testmod.test";
 
     static final KeyMapping NEXT_SCENE = register("next_scene", InputConstants.KEY_RIGHT);

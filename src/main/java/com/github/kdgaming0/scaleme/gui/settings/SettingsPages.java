@@ -1,0 +1,111 @@
+package com.github.kdgaming0.scaleme.gui.settings;
+
+//? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.gui.settings.Page.PreviewMode;
+
+import java.util.List;
+
+import static com.github.kdgaming0.scaleme.gui.settings.PreviewTarget.*;
+
+/**
+ * Every page of the menu, in order. A new config field shows up in the menu once it is added here.
+ */
+public final class SettingsPages {
+    private static final List<Page> PAGES = List.of(scale(), hand(), view());
+
+    private SettingsPages() {
+    }
+
+    public static List<Page> all() {
+        return PAGES;
+    }
+
+    private static Page scale() {
+        return Page.builder("scaleme.screen.page.scale", PreviewMode.LINEUP)
+                .header("player_size")
+                .setting("ownerScale", OWN_PLAYER)
+                .setting("othersScale", OTHER_PLAYER)
+                .setting("npcScale", NPC)
+                .header("name_tags")
+                .setting("moveNameTagWithScale", ALL)
+                .setting("splitNameTagScale", ALL)
+                .visibleWhen(() -> !ScaleMeConfig.splitNameTagScale, rows -> rows
+                        .setting("nameTagScale", ALL))
+                .visibleWhen(() -> ScaleMeConfig.splitNameTagScale, rows -> rows
+                        .setting("ownerNameTagScale", OWN_PLAYER)
+                        .setting("othersNameTagScale", OTHER_PLAYER)
+                        .setting("npcNameTagScale", NPC)
+                        .setting("otherNameTagScale", MOB)
+                        .setting("armorStandNameTagScale", ARMOR_STAND)
+                        .setting("itemNameTagScale", ITEM))
+                .header("dropped_items")
+                .setting("droppedItemScale", ITEM)
+                .build();
+    }
+
+    private static Page hand() {
+        return Page.builder("scaleme.screen.page.hand", PreviewMode.FIRST_PERSON)
+                .header("hand_general")
+                .setting("customHandEnabled", BOTH_HANDS)
+                .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> rows
+                        .setting("handFov", BOTH_HANDS)
+                        .setting("handSway", BOTH_HANDS)
+                        .setting("handBobbing", BOTH_HANDS)
+
+                        .header("main_hand")
+                        .setting("mainItemSize", MAIN_HAND)
+                        .group("position", MAIN_HAND, "mainItem", "X", "Y", "Z")
+                        .group("rotation", MAIN_HAND, "mainItem", "Pitch", "Yaw", "Roll")
+                        .setting("keepItemTransformWhileUsing", MAIN_HAND)
+
+                        .header("off_hand")
+                        .setting("offHandSamePosition", OFF_HAND)
+                        .visibleWhen(() -> !ScaleMeConfig.offHandSamePosition, offHand -> offHand
+                                .setting("offItemSize", OFF_HAND)
+                                .group("position", OFF_HAND, "offItem", "X", "Y", "Z")
+                                .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"))
+
+                        .header("empty_hand")
+                        .setting("emptyHandSize", EMPTY_HAND)
+                        .group("position", EMPTY_HAND, "emptyHand", "X", "Y", "Z")
+
+                        .header("main_hand_animation")
+                        .setting("mainEquipAnimation", MAIN_HAND)
+                        .setting("lowerOnAttackCooldown", MAIN_HAND)
+                        .setting("mainLowerAfterUse", MAIN_HAND)
+                        .setting("mainSwingStyle", MAIN_HAND)
+                        .setting("mainSwingSpeed", MAIN_HAND)
+                        .setting("mainIgnoreHaste", MAIN_HAND)
+                        .setting("mainIgnoreMiningFatigue", MAIN_HAND)
+                        .setting("mainSwingStrength", MAIN_HAND)
+                        .setting("mainSwingMovement", MAIN_HAND)
+                        .setting("finishSwingBeforeRestart", BOTH_HANDS)
+
+                        .header("off_hand_animation")
+                        .setting("offHandSameAnimation", OFF_HAND)
+                        .visibleWhen(() -> !ScaleMeConfig.offHandSameAnimation, offHand -> offHand
+                                .setting("offEquipAnimation", OFF_HAND)
+                                .setting("offLowerAfterUse", OFF_HAND)
+                                .setting("offSwingStyle", OFF_HAND)
+                                .setting("offSwingSpeed", OFF_HAND)
+                                .setting("offIgnoreHaste", OFF_HAND)
+                                .setting("offIgnoreMiningFatigue", OFF_HAND)
+                                .setting("offSwingStrength", OFF_HAND)
+                                .setting("offSwingMovement", OFF_HAND)))
+                .build();
+    }
+
+    private static Page view() {
+        return Page.builder("scaleme.screen.page.view", PreviewMode.CAMERA)
+                .header("camera")
+                .setting("perspectiveCycle", NONE)
+                .setting("thirdPersonCrosshair", NONE)
+                .setting("showOwnNameTag", NONE)
+                .setting("hideOtherPlayers", NONE)
+                .header("other")
+                .setting("showHypixelNotice", NONE)
+                .build();
+    }
+}
+//?}

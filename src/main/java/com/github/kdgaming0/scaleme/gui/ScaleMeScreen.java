@@ -1,0 +1,365 @@
+package com.github.kdgaming0.scaleme.gui;
+
+//? if >=1.21.10 {
+import com.daqem.uilib.gui.AbstractScreen;
+import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
+import com.github.kdgaming0.scaleme.gui.component.preview.HintComponent;
+import com.github.kdgaming0.scaleme.gui.component.preview.ItemPickerComponent;
+import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
+import com.github.kdgaming0.scaleme.gui.component.preview.LineupPreviewComponent;
+import com.github.kdgaming0.scaleme.gui.component.preview.LineupSlot;
+import com.github.kdgaming0.scaleme.gui.component.preview.PreviewButtonsComponent;
+import com.github.kdgaming0.scaleme.gui.component.preview.PreviewFrameComponent;
+import com.github.kdgaming0.scaleme.gui.component.settings.SettingsList;
+import com.github.kdgaming0.scaleme.gui.component.settings.SettingsPanelComponent;
+import com.github.kdgaming0.scaleme.gui.settings.Page;
+import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
+import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
+import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.util.PreviewViewport;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * The live settings menu: the settings panel on one side and the current page's preview in the rest of the screen.
+ * Settings are written to the config as they change, so the world behind the menu and the preview show them straight
+ * away; Cancel puts the opening values back.
+ * <p>
+ * While open, the menu hides the HUD behind the lineup, switches the camera to suit each page, and fits the 3D view
+ * into the preview area beside the panel. All of it is client-only and goes back to how it was when the menu closes.
+ * The game isn't paused, so the hands can animate.
+ */
+public class ScaleMeScreen extends AbstractScreen {
+    private static final Component TITLE = Component.translatable("scaleme.screen.title");
+    private static final Component UNSAVED_TITLE = Component.translatable("scaleme.screen.unsaved.title");
+    private static final Component UNSAVED_MESSAGE = Component.translatable("scaleme.screen.unsaved.message");
+    private static final Component DISCARD = Component.translatable("scaleme.screen.unsaved.discard");
+    private static final Component KEEP_EDITING = Component.translatable("scaleme.screen.unsaved.keep_editing");
+    private static final Component AUTO_SWING = Component.translatable("scaleme.screen.swing.auto");
+    private static final Component SWING_MAIN = Component.translatable("scaleme.screen.swing.main");
+    private static final Component SWING_OFF = Component.translatable("scaleme.screen.swing.off");
+    private static final Component ITEMS = Component.translatable("scaleme.screen.items");
+    private static final Component PRESET_ITEMS = Component.translatable("scaleme.screen.items.preset");
+    private static final Component OWN_ITEMS = Component.translatable("scaleme.screen.items.own");
+
+    private final List<Page> pages = SettingsPages.all();
+    private final SettingsSnapshot snapshot = new SettingsSnapshot(pages);
+    private final ScaleMeState state = ScaleMeState.session();
+    private final HandPreview handPreview = new HandPreview();
+    private final Map<LineupGroup, List<LineupSlot>> lineup;
+    private final CameraType openedCamera;
+    private final boolean openedHudHidden;
+    private @Nullable SettingsList list;
+    private @Nullable ItemPickerComponent itemPicker;
+    /**
+     * The unsaved-changes prompt is open, and the menu comes back when it is answered with Keep Editing.
+     */
+    private boolean confirming;
+    /**
+     * Done or Cancel was pressed, so the changes were already saved or put back.
+     */
+    private boolean finished;
+
+    /**
+     * Reopens where the menu was last left: the same page, scroll position and highlighted setting.
+     */
+    public ScaleMeScreen() {
+        this(ScaleMeState.session().page(), false);
+    }
+
+    /**
+     * Opens a page at the top, with nothing highlighted.
+     */
+    public ScaleMeScreen(int page) {
+        this(page, true);
+    }
+
+    private ScaleMeScreen(int page, boolean fromTop) {
+        super(TITLE);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (fromTop) state.showPage(Mth.clamp(page, 0, pages.size() - 1));
+        lineup = LineupSlot.create(minecraft);
+        openedCamera = minecraft.options.getCameraType();
+        openedHudHidden = hudHidden(minecraft);
+    }
+
+    /**
+     * A rectangle on screen.
+     */
+    private record Frame(int x, int y, int width, int height) {
+        /**
+         * The part inside the frame sprite's edge.
+         */
+        Frame inner() {
+            int edge = ScaleMeStyle.FRAME_EDGE;
+            return new Frame(x + edge, y + edge, width - edge * 2, height - edge * 2);
+        }
+    }
+
+    @Override
+    protected void init() {
+        confirming = false;
+        itemPicker = null;
+        applyGameView();
+        Frame frame = previewFrame();
+        switch (page().mode()) {
+            case LINEUP -> addLineup(frame);
+            case FIRST_PERSON -> addHandPreview(frame);
+            case CAMERA -> addCameraPreview(frame);
+        }
+
+        int panelWidth = ScaleMeStyle.panelWidth(width);
+        SettingsPanelComponent panel = new SettingsPanelComponent(this, state.panelOnRight ? width - panelWidth : 0,
+                panelWidth, height, pages, state.page(), state.scroll);
+        addComponent(panel);
+        list = panel.getList();
+
+        super.init();
+    }
+
+    /**
+     * Where the preview frame goes: beside the panel, MARGIN in from the screen edges. The panel keeps its own margin,
+     * so the side next to it needs none.
+     */
+    private Frame previewFrame() {
+        int margin = ScaleMeStyle.MARGIN;
+        int left = state.panelOnRight ? margin : ScaleMeStyle.panelWidth(width);
+        int right = state.panelOnRight ? width - ScaleMeStyle.panelWidth(width) : width - margin;
+        return new Frame(left, margin, right - left, height - margin * 2);
+    }
+
+    // The lineup has no single frame to hang its buttons from, so they get a box of their own at the top.
+    private void addLineup(Frame frame) {
+        PreviewButtonsComponent groups = new PreviewButtonsComponent(frame.x(), frame.width(), frame.y(), false);
+        for (LineupGroup group : LineupGroup.values()) {
+            groups.add(group.title(), () -> state.lineupGroup == group, () -> state.lineupGroup = group);
+        }
+        int lineupY = groups.bottom() + ScaleMeStyle.GAP;
+        addComponent(new LineupPreviewComponent(frame.x(), lineupY, frame.width(), frame.y() + frame.height() - lineupY,
+                () -> lineup.get(state.lineupGroup), state::target));
+        addComponent(groups);
+    }
+
+    private void addHandPreview(Frame frame) {
+        PreviewButtonsComponent swings = new PreviewButtonsComponent(frame.x(), frame.width(), frame.inner().y(), true)
+                .add(() -> Component.translatable("options.generic_value", AUTO_SWING,
+                                state.autoSwing ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF),
+                        () -> false, () -> state.autoSwing = !state.autoSwing)
+                .add(SWING_MAIN, () -> false, () -> HandPreview.swing(InteractionHand.MAIN_HAND))
+                .add(SWING_OFF, () -> false, () -> HandPreview.swing(InteractionHand.OFF_HAND));
+        PreviewButtonsComponent source = new PreviewButtonsComponent(frame.x(), frame.width(),
+                swings.bottom() + ScaleMeStyle.GAP, false)
+                .add(() -> Component.translatable("options.generic_value", ITEMS, state.presetItems ? PRESET_ITEMS : OWN_ITEMS),
+                        () -> false, () -> PreviewHeldItem.show(state.presetItems = !state.presetItems));
+        ItemPickerComponent items = new ItemPickerComponent(frame.x(), frame.width(), source.bottom() + ScaleMeStyle.GAP);
+        itemPicker = items;
+
+        addComponent(new PreviewFrameComponent(frame.x(), frame.y(), frame.width(), frame.height()));
+        addComponent(swings);
+        addComponent(source);
+        addComponent(items);
+        addComponent(new HintComponent(frame.x(), items.bottom() + ScaleMeStyle.GAP, frame.width(),
+                () -> HandPreview.hint(state.target())));
+    }
+
+    private void addCameraPreview(Frame frame) {
+        PreviewButtonsComponent cameras = new PreviewButtonsComponent(frame.x(), frame.width(), frame.inner().y(), true);
+        for (CameraType camera : CameraType.values()) {
+            Component label = Component.translatable("scaleme.screen.camera." + camera.name().toLowerCase(Locale.ROOT));
+            cameras.add(label, () -> minecraft.options.getCameraType() == camera, () -> setCamera(camera));
+        }
+        addComponent(new PreviewFrameComponent(frame.x(), frame.y(), frame.width(), frame.height()));
+        addComponent(cameras);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (state.autoSwing && page().mode() == Page.PreviewMode.FIRST_PERSON) handPreview.tick(state.target());
+    }
+
+    @Override
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        PreviewTarget hovered = list != null ? list.hoveredTarget(mouseX, mouseY) : null;
+        if (hovered != null) state.setTarget(hovered);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    }
+
+    // The mouse wheel over the Hand page's preview switches the item shown in your hand, like the hotbar; over the
+    // item picker's off-hand line it switches the off-hand instead.
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+        int panelWidth = ScaleMeStyle.panelWidth(width);
+        boolean overPreview = state.panelOnRight ? mouseX < width - panelWidth : mouseX >= panelWidth;
+        if (page().mode() != Page.PreviewMode.FIRST_PERSON || !overPreview || scrollY == 0.0D) return false;
+        int step = scrollY < 0.0D ? 1 : -1;
+        if (itemPicker != null && itemPicker.isOverOffHandLine(mouseX, mouseY))
+            PreviewHeldItem.showNextOffHandItem(step);
+        else PreviewHeldItem.showNextItem(step);
+        return true;
+    }
+
+    @Override
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
+    public void onClose() {
+        if (!snapshot.hasChanges()) {
+            close();
+            return;
+        }
+
+        confirming = true;
+        boolean[] answered = {false};
+        show(new ConfirmScreen(discard -> {
+            answered[0] = true;
+            if (discard) cancel();
+            else show(this);
+        }, UNSAVED_TITLE, UNSAVED_MESSAGE, DISCARD, KEEP_EDITING) {
+            @Override
+            public void removed() {
+                super.removed();
+                if (!answered[0]) leaveUnconfirmed();
+            }
+        });
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        rememberScroll();
+        minecraft.options.setCameraType(openedCamera);
+        setHudHidden(openedHudHidden);
+        PreviewViewport.clear();
+        if (confirming) PreviewHeldItem.hide();
+        else if (!finished) leaveUnconfirmed();
+    }
+
+    private void leaveUnconfirmed() {
+        snapshot.discard();
+        PreviewHeldItem.clear();
+    }
+
+    private Page page() {
+        return pages.get(state.page());
+    }
+
+    private void applyGameView() {
+        Page.PreviewMode mode = page().mode();
+        setHudHidden(mode == Page.PreviewMode.LINEUP || openedHudHidden);
+        if (mode == Page.PreviewMode.FIRST_PERSON) PreviewHeldItem.show(state.presetItems);
+        else PreviewHeldItem.clear();
+        if (mode == Page.PreviewMode.LINEUP) {
+            PreviewViewport.clear();
+        } else {
+            Frame inner = previewFrame().inner();
+            PreviewViewport.set(width, inner.x(), inner.width(), inner.y(), inner.height());
+        }
+        minecraft.options.setCameraType(switch (mode) {
+            case LINEUP -> openedCamera;
+            case FIRST_PERSON -> CameraType.FIRST_PERSON;
+            case CAMERA -> state.viewCamera;
+        });
+    }
+
+    private static boolean hudHidden(Minecraft minecraft) {
+        //? if >=26.2 {
+        return minecraft.gui.hud.isHidden();
+        //?} else
+        //return minecraft.options.hideGui;
+    }
+
+    private void setHudHidden(boolean hidden) {
+        //? if >=26.2 {
+        if (minecraft.gui.hud.isHidden() != hidden) minecraft.gui.hud.toggle();
+        //?} else
+        //minecraft.options.hideGui = hidden;
+    }
+
+    private void show(@Nullable Screen screen) {
+        //? if >=26.2 {
+        minecraft.gui.setScreen(screen);
+        //?} else
+        //minecraft.setScreen(screen);
+    }
+
+    private boolean isOpen() {
+        //? if >=26.2 {
+        return minecraft.gui.screen() == this;
+        //?} else
+        //return minecraft.screen == this;
+    }
+
+    private void setCamera(CameraType camera) {
+        state.viewCamera = camera;
+        minecraft.options.setCameraType(camera);
+    }
+
+    public void selectPage(int page) {
+        state.showPage(page);
+        clearAndInit();
+    }
+
+    public void commit(PreviewTarget target) {
+        state.setTarget(target);
+        if (isOpen()) rebuild();
+    }
+
+    public void swapSide() {
+        state.panelOnRight = !state.panelOnRight;
+        rebuild();
+    }
+
+    public void cancel() {
+        finished = true;
+        snapshot.discard();
+        close();
+    }
+
+    public void done() {
+        finished = true;
+        snapshot.save();
+        close();
+    }
+
+    private void rebuild() {
+        rememberScroll();
+        clearAndInit();
+    }
+
+    private void clearAndInit() {
+        clear();
+        init();
+    }
+
+    private void rememberScroll() {
+        if (list != null) state.scroll = list.scrollAmount();
+    }
+
+    private void close() {
+        PreviewHeldItem.clear();
+        show(null);
+    }
+}
+//?}

@@ -21,6 +21,25 @@ stonecutter parameters {
             replace("submitArmWithItem", "renderArmWithItem")
             replace("submitHandsWithItems", "renderHandsWithItems")
         }
+        regex(current.parsed < "26.1") {
+            // GUI drawing was renamed render -> extract in 26.1. \b keeps GuiGraphicsExtractorMixin intact.
+            replace("\\bGuiGraphicsExtractor\\b" to "GuiGraphics", "\\bGuiGraphics\\b" to "GuiGraphicsExtractor")
+        }
+        string(current.parsed < "26.1") {
+            replace("void extractRenderState(", "void render(")
+            replace("super.extractRenderState(", "super.render(")
+            replace("extractWidgetRenderState(", "renderWidget(")
+            replace("extractContents(", "renderContents(")
+            replace("extractDefaultSprite(", "renderDefaultSprite(")
+            replace("extractBackground(", "renderBackground(")
+            replace("graphics.text(", "graphics.drawString(")
+            replace("graphics.centeredText(", "graphics.drawCenteredString(")
+            replace("graphics.fakeItem(", "graphics.renderFakeItem(")
+            replace("graphics.entity(", "graphics.submitEntityRenderState(")
+        }
+        regex(current.parsed < "1.21.11") {
+            replace("\\bIdentifier\\b" to "ResourceLocation", "\\bResourceLocation\\b" to "Identifier")
+        }
         string(current.parsed < "26.1") {
             // CameraRenderState moved into the .state.level package in 26.1
             replace(

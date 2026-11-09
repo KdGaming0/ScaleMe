@@ -1,0 +1,32 @@
+package com.github.kdgaming0.scaleme.gui.component.preview;
+
+//? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
+
+public enum LineupGroup {
+    PLAYERS("players"),
+    LABELS("labels"),
+    ITEMS("items");
+
+    private final Component title;
+
+    LineupGroup(String key) {
+        this.title = Component.translatable("scaleme.screen.preview.group." + key);
+    }
+
+    public Component title() {
+        return title;
+    }
+
+    public static @Nullable LineupGroup showing(PreviewTarget target) {
+        return switch (target) {
+            case OWN_PLAYER, OTHER_PLAYER, NPC -> PLAYERS;
+            case MOB, ARMOR_STAND -> LABELS;
+            case ITEM -> ITEMS;
+            default -> null;
+        };
+    }
+}
+//?}

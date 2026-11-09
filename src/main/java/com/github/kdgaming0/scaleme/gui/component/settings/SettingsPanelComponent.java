@@ -1,0 +1,175 @@
+package com.github.kdgaming0.scaleme.gui.component.settings;
+
+//? if >=1.21.10 {
+import com.daqem.uilib.api.widget.IWidget;
+import com.daqem.uilib.gui.component.AbstractComponent;
+import com.daqem.uilib.gui.component.EmptyComponent;
+import com.daqem.uilib.gui.component.text.TextComponent;
+import com.daqem.uilib.gui.widget.ButtonWidget;
+import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
+import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
+import com.github.kdgaming0.scaleme.gui.component.IconButton;
+import com.github.kdgaming0.scaleme.gui.settings.Page;
+import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.gui.settings.Setting;
+import com.github.kdgaming0.scaleme.gui.settings.SettingRow;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * The settings side of the menu: page tabs, the settings list, and Cancel / Done.
+ */
+public class SettingsPanelComponent extends AbstractComponent {
+    private static final int SWAP_BUTTON_WIDTH = 20;
+    private static final int SWAP_ICON_SIZE = 16;
+    private static final int GROUP_CAPTION_HEIGHT = 11;
+    // The swap button stands this far above the tabs' bottom, clear of the separator.
+    private static final int SEPARATOR_GAP = 2;
+    private static final Component SWAP_TOOLTIP = Component.translatable("scaleme.screen.swap_side");
+    private static final Component RESET_PAGE = Component.translatable("scaleme.screen.reset_page");
+    private static final Component RESET_PAGE_TOOLTIP = Component.translatable("scaleme.screen.reset_page.tooltip");
+
+    private final SettingsList list;
+    private final int tabsY;
+    // Where each tab starts, from the panel's left edge, so the separator can leave them out.
+    private final int[] tabLefts;
+    private final int tabWidth;
+
+    public SettingsPanelComponent(ScaleMeScreen screen, int x, int width, int height, List<Page> pages, int selectedPage,
+                                  double scroll) {
+        super(x, 0, width, height);
+        // The panel floats MARGIN in from the screen edges; its contents sit PADDING inside that.
+        int inset = ScaleMeStyle.MARGIN + ScaleMeStyle.PADDING;
+        int gap = ScaleMeStyle.GAP;
+        int rowHeight = ScaleMeStyle.ROW_HEIGHT;
+        int innerWidth = width - inset * 2;
+
+        // Tabs start just inside the panel's top edge, like vanilla's tabs at the top of a screen.
+        tabsY = ScaleMeStyle.MARGIN + ScaleMeStyle.PANEL_EDGE;
+        tabWidth = (innerWidth - SWAP_BUTTON_WIDTH - gap * pages.size()) / pages.size();
+        tabLefts = new int[pages.size()];
+        for (int i = 0; i < pages.size(); i++) {
+            int page = i;
+            tabLefts[i] = inset + i * (tabWidth + gap);
+            addWidget((IWidget) new TabWidget(tabLefts[i], tabsY, tabWidth, pages.get(i).title(),
+                    () -> page == selectedPage, () -> screen.selectPage(page)));
+        }
+        // Sits on the separator under the tabs, like the unselected tabs do.
+        int swapY = tabsY + TabWidget.HEIGHT - SEPARATOR_GAP - rowHeight;
+        addWidget((IWidget) new IconButton(inset + innerWidth - SWAP_BUTTON_WIDTH, swapY, SWAP_BUTTON_WIDTH, rowHeight,
+                SWAP_TOOLTIP, ScaleMeStyle.ICON_SWAP, SWAP_ICON_SIZE, false, screen::swapSide));
+
+        int footerY = height - inset - rowHeight;
+        int buttonWidth = (innerWidth - gap * 2) / 3;
+        Page page = pages.get(selectedPage);
+        ButtonWidget resetPage = new ButtonWidget(inset, footerY, buttonWidth, rowHeight, RESET_PAGE, button -> {
+            page.reset();
+            screen.commit(PreviewTarget.NONE);
+        });
+        resetPage.setTooltip(Tooltip.create(RESET_PAGE_TOOLTIP));
+        addWidget(resetPage);
+        addWidget(new ButtonWidget(inset + buttonWidth + gap, footerY, buttonWidth, rowHeight, CommonComponents.GUI_CANCEL,
+                button -> screen.cancel()));
+        addWidget(new ButtonWidget(inset + (buttonWidth + gap) * 2, footerY, innerWidth - (buttonWidth + gap) * 2, rowHeight,
+                CommonComponents.GUI_DONE, button -> screen.done()));
+
+        int listY = tabsY + TabWidget.HEIGHT + gap;
+        list = new SettingsList(innerWidth, footerY - gap - listY);
+        list.setX(inset);
+        list.setY(listY);
+        addRows(page, screen::commit);
+        list.setScrollAmount(scroll);
+        addWidget(list);
+    }
+
+    public SettingsList getList() {
+        return list;
+    }
+
+    private void addRows(Page page, Consumer<PreviewTarget> commit) {
+        int rowWidth = list.rowWidth();
+        // Room for the ↺ button at the end of every row.
+        int contentWidth = rowWidth - ResetWidget.WIDTH - ScaleMeStyle.GAP;
+        for (SettingRow row : page.rows()) {
+            if (!row.visible().getAsBoolean()) continue;
+            boolean enabled = row.enabled().getAsBoolean();
+
+            switch (row) {
+                case SettingRow.Header header ->
+                        list.addComponent(new SectionHeaderComponent(rowWidth, header.title(), enabled));
+                case SettingRow.Single single ->
+                        list.addComponent(singleRow(rowWidth, contentWidth, single, enabled, commit));
+                case SettingRow.Group group ->
+                        list.addComponent(groupRow(rowWidth, contentWidth, group, enabled, commit));
+                default -> {
+                }
+            }
+        }
+    }
+
+    private static EmptyComponent singleRow(int rowWidth, int contentWidth, SettingRow.Single single, boolean enabled,
+                                            Consumer<PreviewTarget> commit) {
+        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
+        add(row, widgetFor(single.setting(), contentWidth, null, commit), 0, 0, enabled);
+        add(row, new ResetWidget(single.settings(), enabled, commit), contentWidth + ScaleMeStyle.GAP, 0, true);
+        return row;
+    }
+
+    private static EmptyComponent groupRow(int rowWidth, int contentWidth, SettingRow.Group group, boolean enabled,
+                                           Consumer<PreviewTarget> commit) {
+        int count = group.settings().size();
+        int gap = ScaleMeStyle.GAP;
+        int sliderWidth = (contentWidth - gap * (count - 1)) / count;
+
+        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, GROUP_CAPTION_HEIGHT + ScaleMeStyle.ROW_HEIGHT);
+        row.addComponent(new TextComponent(2, 1, group.title(), enabled ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.TEXT_DISABLED));
+        for (int i = 0; i < count; i++) {
+            AbstractWidget slider = widgetFor(group.settings().get(i), sliderWidth, group.labels().get(i), commit);
+            add(row, slider, i * (sliderWidth + gap), GROUP_CAPTION_HEIGHT, enabled);
+        }
+        add(row, new ResetWidget(group.settings(), enabled, commit), contentWidth + gap, GROUP_CAPTION_HEIGHT, true);
+        return row;
+    }
+
+    // The reset button sets its own active state, so it is always added as active.
+    private static void add(EmptyComponent row, AbstractWidget widget, int x, int y, boolean enabled) {
+        widget.setX(x);
+        widget.setY(y);
+        widget.active = enabled;
+        // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
+        row.addWidget((IWidget) widget);
+    }
+
+    private static AbstractWidget widgetFor(Setting setting, int width, @Nullable Component shortLabel, Consumer<PreviewTarget> commit) {
+        Class<?> type = setting.type();
+        if (type == boolean.class || type.isEnum()) return new ChoiceWidget(width, setting, commit);
+        return new SliderWidget(width, setting, shortLabel, commit);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        int left = getTotalX();
+        int top = getTotalY();
+        int margin = ScaleMeStyle.MARGIN;
+        ScaleMeStyle.sprite(graphics, ScaleMeStyle.PANEL, left + margin, top + margin, getWidth() - margin * 2,
+                getHeight() - margin * 2);
+
+        // From the panel's inner edge to the other, but only between the tabs: unselected tabs carry the same
+        // translucent line in their sprite, so drawing it under them too would double it.
+        int edge = margin + ScaleMeStyle.PANEL_EDGE;
+        int x = left + edge;
+        for (int tabLeft : tabLefts) {
+            TabWidget.separator(graphics, x, left + tabLeft, top + tabsY);
+            x = left + tabLeft + tabWidth;
+        }
+        TabWidget.separator(graphics, x, left + getWidth() - edge, top + tabsY);
+    }
+}
+//?}
