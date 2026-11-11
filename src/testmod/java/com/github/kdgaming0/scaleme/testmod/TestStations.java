@@ -53,7 +53,25 @@ public final class TestStations {
         b.item(Items.DIAMOND, "Zone item", 4);
     });
 
-    public static final List<Station> ALL = List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES);
+    public static final Station DROPPED_ITEMS = new Station("Dropped items", 5, b -> {
+        // Between the item and culling stations, so kept narrow. Flat items on the left, blocks on the right.
+        b.item(Items.DIAMOND, "Flat item", -2);
+        b.item(Items.IRON_INGOT, null, -1, 16);
+        b.item(Items.TORCH, null, 0);
+        b.item(Items.OAK_SLAB, null, 1);
+        b.item(Items.GRASS_BLOCK, "Block", 2);
+        b.item(Items.STONE, null, 3, 32);
+        b.item(Items.PLAYER_HEAD, null, 4);
+    });
+
+    public static final Station CAMERA_WALLS = new Station("Camera walls", -57, b -> {
+        // You stand at z -6.5: one wall 1.5 blocks to your right, one 3.5 blocks behind you.
+        b.wall(2, 2, -12, -1, 4);
+        b.wall(-3, 2, -10, -10, 4);
+    });
+
+    public static final List<Station> ALL = List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
+            CAMERA_WALLS);
 
     private TestStations() {}
 }

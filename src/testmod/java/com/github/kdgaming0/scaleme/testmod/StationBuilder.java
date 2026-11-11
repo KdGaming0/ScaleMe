@@ -77,11 +77,24 @@ public final class StationBuilder {
 
     // A null name leaves the item without a tag.
     public void item(Item item, String name, double dx) {
-        ItemEntity entity = new ItemEntity(level, x(dx), TestWorld.FLOOR_Y, 0.5D, new ItemStack(item), 0.0D, 0.0D, 0.0D);
+        item(item, name, dx, 1);
+    }
+
+    public void item(Item item, String name, double dx, int count) {
+        ItemEntity entity = new ItemEntity(level, x(dx), TestWorld.FLOOR_Y, 0.5D, new ItemStack(item, count), 0.0D, 0.0D, 0.0D);
         entity.setNeverPickUp();
         entity.setUnlimitedLifetime();
         if (name != null) named(entity, name);
         level.addFreshEntity(entity);
+    }
+
+    // A wall of blocks from the floor up. Blocks aren't cleared on rebuild, so a wall must stay where it is.
+    public void wall(int dxFrom, int dxTo, int zFrom, int zTo, int height) {
+        int xFrom = (int) Math.floor(x(dxFrom));
+        int xTo = (int) Math.floor(x(dxTo));
+        int top = TestWorld.FLOOR_Y + height - 1;
+        TestWorld.command(server, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:stone_bricks",
+                xFrom, TestWorld.FLOOR_Y, zFrom, xTo, top, zTo));
     }
 
     public void namedMob(String name, double dx) {
