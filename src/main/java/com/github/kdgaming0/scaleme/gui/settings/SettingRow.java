@@ -17,13 +17,23 @@ public sealed interface SettingRow {
     /**
      * The settings this row edits, empty for headers.
      */
-    List<Setting> settings();
+    default List<Setting> settings() {
+        return List.of();
+    }
 
     record Header(Component title, BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
-        @Override
-        public List<Setting> settings() {
-            return List.of();
-        }
+    }
+
+    /**
+     * The Preset field and, while it is open, the presets beneath it.
+     */
+    record Preset(BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
+    }
+
+    /**
+     * The Overrides page's list of item overrides, built from the overrides each time the menu is rebuilt.
+     */
+    record OverrideList(BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
     }
 
     /**

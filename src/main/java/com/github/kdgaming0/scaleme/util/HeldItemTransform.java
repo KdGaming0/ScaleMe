@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.util;
 
+import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -18,22 +19,23 @@ public final class HeldItemTransform {
 
     //? if >=26.3 {
     public static boolean shouldApply(AvatarRenderState avatar, FirstPersonHandsAndItemsRenderState handsState, InteractionHand hand) {
-        return shouldApply(avatar.isUsingItem && handsState.useItemRemainingTicks > 0 && avatar.useItemHand == hand);
+        return shouldApply(hand, avatar.isUsingItem && handsState.useItemRemainingTicks > 0 && avatar.useItemHand == hand);
     }
     //?} else {
     /*public static boolean shouldApply(AbstractClientPlayer player, InteractionHand hand) {
-        return shouldApply(player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == hand);
+        return shouldApply(hand, player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == hand);
     }
     *///?}
 
-    private static boolean shouldApply(boolean usingThisHand) {
+    private static boolean shouldApply(InteractionHand hand, boolean usingThisHand) {
         if (!ScaleMeConfig.customHandEnabled) return false;
-        if (ScaleMeConfig.keepItemTransformWhileUsing) return true;
+        if (HandOverrides.forHand(hand).keepItemTransformWhileUsing) return true;
         return !usingThisHand;
     }
 
     public static void apply(PoseStack poseStack, InteractionHand hand, HumanoidArm mainArm) {
-        Values values = hand == InteractionHand.MAIN_HAND || ScaleMeConfig.offHandSamePosition ? mainHand() : offHand();
+        HandSettings settings = HandOverrides.forHand(hand);
+        Values values = hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition ? mainHand(settings) : offHand(settings);
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
@@ -50,19 +52,19 @@ public final class HeldItemTransform {
         poseStack.scale(values.size, values.size, values.size);
     }
 
-    private static Values mainHand() {
+    private static Values mainHand(HandSettings settings) {
         return new Values(
-                ScaleMeConfig.mainItemSize,
-                ScaleMeConfig.mainItemX, ScaleMeConfig.mainItemY, ScaleMeConfig.mainItemZ,
-                ScaleMeConfig.mainItemPitch, ScaleMeConfig.mainItemYaw, ScaleMeConfig.mainItemRoll
+                settings.mainItemSize,
+                settings.mainItemX, settings.mainItemY, settings.mainItemZ,
+                settings.mainItemPitch, settings.mainItemYaw, settings.mainItemRoll
         );
     }
 
-    private static Values offHand() {
+    private static Values offHand(HandSettings settings) {
         return new Values(
-                ScaleMeConfig.offItemSize,
-                ScaleMeConfig.offItemX, ScaleMeConfig.offItemY, ScaleMeConfig.offItemZ,
-                ScaleMeConfig.offItemPitch, ScaleMeConfig.offItemYaw, ScaleMeConfig.offItemRoll
+                settings.offItemSize,
+                settings.offItemX, settings.offItemY, settings.offItemZ,
+                settings.offItemPitch, settings.offItemYaw, settings.offItemRoll
         );
     }
 

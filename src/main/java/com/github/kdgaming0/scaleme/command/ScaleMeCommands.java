@@ -2,6 +2,8 @@ package com.github.kdgaming0.scaleme.command;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.HandPresets;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -27,11 +29,17 @@ public final class ScaleMeCommands {
     }
 
     public static void register() {
+        LiteralArgumentBuilder<FabricClientCommandSource> preset = literal("preset");
+        for (HandPresets handPreset : HandPresets.values()) {
+            preset.then(literal(handPreset.id()).executes(context -> applyPreset(context, handPreset)));
+        }
+
         //noinspection unused
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
                 literal("scaleme")
                         .executes(ScaleMeCommands::openMenu)
                         .then(literal("config").executes(ScaleMeCommands::openConfig))
+                        .then(preset)
                         //? if >=1.21.9
                         .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
         ));
@@ -62,6 +70,14 @@ public final class ScaleMeCommands {
         client.schedule(open);
         //?} else
         //client.tell(open);
+        return 1;
+    }
+
+    private static int applyPreset(CommandContext<FabricClientCommandSource> context, HandPresets preset) {
+        preset.applyToMain();
+        ScaleMeConfig.write(ScaleMe.MOD_ID);
+        context.getSource().sendFeedback(Component.translatable("scaleme.preset.applied",
+                Component.translatable(preset.translationKey())).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 

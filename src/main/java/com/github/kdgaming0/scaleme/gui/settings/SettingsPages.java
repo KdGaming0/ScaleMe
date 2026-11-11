@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.gui.settings;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.settings.Page.PreviewMode;
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 
 import java.util.List;
 
@@ -12,13 +13,23 @@ import static com.github.kdgaming0.scaleme.gui.settings.PreviewTarget.*;
  * Every page of the menu, in order. A new config field shows up in the menu once it is added here.
  */
 public final class SettingsPages {
-    private static final List<Page> PAGES = List.of(scale(), hand(), view());
+    private static final List<Page> PAGES = List.of(scale(), hand(), overrides(), view());
+    private static final Page OVERRIDE = Page.builder("scaleme.screen.page.overrides", PreviewMode.FIRST_PERSON)
+            .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
+                heldItemRows(rows);
+                animationRows(rows);
+            })
+            .build();
 
     private SettingsPages() {
     }
 
     public static List<Page> all() {
         return PAGES;
+    }
+
+    public static Page overridePage() {
+        return OVERRIDE;
     }
 
     private static Page scale() {
@@ -48,51 +59,71 @@ public final class SettingsPages {
         return Page.builder("scaleme.screen.page.hand", PreviewMode.FIRST_PERSON)
                 .header("hand_general")
                 .setting("customHandEnabled", BOTH_HANDS)
-                .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> rows
-                        .setting("handFov", BOTH_HANDS)
-                        .setting("handSway", BOTH_HANDS)
-                        .setting("handBobbing", BOTH_HANDS)
+                .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
+                    rows.preset()
 
-                        .header("main_hand")
-                        .setting("mainItemSize", MAIN_HAND)
-                        .group("position", MAIN_HAND, "mainItem", "X", "Y", "Z")
-                        .group("rotation", MAIN_HAND, "mainItem", "Pitch", "Yaw", "Roll")
-                        .setting("keepItemTransformWhileUsing", MAIN_HAND)
+                            .header("hand_view")
+                            .setting("handFov", BOTH_HANDS)
+                            .setting("handSway", BOTH_HANDS)
+                            .setting("handBobbing", BOTH_HANDS);
+                    heldItemRows(rows);
+                    rows.header("empty_hand")
+                            .setting("emptyHandSize", EMPTY_HAND)
+                            .group("position", EMPTY_HAND, "emptyHand", "X", "Y", "Z");
+                    animationRows(rows);
+                })
+                .build();
+    }
 
-                        .header("off_hand")
-                        .setting("offHandSamePosition", OFF_HAND)
-                        .visibleWhen(() -> !ScaleMeConfig.offHandSamePosition, offHand -> offHand
-                                .setting("offItemSize", OFF_HAND)
-                                .group("position", OFF_HAND, "offItem", "X", "Y", "Z")
-                                .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"))
+    // Shared by the Hand page and an item override's page, which edit the same settings in different places.
+    private static void heldItemRows(Page.Builder rows) {
+        rows.header("main_hand")
+                .setting("mainItemSize", MAIN_HAND)
+                .group("position", MAIN_HAND, "mainItem", "X", "Y", "Z")
+                .group("rotation", MAIN_HAND, "mainItem", "Pitch", "Yaw", "Roll")
+                .setting("keepItemTransformWhileUsing", MAIN_HAND)
 
-                        .header("empty_hand")
-                        .setting("emptyHandSize", EMPTY_HAND)
-                        .group("position", EMPTY_HAND, "emptyHand", "X", "Y", "Z")
+                .header("off_hand")
+                .setting("offHandSamePosition", OFF_HAND)
+                .visibleWhen(() -> !HandOverrides.editedSettings().offHandSamePosition, offHand -> offHand
+                        .setting("offItemSize", OFF_HAND)
+                        .group("position", OFF_HAND, "offItem", "X", "Y", "Z")
+                        .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"));
+    }
 
-                        .header("main_hand_animation")
-                        .setting("mainEquipAnimation", MAIN_HAND)
-                        .setting("lowerOnAttackCooldown", MAIN_HAND)
-                        .setting("mainLowerAfterUse", MAIN_HAND)
-                        .setting("mainSwingStyle", MAIN_HAND)
-                        .setting("mainSwingSpeed", MAIN_HAND)
-                        .setting("mainIgnoreHaste", MAIN_HAND)
-                        .setting("mainIgnoreMiningFatigue", MAIN_HAND)
-                        .setting("mainSwingStrength", MAIN_HAND)
-                        .setting("mainSwingMovement", MAIN_HAND)
-                        .setting("finishSwingBeforeRestart", BOTH_HANDS)
+    private static void animationRows(Page.Builder rows) {
+        rows.header("main_hand_animation")
+                .setting("mainEquipAnimation", MAIN_HAND)
+                .setting("lowerOnAttackCooldown", MAIN_HAND)
+                .setting("mainLowerAfterUse", MAIN_HAND)
+                .setting("mainSwingStyle", MAIN_HAND)
+                .setting("mainSwingSpeed", MAIN_HAND)
+                .setting("mainIgnoreHaste", MAIN_HAND)
+                .setting("mainIgnoreMiningFatigue", MAIN_HAND)
+                .setting("mainSwingStrength", MAIN_HAND)
+                .setting("mainSwingFollowsSize", MAIN_HAND)
+                .visibleWhen(() -> !HandOverrides.editedSettings().mainSwingFollowsSize,
+                        movement -> movement.setting("mainSwingMovement", MAIN_HAND))
+                .setting("finishSwingBeforeRestart", BOTH_HANDS)
 
-                        .header("off_hand_animation")
-                        .setting("offHandSameAnimation", OFF_HAND)
-                        .visibleWhen(() -> !ScaleMeConfig.offHandSameAnimation, offHand -> offHand
-                                .setting("offEquipAnimation", OFF_HAND)
-                                .setting("offLowerAfterUse", OFF_HAND)
-                                .setting("offSwingStyle", OFF_HAND)
-                                .setting("offSwingSpeed", OFF_HAND)
-                                .setting("offIgnoreHaste", OFF_HAND)
-                                .setting("offIgnoreMiningFatigue", OFF_HAND)
-                                .setting("offSwingStrength", OFF_HAND)
-                                .setting("offSwingMovement", OFF_HAND)))
+                .header("off_hand_animation")
+                .setting("offHandSameAnimation", OFF_HAND)
+                .visibleWhen(() -> !HandOverrides.editedSettings().offHandSameAnimation, offHand -> offHand
+                        .setting("offEquipAnimation", OFF_HAND)
+                        .setting("offLowerAfterUse", OFF_HAND)
+                        .setting("offSwingStyle", OFF_HAND)
+                        .setting("offSwingSpeed", OFF_HAND)
+                        .setting("offIgnoreHaste", OFF_HAND)
+                        .setting("offIgnoreMiningFatigue", OFF_HAND)
+                        .setting("offSwingStrength", OFF_HAND)
+                        .setting("offSwingFollowsSize", OFF_HAND)
+                        .visibleWhen(() -> !HandOverrides.editedSettings().offSwingFollowsSize,
+                                movement -> movement.setting("offSwingMovement", OFF_HAND)));
+    }
+
+    private static Page overrides() {
+        return Page.builder("scaleme.screen.page.overrides", PreviewMode.FIRST_PERSON)
+                .enabledWhen(() -> ScaleMeConfig.customHandEnabled, Page.Builder::overrideList)
                 .build();
     }
 

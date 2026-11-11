@@ -26,6 +26,12 @@ public final class ScaleMeStyle {
     public static final int VANILLA_INACTIVE_TEXT = 0xFFA0A0A0;
     public static final int SECONDARY_TEXT = 0xFFAAAAAA;
     public static final int ACCENT = 0xFFF5C842;
+    /**
+     * The fill colour of a dropdown's list.
+     */
+    public static final int TRAY_FILL = 0xFF161616;
+    public static final int TRAY_HOVER = 0xFF282828;
+    public static final int TRAY_DIVIDER = 0xFF434343;
     public static final int VALUE_OFF = 0xFF8A8A8A;
     public static final int GUIDE_LINE = 0x66FFFFFF;
 
@@ -55,6 +61,7 @@ public final class ScaleMeStyle {
     public static final Identifier ICON_SWAP = sprite("icon/swap");
     public static final Identifier ICON_RESET = sprite("icon/reset");
     public static final Identifier ICON_ARROW = sprite("icon/arrow");
+    public static final Identifier ICON_CHECKMARK = sprite("icon/checkmark");
 
     private ScaleMeStyle() {
     }
@@ -80,22 +87,35 @@ public final class ScaleMeStyle {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
     }
 
+    public static void tray(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        graphics.fill(x + FRAME_EDGE, y + FRAME_EDGE, x + width - FRAME_EDGE, y + height - FRAME_EDGE, TRAY_FILL);
+        sprite(graphics, FRAME_ACTIVE, x, y, width, height);
+    }
+
     public static void icon(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height,
                             int color, boolean mirrored) {
-        iconLayer(graphics, sprite, x + 1, y + 1, width, height, ARGB.scaleRGB(color, 0.25F), mirrored);
-        iconLayer(graphics, sprite, x, y, width, height, color, mirrored);
+        icon(graphics, sprite, x, y, width, height, color, mirrored ? (float) Math.PI : 0.0F);
+    }
+
+    /**
+     * @param rotation turns the icon around its centre, in radians, clockwise; for square icons with even sides
+     */
+    public static void icon(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height,
+                            int color, float rotation) {
+        iconLayer(graphics, sprite, x + 1, y + 1, width, height, ARGB.scaleRGB(color, 0.25F), rotation);
+        iconLayer(graphics, sprite, x, y, width, height, color, rotation);
     }
 
     private static void iconLayer(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height,
-                                  int color, boolean mirrored) {
-        if (!mirrored) {
+                                  int color, float rotation) {
+        if (rotation == 0.0F) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, color);
             return;
         }
         graphics.pose().pushMatrix();
-        graphics.pose().translate(x + width, y + height);
-        graphics.pose().rotate((float) Math.PI);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, width, height, color);
+        graphics.pose().translate(x + width / 2.0F, y + height / 2.0F);
+        graphics.pose().rotate(rotation);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, -width / 2, -height / 2, width, height, color);
         graphics.pose().popMatrix();
     }
 }

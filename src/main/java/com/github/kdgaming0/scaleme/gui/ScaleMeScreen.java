@@ -2,6 +2,9 @@ package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.AbstractScreen;
+import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
 import com.github.kdgaming0.scaleme.gui.component.preview.HintComponent;
 import com.github.kdgaming0.scaleme.gui.component.preview.ItemPickerComponent;
@@ -16,6 +19,7 @@ import com.github.kdgaming0.scaleme.gui.settings.Page;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.util.PreviewViewport;
 import net.minecraft.client.CameraType;
@@ -27,6 +31,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -55,6 +60,8 @@ public class ScaleMeScreen extends AbstractScreen {
     private static final Component ITEMS = Component.translatable("scaleme.screen.items");
     private static final Component PRESET_ITEMS = Component.translatable("scaleme.screen.items.preset");
     private static final Component OWN_ITEMS = Component.translatable("scaleme.screen.items.own");
+    private static final Component GIVE_OVERRIDE = Component.translatable("scaleme.screen.override.give");
+    private static final int OVERRIDE_BUTTON_WIDTH = 200;
 
     private final List<Page> pages = SettingsPages.all();
     private final SettingsSnapshot snapshot = new SettingsSnapshot(pages);
@@ -65,6 +72,7 @@ public class ScaleMeScreen extends AbstractScreen {
     private final boolean openedHudHidden;
     private @Nullable SettingsList list;
     private @Nullable ItemPickerComponent itemPicker;
+    private boolean shownItemEmpty;
     /**
      * The unsaved-changes prompt is open, and the menu comes back when it is answered with Keep Editing.
      */
@@ -113,8 +121,10 @@ public class ScaleMeScreen extends AbstractScreen {
     @Override
     protected void init() {
         confirming = false;
+        if (state.openOverride != null && !ItemOverrides.all().contains(state.openOverride)) state.openOverride = null;
         itemPicker = null;
         applyGameView();
+        shownItemEmpty = HandPreview.shownItem().isEmpty();
         Frame frame = previewFrame();
         switch (page().mode()) {
             case LINEUP -> addLineup(frame);
@@ -122,7 +132,7 @@ public class ScaleMeScreen extends AbstractScreen {
             case CAMERA -> addCameraPreview(frame);
         }
 
-        int panelWidth = ScaleMeStyle.panelWidth(width);
+        int panelWidth = panelWidth();
         SettingsPanelComponent panel = new SettingsPanelComponent(this, state.panelOnRight ? width - panelWidth : 0,
                 panelWidth, height, pages, state.page(), state.scroll);
         addComponent(panel);
@@ -137,9 +147,15 @@ public class ScaleMeScreen extends AbstractScreen {
      */
     private Frame previewFrame() {
         int margin = ScaleMeStyle.MARGIN;
-        int left = state.panelOnRight ? margin : ScaleMeStyle.panelWidth(width);
-        int right = state.panelOnRight ? width - ScaleMeStyle.panelWidth(width) : width - margin;
+        int left = state.panelOnRight ? margin : panelWidth();
+        int right = state.panelOnRight ? width - panelWidth() : width - margin;
         return new Frame(left, margin, right - left, height - margin * 2);
+    }
+
+    private int panelWidth() {
+        int wanted = Math.max(ScaleMeStyle.panelWidth(width), SettingsPanelComponent.minWidth(pages));
+        //noinspection MathClampMigration
+        return Math.min(wanted, Math.max(ScaleMeStyle.panelWidth(width), width / 2));
     }
 
     // The lineup has no single frame to hang its buttons from, so they get a box of their own at the top.
@@ -172,8 +188,27 @@ public class ScaleMeScreen extends AbstractScreen {
         addComponent(swings);
         addComponent(source);
         addComponent(items);
-        addComponent(new HintComponent(frame.x(), items.bottom() + ScaleMeStyle.GAP, frame.width(),
-                () -> HandPreview.hint(state.target())));
+        int hintY = items.bottom() + ScaleMeStyle.GAP;
+        if (state.openOverride == null && ScaleMeConfig.customHandEnabled) {
+            PreviewButtonsComponent override = overrideButton(frame, hintY);
+            addComponent(override);
+            hintY = override.bottom() + ScaleMeStyle.GAP;
+        }
+        addComponent(new HintComponent(frame.x(), hintY, frame.width(),
+                () -> state.notice != null ? state.notice : HandPreview.hint(state.target())));
+    }
+
+    private PreviewButtonsComponent overrideButton(Frame frame, int top) {
+        return new PreviewButtonsComponent(frame.x(), frame.width(), top, false, OVERRIDE_BUTTON_WIDTH)
+                .add(() -> {
+                    ItemOverride override = HandOverrides.anyOverrideFor(HandPreview.shownItem());
+                    return override == null ? GIVE_OVERRIDE
+                            : Component.translatable("scaleme.screen.override.open", OverrideActions.displayName(override));
+                }, () -> HandPreview.shownItem().isEmpty(), () -> {
+                    ItemStack item = HandPreview.shownItem();
+                    ItemOverride override = HandOverrides.anyOverrideFor(item);
+                    openOverride(override != null ? override : OverrideActions.create(item));
+                });
     }
 
     private void addCameraPreview(Frame frame) {
@@ -195,6 +230,7 @@ public class ScaleMeScreen extends AbstractScreen {
     public void tick() {
         super.tick();
         if (state.autoSwing && page().mode() == Page.PreviewMode.FIRST_PERSON) handPreview.tick(state.target());
+        if (state.openOverride != null && HandPreview.shownItem().isEmpty() != shownItemEmpty) rebuild();
     }
 
     @Override
@@ -209,7 +245,7 @@ public class ScaleMeScreen extends AbstractScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
-        int panelWidth = ScaleMeStyle.panelWidth(width);
+        int panelWidth = panelWidth();
         boolean overPreview = state.panelOnRight ? mouseX < width - panelWidth : mouseX >= panelWidth;
         if (page().mode() != Page.PreviewMode.FIRST_PERSON || !overPreview || scrollY == 0.0D) return false;
         int step = scrollY < 0.0D ? 1 : -1;
@@ -252,13 +288,19 @@ public class ScaleMeScreen extends AbstractScreen {
         minecraft.options.setCameraType(openedCamera);
         setHudHidden(openedHudHidden);
         PreviewViewport.clear();
+        HandOverrides.setEdited(null);
         if (confirming) PreviewHeldItem.hide();
         else if (!finished) leaveUnconfirmed();
     }
 
     private void leaveUnconfirmed() {
         snapshot.discard();
+        endPreview();
+    }
+
+    private void endPreview() {
         PreviewHeldItem.clear();
+        state.leavePage();
     }
 
     private Page page() {
@@ -270,6 +312,7 @@ public class ScaleMeScreen extends AbstractScreen {
         setHudHidden(mode == Page.PreviewMode.LINEUP || openedHudHidden);
         if (mode == Page.PreviewMode.FIRST_PERSON) PreviewHeldItem.show(state.presetItems);
         else PreviewHeldItem.clear();
+        HandOverrides.setEdited(page().hasOverrideList() ? state.openOverride : null);
         if (mode == Page.PreviewMode.LINEUP) {
             PreviewViewport.clear();
         } else {
@@ -317,12 +360,37 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     public void selectPage(int page) {
+        state.openOverride = null;
+        showPage(page);
+    }
+
+    public void openOverride(ItemOverride override) {
+        state.openOverride = override;
+        for (int i = 0; i < pages.size(); i++) {
+            if (pages.get(i).hasOverrideList()) showPage(i);
+        }
+        PreviewHeldItem.showMatching(item -> HandOverrides.matches(override, item));
+    }
+
+    public void showOverrideList() {
+        state.openOverride = null;
+        showPage(state.page());
+    }
+
+    private void showPage(int page) {
+        state.leavePage();
         state.showPage(page);
         clearAndInit();
     }
 
     public void commit(PreviewTarget target) {
+        state.presets.forgetLoaded();
         state.setTarget(target);
+        if (isOpen()) rebuild();
+    }
+
+    public void refresh() {
+        state.setTarget(PreviewTarget.BOTH_HANDS);
         if (isOpen()) rebuild();
     }
 
@@ -358,7 +426,7 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     private void close() {
-        PreviewHeldItem.clear();
+        endPreview();
         show(null);
     }
 }

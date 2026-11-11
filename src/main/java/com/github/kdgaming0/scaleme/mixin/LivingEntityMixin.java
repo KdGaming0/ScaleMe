@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.HandAnimations;
 import com.github.kdgaming0.scaleme.util.SwingTiming;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +36,7 @@ public abstract class LivingEntityMixin {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!(self instanceof LocalPlayer)) return original.call(swingState, hand, animation, vanillaTicks);
 
-        if (ScaleMeConfig.customHandEnabled && ScaleMeConfig.finishSwingBeforeRestart) {
+        if (HandAnimations.finishSwingBeforeRestart(hand)) {
             LivingEntity.SwingDescription current = self.getCurrentSwing();
             if (current != null && current.hand() == hand && self.isSwinging()) return false;
         }
@@ -62,7 +62,7 @@ public abstract class LivingEntityMixin {
     @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Z)V", at = @At("HEAD"), cancellable = true)
     private void scaleme$finishSwingFirst(InteractionHand hand, boolean updateSelf, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!(self instanceof LocalPlayer) || !ScaleMeConfig.customHandEnabled || !ScaleMeConfig.finishSwingBeforeRestart) return;
+        if (!(self instanceof LocalPlayer) || !HandAnimations.finishSwingBeforeRestart(hand)) return;
         if (self.swinging && self.swingingArm == hand) ci.cancel();
     }
     *///?}

@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.HandAnimations;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.GameRenderer;
@@ -72,7 +72,7 @@ public abstract class GameRendererMixin {
             )
     )
     private boolean scaleme$handBobbing(GameRenderer renderer, CameraRenderState cameraState, PoseStack poseStack) {
-        return !ScaleMeConfig.customHandEnabled || ScaleMeConfig.handBobbing;
+        return HandAnimations.handBobbing();
     }
     //?} else {
     /*@WrapWithCondition(
@@ -80,20 +80,20 @@ public abstract class GameRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;bobView(Lcom/mojang/blaze3d/vertex/PoseStack;F)V")
     )
     private boolean scaleme$handBobbing(GameRenderer renderer, PoseStack poseStack, float partialTicks) {
-        return !ScaleMeConfig.customHandEnabled || ScaleMeConfig.handBobbing;
+        return HandAnimations.handBobbing();
     }
 
     //? if >=1.21.2 {
     @ModifyExpressionValue(method = "getFov", at = @At(value = "CONSTANT", args = "floatValue=70.0F"))
     private float scaleme$handFov(float baseFov, @Local(argsOnly = true) boolean useFovSetting) {
-        if (useFovSetting || !ScaleMeConfig.customHandEnabled) return baseFov;
-        return ScaleMeConfig.handFov;
+        if (useFovSetting) return baseFov;
+        return HandAnimations.handFov(baseFov);
     }
     //?} else {
     /^@ModifyExpressionValue(method = "getFov", at = @At(value = "CONSTANT", args = "doubleValue=70.0"))
     private double scaleme$handFov(double baseFov, @Local(argsOnly = true) boolean useFovSetting) {
-        if (useFovSetting || !ScaleMeConfig.customHandEnabled) return baseFov;
-        return ScaleMeConfig.handFov;
+        if (useFovSetting) return baseFov;
+        return HandAnimations.handFov((float) baseFov);
     }
     ^///?}
     *///?}

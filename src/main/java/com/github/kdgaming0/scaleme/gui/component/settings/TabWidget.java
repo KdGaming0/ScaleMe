@@ -31,6 +31,7 @@ public class TabWidget extends ScaleMeButton {
     private static final int UNSELECTED_DROP = 3;
 
     private static final int SEPARATOR_HEIGHT = 2;
+    private static final int TEXT_ROOM = 6;
 
     private final BooleanSupplier selected;
     private final Runnable onPress;
@@ -54,7 +55,8 @@ public class TabWidget extends ScaleMeButton {
         var font = Minecraft.getInstance().font;
         int color = selected || isHoveredOrFocused() ? ScaleMeStyle.TEXT : ScaleMeStyle.VANILLA_INACTIVE_TEXT;
         int textY = getY() + (getHeight() - font.lineHeight) / 2 + (selected ? 0 : UNSELECTED_DROP) - 1;
-        graphics.centeredText(font, getMessage(), getX() + getWidth() / 2, textY, color);
+        String label = ScaleMeStyle.fit(font, getMessage().getString(), getWidth() - TEXT_ROOM);
+        graphics.centeredText(font, label, getX() + getWidth() / 2, textY, color);
     }
 
     /**

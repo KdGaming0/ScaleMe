@@ -2,8 +2,12 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.api.widget.IWidget;
+import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.gui.OverrideActions;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -74,8 +78,18 @@ public class ItemPickerComponent extends ToolbarComponent {
         if (!stack.isEmpty()) graphics.fakeItem(stack, slotX + 1, slotY + 1);
 
         Component name = stack.isEmpty() ? EMPTY : stack.getHoverName();
-        graphics.text(font, ScaleMeStyle.fit(font, name.getString(), nameWidth), slotX + SLOT_SIZE + GAP, textY,
-                ScaleMeStyle.TEXT, true);
+        int nameX = slotX + SLOT_SIZE + GAP;
+        if (!ScaleMeConfig.customHandEnabled || stack.isEmpty()) {
+            graphics.text(font, ScaleMeStyle.fit(font, name.getString(), nameWidth), nameX, textY, ScaleMeStyle.TEXT, true);
+            return;
+        }
+        ItemOverride override = HandOverrides.overrideFor(stack);
+        Component uses = Component.translatable("scaleme.screen.item.uses",
+                override == null ? Component.translatable("scaleme.screen.item.uses.main") : OverrideActions.displayName(override));
+        int top = y + (BUTTON - font.lineHeight * 2 - 1) / 2;
+        graphics.text(font, ScaleMeStyle.fit(font, name.getString(), nameWidth), nameX, top, ScaleMeStyle.TEXT, true);
+        graphics.text(font, ScaleMeStyle.fit(font, uses.getString(), nameWidth), nameX, top + font.lineHeight + 1,
+                override == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT, true);
     }
 }
 //?}

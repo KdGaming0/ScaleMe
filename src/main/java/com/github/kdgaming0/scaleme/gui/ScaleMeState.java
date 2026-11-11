@@ -1,9 +1,11 @@
 package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import net.minecraft.client.CameraType;
+import net.minecraft.network.chat.Component;
 
 /**
  * What the menu remembers between rebuilds, and between openings in the same session.
@@ -17,6 +19,10 @@ public final class ScaleMeState {
     public LineupGroup lineupGroup = LineupGroup.PLAYERS;
     public boolean autoSwing = true;
     public boolean presetItems = true;
+    public ItemOverride openOverride;
+    public boolean groupPickerOpen;
+    public Component notice;
+    public final PresetChoice presets = new PresetChoice();
     private int page;
     private PreviewTarget target = PreviewTarget.NONE;
 
@@ -35,6 +41,12 @@ public final class ScaleMeState {
         this.page = page;
         this.scroll = 0.0D;
         this.target = PreviewTarget.NONE;
+    }
+
+    public void leavePage() {
+        presets.close();
+        groupPickerOpen = false;
+        notice = null;
     }
 
     public PreviewTarget target() {

@@ -217,6 +217,11 @@ public class ScaleMeConfig extends MidnightConfig {
     public static int mainSwingStrength = 100;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean mainSwingFollowsSize = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainSwingFollowsSize", requiredValue = "false")
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int mainSwingMovement = 100;
 
@@ -270,6 +275,12 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND)
+    public static boolean offSwingFollowsSize = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offSwingFollowsSize", requiredValue = "false")
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int offSwingMovement = 100;
 

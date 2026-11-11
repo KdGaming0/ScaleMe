@@ -1,0 +1,162 @@
+package com.github.kdgaming0.scaleme.util;
+
+import com.github.kdgaming0.scaleme.config.HandSettings;
+import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ItemOverrides;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/**
+ * Decides which Hand settings apply to each hand: the enabled item override that matches the item in that hand most
+ * specifically, or the main settings (those in {@link com.github.kdgaming0.scaleme.config.ScaleMeConfig}). Read
+ * per-item hand settings through {@link #forHand}, not from the config.
+ */
+public final class HandOverrides {
+    private static final long CACHE_NANOS = 1_000_000_000L;
+    private static final HandSettings MAIN = new HandSettings();
+    private static final ItemStack[] DRAWING = new ItemStack[2];
+    private static final ItemFacts[] CACHE = new ItemFacts[4];
+    private static int newest;
+
+    private static ItemOverride edited;
+
+    private HandOverrides() {
+    }
+
+    public static HandSettings forHand(InteractionHand hand) {
+        if (edited != null) return edited.settings;
+        ItemOverride override = overrideFor(stackFor(hand));
+        return override != null ? override.settings : mainSettings();
+    }
+
+    public static HandSettings mainSettings() {
+        return MAIN.loadFromConfig();
+    }
+
+    public static void startDrawing(InteractionHand hand, ItemStack stack) {
+        DRAWING[hand.ordinal()] = stack;
+    }
+
+    public static void stopDrawing(InteractionHand hand) {
+        DRAWING[hand.ordinal()] = null;
+    }
+    public static ItemOverride edited() {
+        return edited;
+    }
+
+    public static void setEdited(ItemOverride override) {
+        edited = override;
+    }
+
+    public static HandSettings editedSettings() {
+        return edited != null ? edited.settings : mainSettings();
+    }
+
+    public static ItemOverride overrideFor(ItemStack stack) {
+        return stack.isEmpty() ? null : facts(stack).enabled;
+    }
+
+    public static ItemOverride anyOverrideFor(ItemStack stack) {
+        return stack.isEmpty() ? null : facts(stack).any;
+    }
+
+    public static boolean matches(ItemOverride override, ItemStack stack) {
+        return !stack.isEmpty() && facts(stack).rank(override) >= 0;
+    }
+
+    public static String plainName(ItemStack stack) {
+        return ChatFormatting.stripFormatting(stack.getHoverName().getString());
+    }
+
+    private static ItemStack stackFor(InteractionHand hand) {
+        ItemStack drawing = DRAWING[hand.ordinal()];
+        if (drawing != null) return drawing;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return ItemStack.EMPTY;
+        // The settings menu's Hand preview can show another item than the one held.
+        //? if >=1.21.10 {
+        return PreviewHeldItem.inHand(player, hand, player.getItemInHand(hand));
+        //?} else
+        //return player.getItemInHand(hand);
+    }
+
+    private static ItemFacts facts(ItemStack stack) {
+        long now = System.nanoTime();
+        for (ItemFacts facts : CACHE) {
+            if (facts != null && facts.stack == stack && facts.revision == ItemOverrides.revision()
+                    && now - facts.read < CACHE_NANOS) return facts;
+        }
+        newest = (newest + 1) % CACHE.length;
+        return CACHE[newest] = new ItemFacts(stack, now);
+    }
+
+    private static final class ItemFacts {
+        final ItemStack stack;
+        final long read;
+        final ItemOverride enabled;
+        final ItemOverride any;
+        final int revision;
+        private String name;
+        private String itemId;
+
+        ItemFacts(ItemStack stack, long read) {
+            this.stack = stack;
+            this.read = read;
+            this.enabled = best(true);
+            this.any = enabled != null ? enabled : best(false);
+            this.revision = ItemOverrides.revision();
+        }
+
+        private ItemOverride best(boolean enabled) {
+            ItemOverride best = null;
+            int bestRank = -1;
+            for (ItemOverride override : ItemOverrides.all()) {
+                if (override.enabled != enabled) continue;
+                int rank = rank(override);
+                if (rank > bestRank) {
+                    best = override;
+                    bestRank = rank;
+                }
+            }
+            return best;
+        }
+
+        int rank(ItemOverride override) {
+            int rank = -1;
+            for (ItemOverride.Entry entry : override.entries) {
+                if (entry.type.ordinal() > rank && matches(entry)) rank = entry.type.ordinal();
+            }
+            return rank;
+        }
+
+        private boolean matches(ItemOverride.Entry entry) {
+            String wanted = entry.value.trim();
+            if (wanted.isEmpty()) return false;
+            switch (entry.type) {
+                case NAME:
+                    if (name == null) name = plainName(stack);
+                    if (entry.regex) {
+                        Pattern pattern = entry.pattern();
+                        return pattern != null && pattern.matcher(name).find();
+                    }
+                    return name.toLowerCase(Locale.ROOT).contains(wanted.toLowerCase(Locale.ROOT));
+                case ITEM:
+                    if (itemId == null) itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                    String full = wanted.indexOf(':') >= 0 ? wanted : "minecraft:" + wanted;
+                    return itemId.equals(full.toLowerCase(Locale.ROOT));
+                case GROUP:
+                    ItemGroup group = ItemGroup.byId(wanted);
+                    return group != null && group.matches(stack);
+                default:
+                    return false;
+            }
+        }
+    }
+}

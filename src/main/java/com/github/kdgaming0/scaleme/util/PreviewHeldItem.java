@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 public final class PreviewHeldItem {
     private static final int NONE = -1;
@@ -65,6 +66,22 @@ public final class PreviewHeldItem {
      */
     public static void showNextOffHandItem(int step) {
         offHandSlot = Math.floorMod(offHandSlot + 1 + step, Inventory.getSelectionSize() + 1) - 1;
+    }
+
+    /**
+     * Shows the first hotbar item that passes, unless an item shown in either hand already does or none does.
+     */
+    public static void showMatching(Predicate<ItemStack> wanted) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null || wanted.test(mainHand(player, player.getMainHandItem()))
+                || wanted.test(offHand(player, player.getOffhandItem()))) return;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < Inventory.getSelectionSize(); i++) {
+            if (wanted.test(hotbarItem(i, inventory.getItem(i)))) {
+                slot = i;
+                return;
+            }
+        }
     }
 
     public static ItemStack hotbarItem(int index, ItemStack actual) {

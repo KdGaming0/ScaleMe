@@ -8,11 +8,18 @@ import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
+import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
+import com.github.kdgaming0.scaleme.gui.component.overrides.OverrideListRows;
+import com.github.kdgaming0.scaleme.gui.component.overrides.OverridePageRows;
 import com.github.kdgaming0.scaleme.gui.settings.Page;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.Setting;
 import com.github.kdgaming0.scaleme.gui.settings.SettingRow;
+import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -32,6 +39,7 @@ public class SettingsPanelComponent extends AbstractComponent {
     private static final int GROUP_CAPTION_HEIGHT = 11;
     // The swap button stands this far above the tabs' bottom, clear of the separator.
     private static final int SEPARATOR_GAP = 2;
+    private static final int TAB_PADDING = 10;
     private static final Component SWAP_TOOLTIP = Component.translatable("scaleme.screen.swap_side");
     private static final Component RESET_PAGE = Component.translatable("scaleme.screen.reset_page");
     private static final Component RESET_PAGE_TOOLTIP = Component.translatable("scaleme.screen.reset_page.tooltip");
@@ -40,7 +48,7 @@ public class SettingsPanelComponent extends AbstractComponent {
     private final int tabsY;
     // Where each tab starts, from the panel's left edge, so the separator can leave them out.
     private final int[] tabLefts;
-    private final int tabWidth;
+    private final int[] tabWidths;
 
     public SettingsPanelComponent(ScaleMeScreen screen, int x, int width, int height, List<Page> pages, int selectedPage,
                                   double scroll) {
@@ -53,12 +61,14 @@ public class SettingsPanelComponent extends AbstractComponent {
 
         // Tabs start just inside the panel's top edge, like vanilla's tabs at the top of a screen.
         tabsY = ScaleMeStyle.MARGIN + ScaleMeStyle.PANEL_EDGE;
-        tabWidth = (innerWidth - SWAP_BUTTON_WIDTH - gap * pages.size()) / pages.size();
+        tabWidths = tabWidths(pages, innerWidth - SWAP_BUTTON_WIDTH - gap * pages.size());
         tabLefts = new int[pages.size()];
+        int tabX = inset;
         for (int i = 0; i < pages.size(); i++) {
             int page = i;
-            tabLefts[i] = inset + i * (tabWidth + gap);
-            addWidget((IWidget) new TabWidget(tabLefts[i], tabsY, tabWidth, pages.get(i).title(),
+            tabLefts[i] = tabX;
+            tabX += tabWidths[i] + gap;
+            addWidget((IWidget) new TabWidget(tabLefts[i], tabsY, tabWidths[i], pages.get(i).title(),
                     () -> page == selectedPage, () -> screen.selectPage(page)));
         }
         // Sits on the separator under the tabs, like the unselected tabs do.
@@ -69,11 +79,14 @@ public class SettingsPanelComponent extends AbstractComponent {
         int footerY = height - inset - rowHeight;
         int buttonWidth = (innerWidth - gap * 2) / 3;
         Page page = pages.get(selectedPage);
+        ItemOverride openOverride = page.hasOverrideList() ? ScaleMeState.session().openOverride : null;
         ButtonWidget resetPage = new ButtonWidget(inset, footerY, buttonWidth, rowHeight, RESET_PAGE, button -> {
-            page.reset();
+            (openOverride != null ? SettingsPages.overridePage() : page).reset();
             screen.commit(PreviewTarget.NONE);
         });
         resetPage.setTooltip(Tooltip.create(RESET_PAGE_TOOLTIP));
+        // The list of overrides has no defaults to go back to.
+        resetPage.active = !page.hasOverrideList() || openOverride != null;
         addWidget(resetPage);
         addWidget(new ButtonWidget(inset + buttonWidth + gap, footerY, buttonWidth, rowHeight, CommonComponents.GUI_CANCEL,
                 button -> screen.cancel()));
@@ -84,20 +97,48 @@ public class SettingsPanelComponent extends AbstractComponent {
         list = new SettingsList(innerWidth, footerY - gap - listY);
         list.setX(inset);
         list.setY(listY);
-        addRows(page, screen::commit);
+        addRows(page.rows(), screen);
         list.setScrollAmount(scroll);
         addWidget(list);
+    }
+
+    // The narrowest panel whose tabs show their whole titles.
+    public static int minWidth(List<Page> pages) {
+        Font font = Minecraft.getInstance().font;
+        int tabs = 0;
+        for (Page page : pages) tabs += font.width(page.title()) + TAB_PADDING + ScaleMeStyle.GAP;
+        return tabs + SWAP_BUTTON_WIDTH + (ScaleMeStyle.MARGIN + ScaleMeStyle.PADDING) * 2;
+    }
+
+    // Each tab is as wide as its title plus an equal share of the room left over, so a long title isn't cut short
+    // while a short one has space to spare. With too little room, every tab gives up the same share.
+    private static int[] tabWidths(List<Page> pages, int available) {
+        Font font = Minecraft.getInstance().font;
+        int[] widths = new int[pages.size()];
+        int titles = 0;
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = font.width(pages.get(i).title());
+            titles += widths[i];
+        }
+        int used = 0;
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] += (available - titles) / widths.length;
+            used += widths[i];
+        }
+        widths[widths.length - 1] += available - used;
+        return widths;
     }
 
     public SettingsList getList() {
         return list;
     }
 
-    private void addRows(Page page, Consumer<PreviewTarget> commit) {
+    private void addRows(List<SettingRow> rows, ScaleMeScreen screen) {
+        Consumer<PreviewTarget> commit = screen::commit;
         int rowWidth = list.rowWidth();
         // Room for the ↺ button at the end of every row.
         int contentWidth = rowWidth - ResetWidget.WIDTH - ScaleMeStyle.GAP;
-        for (SettingRow row : page.rows()) {
+        for (SettingRow row : rows) {
             if (!row.visible().getAsBoolean()) continue;
             boolean enabled = row.enabled().getAsBoolean();
 
@@ -108,6 +149,18 @@ public class SettingsPanelComponent extends AbstractComponent {
                         list.addComponent(singleRow(rowWidth, contentWidth, single, enabled, commit));
                 case SettingRow.Group group ->
                         list.addComponent(groupRow(rowWidth, contentWidth, group, enabled, commit));
+                case SettingRow.Preset preset -> list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
+                case SettingRow.OverrideList overrides -> {
+                    ItemOverride open = ScaleMeState.session().openOverride;
+                    if (open == null) {
+                        OverrideListRows.add(list, screen, rowWidth, enabled);
+                    } else {
+                        OverridePageRows page = new OverridePageRows(list, screen, rowWidth, open, enabled);
+                        page.addTop();
+                        addRows(SettingsPages.overridePage().rows(), screen);
+                        page.addBottom();
+                    }
+                }
                 default -> {
                 }
             }
@@ -165,9 +218,10 @@ public class SettingsPanelComponent extends AbstractComponent {
         // translucent line in their sprite, so drawing it under them too would double it.
         int edge = margin + ScaleMeStyle.PANEL_EDGE;
         int x = left + edge;
-        for (int tabLeft : tabLefts) {
+        for (int i = 0; i < tabLefts.length; i++) {
+            int tabLeft = tabLefts[i];
             TabWidget.separator(graphics, x, left + tabLeft, top + tabsY);
-            x = left + tabLeft + tabWidth;
+            x = left + tabLeft + tabWidths[i];
         }
         TabWidget.separator(graphics, x, left + getWidth() - edge, top + tabsY);
     }

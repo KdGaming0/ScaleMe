@@ -37,6 +37,10 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
         return rows.stream().flatMap(row -> row.settings().stream());
     }
 
+    public boolean hasOverrideList() {
+        return rows.stream().anyMatch(row -> row instanceof SettingRow.OverrideList);
+    }
+
     /**
      * Puts every setting on this page back to its default, hidden ones included.
      */
@@ -64,6 +68,17 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
 
         Builder header(String key) {
             rows.add(new SettingRow.Header(Component.translatable("scaleme.screen.section." + key), visible, enabled));
+            return this;
+        }
+
+        Builder preset() {
+            rows.add(new SettingRow.Preset(visible, enabled));
+            return this;
+        }
+
+        @SuppressWarnings("UnusedReturnValue")
+        Builder overrideList() {
+            rows.add(new SettingRow.OverrideList(visible, enabled));
             return this;
         }
 

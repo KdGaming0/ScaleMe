@@ -1,8 +1,10 @@
 package com.github.kdgaming0.scaleme.gui.component.preview;
 
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -60,8 +62,13 @@ public final class HandPreview {
         LocalPlayer player = player();
         if (player == null) return null;
         if (!ScaleMeConfig.customHandEnabled) return hint("custom_hand_off");
+        ItemOverride edited = HandOverrides.edited();
+        if (edited != null && !edited.enabled) return hint("override_off");
+        ItemStack main = shownItem();
+        boolean mainEmpty = main.isEmpty();
+        if (edited != null && !mainEmpty && !HandOverrides.matches(edited, main) && !HandOverrides.matches(edited, shownOffHandItem()))
+            return hint("override_no_match");
 
-        boolean mainEmpty = shownItem().isEmpty();
         return switch (target) {
             case OFF_HAND -> shownOffHandItem().isEmpty() ? hint("off_hand_empty") : null;
             case MAIN_HAND -> mainEmpty ? hint("main_hand_empty") : null;

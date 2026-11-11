@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderS
 //?} else {
 /*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
 
 //? if >=26.3 {
@@ -49,7 +48,7 @@ public abstract class FirstPersonHandsAndItemsMixin {
     )
     *///?}
     private float scaleme$skipAttackCooldownDip(float swapScale) {
-        if (!ScaleMeConfig.customHandEnabled || ScaleMeConfig.lowerOnAttackCooldown) return swapScale;
+        if (HandAnimations.lowerOnAttackCooldown()) return swapScale;
         return 1.0F;
     }
 
@@ -66,47 +65,15 @@ public abstract class FirstPersonHandsAndItemsMixin {
             at = @At("TAIL")
     )
     private void scaleme$adjustHandState(LocalPlayer player, float partialTicks, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
-        if (!ScaleMeConfig.customHandEnabled) return;
+        int swayPercent = HandAnimations.handSway();
+        if (swayPercent == 100) return;
 
-        state.mainHandSwapScale *= HandAnimations.equipStrength(InteractionHand.MAIN_HAND);
-        state.offHandSwapScale *= HandAnimations.equipStrength(InteractionHand.OFF_HAND);
-
-        if (ScaleMeConfig.handSway == 100) return;
-
-        float sway = ScaleMeConfig.handSway / 100.0F;
+        float sway = swayPercent / 100.0F;
         state.xBob = Mth.lerp(sway, state.viewXRot, state.xBob);
         state.yBob = Mth.lerp(sway, state.viewYRot, state.yBob);
     }
     //?} else {
-    /*// The equip dip is the equipped-progress argument; main hand is drawn first, then the off hand.
-    // ItemInHandRenderer moved from MultiBufferSource to SubmitNodeCollector in 1.21.9.
-    @ModifyArg(
-            method = "submitHandsWithItems",
-            //? if >=1.21.10 {
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", ordinal = 0),
-            //?} else
-            //at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", ordinal = 0),
-            index = 6
-    )
-    private float scaleme$mainEquipDip(float equipProgress) {
-        if (!ScaleMeConfig.customHandEnabled) return equipProgress;
-        return equipProgress * HandAnimations.equipStrength(InteractionHand.MAIN_HAND);
-    }
-
-    @ModifyArg(
-            method = "submitHandsWithItems",
-            //? if >=1.21.10 {
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", ordinal = 1),
-            //?} else
-            //at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", ordinal = 1),
-            index = 6
-    )
-    private float scaleme$offEquipDip(float equipProgress) {
-        if (!ScaleMeConfig.customHandEnabled) return equipProgress;
-        return equipProgress * HandAnimations.equipStrength(InteractionHand.OFF_HAND);
-    }
-
-    // Moving both bob values towards the view rotation moves their interpolation the same way.
+    /*// Moving both bob values towards the view rotation moves their interpolation the same way.
     @ModifyExpressionValue(
             method = "submitHandsWithItems",
             at = {
@@ -115,8 +82,9 @@ public abstract class FirstPersonHandsAndItemsMixin {
             }
     )
     private float scaleme$swayX(float bob, @Local(argsOnly = true) float partialTicks, @Local(argsOnly = true) LocalPlayer player) {
-        if (!ScaleMeConfig.customHandEnabled || ScaleMeConfig.handSway == 100) return bob;
-        return Mth.lerp(ScaleMeConfig.handSway / 100.0F, player.getViewXRot(partialTicks), bob);
+        int sway = HandAnimations.handSway();
+        if (sway == 100) return bob;
+        return Mth.lerp(sway / 100.0F, player.getViewXRot(partialTicks), bob);
     }
 
     @ModifyExpressionValue(
@@ -127,8 +95,9 @@ public abstract class FirstPersonHandsAndItemsMixin {
             }
     )
     private float scaleme$swayY(float bob, @Local(argsOnly = true) float partialTicks, @Local(argsOnly = true) LocalPlayer player) {
-        if (!ScaleMeConfig.customHandEnabled || ScaleMeConfig.handSway == 100) return bob;
-        return Mth.lerp(ScaleMeConfig.handSway / 100.0F, player.getViewYRot(partialTicks), bob);
+        int sway = HandAnimations.handSway();
+        if (sway == 100) return bob;
+        return Mth.lerp(sway / 100.0F, player.getViewYRot(partialTicks), bob);
     }
     *///?}
 

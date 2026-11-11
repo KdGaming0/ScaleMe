@@ -27,6 +27,7 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
     private final Setting setting;
     private final @Nullable Component shortLabel;
     private final Consumer<PreviewTarget> onCommit;
+    private final Object committed;
     /**
      * The arrow keys changed the value since the last commit.
      */
@@ -40,6 +41,7 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
         this.setting = setting;
         this.shortLabel = shortLabel;
         this.onCommit = onCommit;
+        this.committed = setting.value();
         setTooltip(setting.tooltip());
     }
 
@@ -60,7 +62,7 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
     @Override
     public void onRelease(@NonNull MouseButtonEvent event) {
         super.onRelease(event);
-        onCommit.accept(setting.target());
+        if (!setting.value().equals(committed)) onCommit.accept(setting.target());
     }
 
     // The arrow keys change the value like a drag. The change is finished when Enter or Space stops editing, or when
@@ -97,16 +99,26 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
         super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
 
         String value = setting.format((Number) setting.value());
+        // Changed slider values get gold text, while unchanged values are white.
+        int valueColor = setting.isDefault() ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
         if (shortLabel == null) {
-            SettingWidget.drawLabelAndValue(graphics, this, setting.label().getString(), value, ScaleMeStyle.ACCENT);
+            SettingWidget.drawLabelAndValue(graphics, this, setting.label().getString(), value, valueColor);
             return;
         }
 
         Font font = Minecraft.getInstance().font;
-        String text = ScaleMeStyle.fit(font, shortLabel.getString() + " " + value, getWidth() - 4);
-        int color = active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED;
-        graphics.centeredText(font, Component.literal(text), getX() + getWidth() / 2,
-                ScaleMeStyle.textY(font, getY(), getHeight()), color);
+        String label = shortLabel.getString() + " ";
+        int labelColor = active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED;
+        int textY = ScaleMeStyle.textY(font, getY(), getHeight());
+        int width = font.width(label + value);
+        if (width > getWidth() - 4) {
+            String text = ScaleMeStyle.fit(font, label + value, getWidth() - 4);
+            graphics.centeredText(font, Component.literal(text), getX() + getWidth() / 2, textY, labelColor);
+            return;
+        }
+        int x = getX() + (getWidth() - width) / 2;
+        graphics.text(font, label, x, textY, labelColor, true);
+        graphics.text(font, value, x + font.width(label), textY, active ? valueColor : ScaleMeStyle.TEXT_DISABLED, true);
     }
 }
 //?}
