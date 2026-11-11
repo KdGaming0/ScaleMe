@@ -1,6 +1,12 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.config.HandSettings;
+import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
+import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.HandPresets;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
@@ -119,6 +125,7 @@ public final class TestScenes {
                 () -> ScaleMeConfig.nameTagScale = 5.0F));
 
         addHandScenes(s);
+        addOverrideScenes(s);
 
         s.add(new Scene("View", "Skip front view", PLAYERS,
                 "Press F5 a few times: first person, then back view, with no front view.",
@@ -233,7 +240,7 @@ public final class TestScenes {
                 () -> {
                     ScaleMeConfig.thirdPersonCrosshair = ScaleMeConfig.ThirdPersonCrosshair.BOTH;
                     ScaleMeConfig.showOwnNameTag = true;
-                }).menu(2));
+                }).menu(3));
     }
     //?}
 
@@ -400,6 +407,13 @@ public final class TestScenes {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeConfig.mainSwingMovement = 0;
                 }).hands(sword, shield));
+        s.add(new Scene("Hand", "Swing follows size", PLAYERS,
+                "The sword is half size. Click: it moves only half as far across the screen; the turn is unchanged.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemSize = 0.5F;
+                    ScaleMeConfig.mainSwingFollowsSize = true;
+                    ScaleMeConfig.mainSwingMovement = 200;
+                }).hands(sword, shield));
         s.add(new Scene("Hand", "Strong swing", PLAYERS,
                 "Click: the sword turns about twice as far as vanilla, with the same timing.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
@@ -452,6 +466,171 @@ public final class TestScenes {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeConfig.handBobbing = false;
                 }).hands(sword, shield));
+    }
+
+    // Item overrides and presets. A fresh config has no overrides, so each scene adds what it is about.
+    private static void addOverrideScenes(List<Scene> s) {
+        String sword = "iron_sword";
+        String shield = "shield";
+        // Item components replaced NBT in 1.20.5, and text components became SNBT in 1.21.5.
+        //? if >=1.21.10 {
+        String staff = "iron_sword[custom_name=\"Mage Staff\"]";
+        //?} elif >=1.21 {
+        /*String staff = "iron_sword[custom_name='\"Mage Staff\"']";
+        *///?} else {
+        /*String staff = "iron_sword{display:{Name:'\"Mage Staff\"'}}";
+        *///?}
+
+        s.add(new Scene("Overrides", "Group", PLAYERS,
+                "The sword is much larger. The shield is unchanged.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "Off-hand item", PLAYERS,
+                "The shield is about half size. The sword is unchanged.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Shields", 0.5F, new Entry(Type.GROUP, "shields"));
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "Switched off", PLAYERS,
+                "The Swords override is off: the sword sits in the vanilla spot at normal size.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords")).enabled = false;
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "Name contains", PLAYERS,
+                "The sword named Mage Staff is small, matched by the word \"staff\" in its name.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Staffs", 0.6F, new Entry(Type.NAME, "staff"));
+                }).hands(staff, shield));
+        s.add(new Scene("Overrides", "Name regex", PLAYERS,
+                "The sword named Mage Staff is small, matched by the regex ^mage (staff|wand)$.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Staffs", 0.6F, Entry.regex("^mage (staff|wand)$"));
+                }).hands(staff, shield));
+        s.add(new Scene("Overrides", "Broken regex", PLAYERS,
+                "The regex staff( has a mistake, so it matches nothing: the sword is normal size and nothing crashes.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Staffs", 0.6F, Entry.regex("staff("));
+                }).hands(staff, shield));
+        s.add(new Scene("Overrides", "Most specific wins", PLAYERS,
+                "Three overrides match the Mage Staff: Swords (huge), Iron sword (large) and Staffs (small). The name match "
+                        + "wins although it is last in the list, so the sword is small.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 2.5F, new Entry(Type.GROUP, "swords"));
+                    add("Iron sword", 1.8F, new Entry(Type.ITEM, "minecraft:iron_sword"));
+                    add("Staffs", 0.5F, new Entry(Type.NAME, "staff"));
+                }).hands(staff, shield));
+        s.add(new Scene("Overrides", "Item beats group", PLAYERS,
+                "Swords (huge) and Iron sword (small) both match; the exact item wins, so the sword is small.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 2.5F, new Entry(Type.GROUP, "swords"));
+                    add("Iron sword", 0.5F, new Entry(Type.ITEM, "minecraft:iron_sword"));
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "List order breaks ties", PLAYERS,
+                "Two overrides match the Mage Staff by name; the one higher in the list (small) wins, so the sword is small, not huge.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Mage", 0.5F, new Entry(Type.NAME, "mage"));
+                    add("Staffs", 2.5F, new Entry(Type.NAME, "staff"));
+                }).hands(staff, shield));
+        s.add(new Scene("Overrides", "Preset: Small", PLAYERS,
+                "Like Tiny, but larger: the sword sits in the same spot. Click: a slow swing that moves only a little.",
+                HandPresets.SMALL::applyToMain).hands(sword, shield));
+        s.add(new Scene("Overrides", "Preset: Tiny", PLAYERS,
+                "The sword and shield are about half size and fully on screen. Click: a slow swing that moves only a little.",
+                HandPresets.TINY::applyToMain).hands(sword, shield));
+        s.add(new Scene("Overrides", "Preset: Legacy", PLAYERS,
+                "The sword is a little smaller, higher, closer and nearer the middle, turned slightly. Attack: no cooldown dip.",
+                HandPresets.LEGACY::applyToMain).hands(sword, shield));
+        s.add(new Scene("Overrides", "Preset: Steady", PLAYERS,
+                "Vanilla size. Switch items: no dip. Turn and walk: the hand neither lags nor bobs. Click: a normal swing.",
+                HandPresets.STEADY::applyToMain).hands(sword, shield));
+        s.add(new Scene("Overrides", "Preset: Still", PLAYERS,
+                "Like Steady, but clicking doesn't swing either.",
+                HandPresets.STILL::applyToMain).hands(sword, shield));
+        //? if >=1.21.10 {
+        s.add(new Scene("Overrides", "Menu: preset closed", PLAYERS,
+                "Hand & Items page. Under Custom Hand is a dark Presets field reading Choose… in grey, with a down arrow.",
+                () -> ScaleMeConfig.customHandEnabled = true).hands(sword, shield).menu(1));
+        s.add(new Scene("Overrides", "Menu: preset open", PLAYERS,
+                "Hand & Items page. The Presets field reads Small with an up arrow, and a gold frame runs around it and the dark "
+                        + "tray below: Your Settings, a thin line, then the six presets. Small has a gold check mark at "
+                        + "its right end. The hands in the preview are smaller and lower.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().presets.load(HandPresets.SMALL);
+                    ScaleMeState.session().presets.open = true;
+                }).hands(sword, shield).menu(1));
+        s.add(new Scene("Overrides", "Menu: create button", PLAYERS,
+                "Hand & Items page. Under the item picker a button reads Create Override for This Item; the picker says Uses: Main Settings.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    PreviewHeldItem.setSlot(0);
+                }).hands(sword, shield).menu(1));
+        s.add(new Scene("Overrides", "Menu: empty list", PLAYERS,
+                "Overrides page: a note explaining item overrides and a New Override button. Reset Page is greyed out.",
+                () -> ScaleMeConfig.customHandEnabled = true).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: list", PLAYERS,
+                "Overrides page: Swords (sword icon, ON), Iron sword (sword icon, OFF, greyed name) and Staffs (name tag icon, ON), "
+                        + "each with up and down arrows and a ✕; the first up and last down are greyed out. The preview's button "
+                        + "reads Open Override: Swords and the sword in the preview is large.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    add("Iron sword", 0.5F, new Entry(Type.ITEM, "minecraft:iron_sword")).enabled = false;
+                    add("Staffs", 0.6F, new Entry(Type.NAME, "staff"));
+                    PreviewHeldItem.setSlot(0);
+                }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: Custom Hand off", PLAYERS,
+                "Overrides page with Custom Hand off: the Swords row and New Override are greyed out, and hovering one says to "
+                        + "turn on Custom Hand. The preview has no override button under the item picker.",
+                () -> add("Swords", 1.6F, new Entry(Type.GROUP, "swords"))).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: override page", PLAYERS,
+                "Overrides page with the Swords override open: a small back arrow, the name box and an ON button in one row, Applies To "
+                        + "with a Swords row and a name box reading staff, + Held / + Group / + Name, then Hand Settings "
+                        + "with the Presets field and Copy From Hand & Items, then the Main Hand sliders with Size 1.60. The preview "
+                        + "holds a large Iron Sword and has no override button.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().openOverride = add("Swords", 1.6F, new Entry(Type.GROUP, "swords"), new Entry(Type.NAME, "staff"));
+                    PreviewHeldItem.setSlot(0);
+                }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: group picker", PLAYERS,
+                "The Tools override is open with the group picker showing: a dark tray in a gold frame under the + buttons, "
+                        + "with two rows of item icons. The pickaxe has a gold check mark (already added); hovering the "
+                        + "sword says it is used by Swords.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    ScaleMeState.session().openOverride = add("Tools", 0.8F, new Entry(Type.GROUP, "pickaxes"));
+                    ScaleMeState.session().groupPickerOpen = true;
+                    PreviewHeldItem.setSlot(1);
+                }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: regex entries", PLAYERS,
+                "The Staffs override is open with two name boxes, both with a yellow .* button: ^mage (staff|wand)$ in white "
+                        + "and staff( in red. The hint under the preview says the item doesn't use this override in game.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().openOverride = add("Staffs", 0.6F, Entry.regex("^mage (staff|wand)$"), Entry.regex("staff("));
+                    PreviewHeldItem.setSlot(0);
+                }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: off-hand override", PLAYERS,
+                "The Shields override is open. The preview's shield is about half size and there is no hint saying the "
+                        + "item doesn't use this override.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    HandSettings settings = new HandSettings();
+                    settings.offHandSamePosition = false;
+                    settings.offItemSize = 0.5F;
+                    ItemOverride shields = new ItemOverride("Shields", true, settings, new Entry(Type.GROUP, "shields"));
+                    ItemOverrides.all().add(shields);
+                    ItemOverrides.changed();
+                    ScaleMeState.session().openOverride = shields;
+                    PreviewHeldItem.setSlot(0);
+                }).hands(sword, shield).menu(2));
+        //?}
+    }
+
+    // Added below the overrides already there, with only the main-hand item size changed.
+    private static ItemOverride add(String name, float size, Entry... entries) {
+        HandSettings settings = new HandSettings();
+        settings.mainItemSize = size;
+        ItemOverride override = new ItemOverride(name, true, settings, entries);
+        ItemOverrides.all().add(override);
+        ItemOverrides.changed();
+        return override;
     }
 
     //? if >=1.21.9 {
