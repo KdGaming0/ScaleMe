@@ -65,8 +65,7 @@ public final class TestStations {
     });
 
     public static final Station CAMERA_WALLS = new Station("Camera walls", -57, b -> {
-        // You stand at z -6.5: one wall 1.5 blocks to your right, one 3.5 blocks behind you.
-        b.wall(2, 2, -12, -1, 4);
+        // You stand at z -6.5, with a wall 3.5 blocks behind you.
         b.wall(-3, 2, -10, -10, 4);
     });
 

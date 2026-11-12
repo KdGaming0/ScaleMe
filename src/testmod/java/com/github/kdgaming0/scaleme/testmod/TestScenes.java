@@ -174,19 +174,9 @@ public final class TestScenes {
         s.add(new Scene("View", "Camera close", PLAYERS,
                 "The back-view camera is 2 blocks behind you, closer than vanilla.",
                 () -> ScaleMeConfig.thirdPersonDistance = 2.0F).camera(BACK));
-        s.add(new Scene("View", "Side offset", PLAYERS,
-                "The camera sits 1.5 blocks to your right, so you appear left of the crosshair.",
-                () -> ScaleMeConfig.thirdPersonSideOffset = 1.5F).camera(BACK));
-        s.add(new Scene("View", "Side offset, front view", PLAYERS,
-                "In the front view you still appear left of the screen centre.",
-                () -> ScaleMeConfig.thirdPersonSideOffset = 1.5F).camera(FRONT));
         s.add(new Scene("View", "Camera far, wall behind", CAMERA_WALLS,
                 "The camera is set to 10 blocks back but stops in front of the wall behind you. No inside of blocks shows.",
                 () -> ScaleMeConfig.thirdPersonDistance = 10.0F).camera(BACK));
-        s.add(new Scene("View", "Side offset, wall beside", CAMERA_WALLS,
-                "The camera moves right until just before the wall on your right, then back until just before the wall behind. "
-                        + "No inside of blocks shows, and the camera isn't pulled in close to you.",
-                () -> ScaleMeConfig.thirdPersonSideOffset = 3.0F).camera(BACK));
         s.add(new Scene("View", "Own name tag", PLAYERS,
                 "Your name tag shows above you in third person, and is gone in first person.",
                 () -> ScaleMeConfig.showOwnNameTag = true).camera(BACK));
@@ -704,20 +694,14 @@ public final class TestScenes {
                 "Dream stays small, because shrinking is allowed in Dungeons.",
                 () -> ScaleMeConfig.othersScale = 0.5F).zone(HypixelLocation.Zone.DUNGEON));
         s.add(new Scene("Hypixel zones", "Camera in a lobby", ZONES,
-                "No limits: the camera is 10 blocks back and 1.5 blocks to your right.", () -> {
-                    ScaleMeConfig.thirdPersonDistance = 10.0F;
-                    ScaleMeConfig.thirdPersonSideOffset = 1.5F;
-                }).camera(BACK).zone(HypixelLocation.Zone.OPEN));
+                "No limits: the camera is 10 blocks back.",
+                () -> ScaleMeConfig.thirdPersonDistance = 10.0F).camera(BACK).zone(HypixelLocation.Zone.OPEN));
         s.add(new Scene("Hypixel zones", "Camera in a minigame", ZONES,
-                "The camera is at the vanilla 4 blocks, straight behind you. A chat notice appears.", () -> {
-                    ScaleMeConfig.thirdPersonDistance = 10.0F;
-                    ScaleMeConfig.thirdPersonSideOffset = 1.5F;
-                }).camera(BACK).zone(HypixelLocation.Zone.MINIGAME));
+                "The camera is at the vanilla 4 blocks. A chat notice appears.",
+                () -> ScaleMeConfig.thirdPersonDistance = 10.0F).camera(BACK).zone(HypixelLocation.Zone.MINIGAME));
         s.add(new Scene("Hypixel zones", "Close camera in a dungeon", ZONES,
-                "The camera stays 2 blocks back, because a closer camera is allowed, and straight behind you.", () -> {
-                    ScaleMeConfig.thirdPersonDistance = 2.0F;
-                    ScaleMeConfig.thirdPersonSideOffset = 1.5F;
-                }).camera(BACK).zone(HypixelLocation.Zone.DUNGEON));
+                "The camera stays 2 blocks back, because a closer camera is allowed.",
+                () -> ScaleMeConfig.thirdPersonDistance = 2.0F).camera(BACK).zone(HypixelLocation.Zone.DUNGEON));
         s.add(new Scene("Hypixel zones", "Own size in a minigame", ZONES,
                 "You stay twice as tall, because your own size is never limited.",
                 () -> ScaleMeConfig.ownerScale = 2.0F).camera(BACK).zone(HypixelLocation.Zone.MINIGAME));
