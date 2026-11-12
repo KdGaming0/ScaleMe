@@ -3,8 +3,10 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.AbstractComponent;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.duck.DroppedItemStateHolder;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
 import com.github.kdgaming0.scaleme.util.DroppedItemTags;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import net.minecraft.client.Minecraft;
@@ -29,7 +31,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -44,7 +45,6 @@ public class LineupPreviewComponent extends AbstractComponent {
     private static final Quaternionf MODEL_ROTATION = new Quaternionf().rotateZ((float) Math.PI);
     private static final Quaternionf CAMERA_ANGLE = new Quaternionf();
 
-    private static final float ITEM_LIFT = 0.0625F;
     private static final float MIN_FRAME_HEIGHT = 3.4F;
     private static final float MIN_FRAME_WIDTH = 0.9F;
     private static final float TAG_REACH = 0.75F;
@@ -146,6 +146,8 @@ public class LineupPreviewComponent extends AbstractComponent {
         if (state instanceof ItemEntityRenderState item) {
             item.ageInTicks = Util.getMillis() / 50.0F;
             item.bobOffset = -item.ageInTicks / 10.0F - (float) (Math.PI / 2.0D);
+            // The preview item isn't in a level, so it counts as lying on the ground.
+            ((DroppedItemStateHolder) item).scaleme$setOnGround(true);
             DroppedItemTags.raise(item);
         } else if (entity instanceof Player && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(EntityScales.modelScale(entity));
@@ -156,7 +158,7 @@ public class LineupPreviewComponent extends AbstractComponent {
     // How tall the entity is at scale 1, where its normal-size line is drawn.
     private static float normalHeight(LineupSlot slot, EntityRenderState state) {
         if (state instanceof ItemEntityRenderState item) {
-            return item.item.isEmpty() ? 0.0F : ITEM_LIFT + (float) item.item.getModelBoundingBox().getYsize();
+            return item.item.isEmpty() ? 0.0F : DroppedItemPhysics.itemTop(item);
         }
         return slot.entity().isInvisible() ? 0.0F : slot.entity().getBbHeight();
     }
@@ -192,7 +194,7 @@ public class LineupPreviewComponent extends AbstractComponent {
         Font font = Minecraft.getInstance().font;
         graphics.centeredText(font, slot.label(), centerX, y, highlighted ? ScaleMeStyle.ACCENT : ScaleMeStyle.TEXT);
 
-        @Nullable Float scale = slot.modelScale();
+        Float scale = slot.modelScale();
         if (scale != null && scale != 1.0F) {
             String text = String.format(Locale.ROOT, "×%.2f", scale);
             graphics.centeredText(font, text, centerX, y + font.lineHeight + 1, ScaleMeStyle.SECONDARY_TEXT);

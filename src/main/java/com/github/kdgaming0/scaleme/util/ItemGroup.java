@@ -1,20 +1,13 @@
 package com.github.kdgaming0.scaleme.util;
 
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.TridentItem;
-
-//? if >=1.21
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.*;
 
 import java.util.Locale;
 import java.util.function.Predicate;
+
+//? if >=1.21
+import net.minecraft.core.component.DataComponents;
 
 /**
  * Vanilla item groups an item override can match. Saved by {@link #id()}, so the order here can change. {@link #byId}

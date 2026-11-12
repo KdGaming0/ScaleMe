@@ -64,7 +64,7 @@
   "scaleme.screen.camera.first_person": "First Person",
   "scaleme.screen.camera.third_person_back": "Back View",
   "scaleme.screen.camera.third_person_front": "Front View",
-  "scaleme.hypixel.limited": "Scale Me: Some of your custom scale settings have been limited here to keep things fair.",
+  "scaleme.hypixel.limited": "Scale Me: Some of your settings have been limited here to keep things fair.",
   "scaleme.hypixel.hide": "[Don't show again]",
   "scaleme.hypixel.hidden": "Scale Me: This message won't show again. You can turn it back on in the mod settings.",
 
@@ -118,10 +118,25 @@
   "scaleme.midnightconfig.droppedItemScale": "Dropped Item Scale",
   "scaleme.midnightconfig.droppedItemScale.tooltip": "How big items lying on the ground appear.",
 
+  "scaleme.midnightconfig.droppedItemSpin": "Spin Dropped Items",
+  "scaleme.midnightconfig.droppedItemSpin.tooltip": "Lets items on the ground slowly turn. When off, each item keeps a random direction.",
+
+  "scaleme.midnightconfig.droppedItemSpinSpeed": "Spin Speed",
+  "scaleme.midnightconfig.droppedItemSpinSpeed.tooltip": "How fast items on the ground turn, in percent of vanilla.",
+
+  "scaleme.midnightconfig.droppedItemBobbing": "Bob Dropped Items",
+  "scaleme.midnightconfig.droppedItemBobbing.tooltip": "Lets items on the ground float up and down.",
+
+  "scaleme.midnightconfig.droppedItemsLieFlat": "Items Lie Flat",
+  "scaleme.midnightconfig.droppedItemsLieFlat.tooltip": "Items that land lie flat on the ground and blocks rest on it, instead of floating.\nItems still in the air look as usual.",
+
   "scaleme.midnightconfig.handGeneral": "§f§o────── General ──────",
 
   "scaleme.midnightconfig.customHandEnabled": "Custom Hand",
   "scaleme.midnightconfig.customHandEnabled.tooltip": "Master switch for all first-person hand settings.",
+
+  "scaleme.midnightconfig.hideOffHandItem": "Hide Off-Hand Item",
+  "scaleme.midnightconfig.hideOffHandItem.tooltip": "Hides the item in your off hand in first person.\nIt still shows while you use it, such as when blocking with a shield or eating.\nWorks without Custom Hand.",
 
   "scaleme.midnightconfig.handFov": "Hand FOV",
   "scaleme.midnightconfig.handFov.tooltip": "Field of view used to draw your hand, separate from the camera FOV.\nLower makes the hand look bigger and flatter, higher makes it smaller and more stretched. Vanilla is 70.",
@@ -237,6 +252,10 @@
   "scaleme.midnightconfig.enum.ThirdPersonCrosshair.FRONT": "Front View",
   "scaleme.midnightconfig.enum.ThirdPersonCrosshair.BOTH": "Both Views",
 
+  "scaleme.midnightconfig.thirdPersonDistance": "Camera Distance",
+  "scaleme.midnightconfig.thirdPersonDistance.tooltip": "How far the third-person camera stays behind or in front of you, in blocks. Vanilla is 4.\nCan't go above 4 in Hypixel minigames and Dungeons.",
+
+
   "scaleme.midnightconfig.showOwnNameTag": "Show Your Own Name Tag",
   "scaleme.midnightconfig.showOwnNameTag.tooltip": "Displays your own name above your head while in third person.",
 
@@ -244,7 +263,7 @@
   "scaleme.midnightconfig.hideOtherPlayers.tooltip": "Stops other players from being drawn. Useful in crowded areas.\nNPCs stay visible.",
 
   "scaleme.midnightconfig.showHypixelNotice": "Show Hypixel Limit Message",
-  "scaleme.midnightconfig.showHypixelNotice.tooltip": "Shows a chat message the first time your size settings are limited on Hypixel each time you connect.",
+  "scaleme.midnightconfig.showHypixelNotice.tooltip": "Shows a chat message the first time your size or camera settings are limited on Hypixel each time you connect.",
 
   "scaleme.screen.preset": "Presets",
   "scaleme.screen.preset.tooltip": "Ready-made looks. Loading one replaces the settings on this page with the settings from the preset.",

@@ -69,7 +69,7 @@ public final class EntityScales {
         return isLimitedZone() ? 1.0F : configured;
     }
 
-    private static boolean isLimitedZone() {
+    public static boolean isLimitedZone() {
         HypixelLocation.Zone zone = HypixelLocation.zone();
         return zone == HypixelLocation.Zone.MINIGAME || zone == HypixelLocation.Zone.DUNGEON;
     }
@@ -78,6 +78,7 @@ public final class EntityScales {
         return othersScale() != ScaleMeConfig.othersScale
                 || npcScale() != ScaleMeConfig.npcScale
                 || droppedItemScale() != ScaleMeConfig.droppedItemScale
+                || ThirdPersonCamera.isLimited()
                 || hasLimitedNameTags();
     }
 

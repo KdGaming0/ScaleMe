@@ -149,7 +149,8 @@ public class SettingsPanelComponent extends AbstractComponent {
                         list.addComponent(singleRow(rowWidth, contentWidth, single, enabled, commit));
                 case SettingRow.Group group ->
                         list.addComponent(groupRow(rowWidth, contentWidth, group, enabled, commit));
-                case SettingRow.Preset preset -> list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
+                case SettingRow.Preset preset ->
+                        list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
                 case SettingRow.OverrideList overrides -> {
                     ItemOverride open = ScaleMeState.session().openOverride;
                     if (open == null) {

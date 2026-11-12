@@ -47,6 +47,7 @@ public final class HandOverrides {
     public static void stopDrawing(InteractionHand hand) {
         DRAWING[hand.ordinal()] = null;
     }
+
     public static ItemOverride edited() {
         return edited;
     }

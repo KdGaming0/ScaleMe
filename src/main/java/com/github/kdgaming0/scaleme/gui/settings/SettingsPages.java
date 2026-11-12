@@ -52,6 +52,11 @@ public final class SettingsPages {
                         .setting("itemNameTagScale", ITEM))
                 .header("dropped_items")
                 .setting("droppedItemScale", ITEM)
+                .setting("droppedItemSpin", ITEM)
+                .visibleWhen(() -> ScaleMeConfig.droppedItemSpin, rows -> rows
+                        .setting("droppedItemSpinSpeed", ITEM))
+                .setting("droppedItemBobbing", ITEM)
+                .setting("droppedItemsLieFlat", ITEM)
                 .build();
     }
 
@@ -59,6 +64,7 @@ public final class SettingsPages {
         return Page.builder("scaleme.screen.page.hand", PreviewMode.FIRST_PERSON)
                 .header("hand_general")
                 .setting("customHandEnabled", BOTH_HANDS)
+                .setting("hideOffHandItem", OFF_HAND)
                 .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
                     rows.preset()
 
@@ -132,6 +138,7 @@ public final class SettingsPages {
                 .header("camera")
                 .setting("perspectiveCycle", NONE)
                 .setting("thirdPersonCrosshair", NONE)
+                .setting("thirdPersonDistance", NONE)
                 .setting("showOwnNameTag", NONE)
                 .setting("hideOtherPlayers", NONE)
                 .header("other")

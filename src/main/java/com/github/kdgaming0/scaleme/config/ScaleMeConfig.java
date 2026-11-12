@@ -64,11 +64,27 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
     public static float droppedItemScale = 1.0f;
 
+    @Entry(category = SCALE)
+    public static boolean droppedItemSpin = true;
+
+    @Condition(requiredOption = "droppedItemSpin", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 300)
+    public static int droppedItemSpinSpeed = 100;
+
+    @Entry(category = SCALE)
+    public static boolean droppedItemBobbing = true;
+
+    @Entry(category = SCALE)
+    public static boolean droppedItemsLieFlat = false;
+
     @Comment(category = HAND, centered = true)
     public static Comment handGeneral;
 
     @Entry(category = HAND)
     public static boolean customHandEnabled = false;
+
+    @Entry(category = HAND)
+    public static boolean hideOffHandItem = false;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Entry(category = HAND, isSlider = true, min = 30, max = 110)
@@ -292,6 +308,9 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Entry(category = VIEW)
     public static ThirdPersonCrosshair thirdPersonCrosshair = ThirdPersonCrosshair.OFF;
+
+    @Entry(category = VIEW, isSlider = true, min = 1.0f, max = 20.0f)
+    public static float thirdPersonDistance = 4.0f;
 
     @Entry(category = VIEW)
     public static boolean showOwnNameTag = false;

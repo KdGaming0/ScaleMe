@@ -53,10 +53,10 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     //? if >=26.3 {
 
     // The last float argument is how far the arm is lowered for the equip animation.
-    @ModifyVariable(method = "submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", at = @At("HEAD"), argsOnly = true, ordinal = 3)
-    private float scaleme$startDrawing(float equipProgress, @Local(argsOnly = true, name = "hand") InteractionHand hand,
-                                       @Local(argsOnly = true) ItemStack stack) {
-        return HandAnimations.startDrawing(hand, stack, equipProgress);
+    @ModifyVariable(method = "submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", at = @At("HEAD"), argsOnly = true, name = "inverseArmHeight")
+    private float scaleme$startDrawing(float inverseArmHeight, @Local(argsOnly = true, name = "hand") InteractionHand hand,
+                                       @Local(argsOnly = true, name = "itemStack") ItemStack stack) {
+        return HandAnimations.startDrawing(hand, stack, inverseArmHeight);
     }
 
     @Inject(method = "submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V", at = @At("RETURN"))
@@ -77,7 +77,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
                                            @Local(argsOnly = true, name = "state") FirstPersonHandsAndItemsRenderState handsState,
                                            @Local(argsOnly = true, name = "hand") InteractionHand hand) {
         AvatarRenderState avatar = playerState.avatarRenderState;
-        if (avatar == null || !HeldItemTransform.shouldApply(avatar, handsState, hand)) {
+        if (!HeldItemTransform.shouldApply(avatar, handsState, hand)) {
             original.call(itemState, poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
             return;
         }
@@ -156,6 +156,21 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     private void scaleme$stabShape(float attack, PoseStack poseStack, int invert, HumanoidArm arm,
                                    Operation<Void> original, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
         scaleme$scaleSwing(poseStack, hand, swingPose -> original.call(attack, swingPose, invert, arm));
+    }
+
+    @WrapOperation(
+            method = "submitHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+            )
+    )
+    private void scaleme$hideOffHand(FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state,
+                                     float partialTicks, float xRot, InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight,
+                                     PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
+        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(playerState.avatarRenderState, state))
+            return;
+        original.call(renderer, playerState, state, partialTicks, xRot, hand, attack, itemStack, inverseArmHeight, poseStack, submitNodeCollector, lightCoords);
     }
     //?} else {
     /*// ItemInHandRenderer draws straight from the player. submitArmWithItem and submitHandsWithItems were
@@ -349,6 +364,36 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         }
 
         SwingShape.apply(poseStack, strength, 1.0F, swingPose -> original.call(renderer, swingPose, arm, attack));
+    }
+    ^///?}
+
+    //? if >=1.21.10 {
+    @WrapOperation(
+            method = "submitHandsWithItems",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+            )
+    )
+    private void scaleme$hideOffHand(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
+                                     float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
+                                     SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
+        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) return;
+        original.call(renderer, player, frameInterp, xRot, hand, attack, stack, inverseArmHeight, poseStack, submitNodeCollector, lightCoords);
+    }
+    //?} else {
+    /^@WrapOperation(
+            method = "submitHandsWithItems",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+            )
+    )
+    private void scaleme$hideOffHand(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
+                                     float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
+                                     MultiBufferSource bufferSource, int lightCoords, Operation<Void> original) {
+        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) return;
+        original.call(renderer, player, frameInterp, xRot, hand, attack, stack, inverseArmHeight, poseStack, bufferSource, lightCoords);
     }
     ^///?}
     *///?}

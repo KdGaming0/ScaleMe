@@ -124,7 +124,8 @@ public class PresetDropdownComponent extends AbstractComponent {
         protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             // No hover outline while open: its white edge would show through the gold frame's corners.
             ScaleMeStyle.sprite(graphics, !open && isHoveredOrFocused() ? FIELD_HOVERED : FIELD, getX(), getY(), getWidth(), getHeight());
-            if (open) frame(graphics, getX(), getY(), getWidth(), dropdownHeight.getAsInt(), getY(), getY() + getHeight());
+            if (open)
+                frame(graphics, getX(), getY(), getWidth(), dropdownHeight.getAsInt(), getY(), getY() + getHeight());
 
             Font font = Minecraft.getInstance().font;
             int textY = ScaleMeStyle.textY(font, getY(), getHeight());
@@ -159,7 +160,8 @@ public class PresetDropdownComponent extends AbstractComponent {
 
         @Override
         protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            if (isHoveredOrFocused()) graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
+            if (isHoveredOrFocused())
+                graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
             Font font = Minecraft.getInstance().font;
             // Text and check mark line up with the button's label and arrow above.
             int inset = SettingWidget.TEXT_INSET - TRAY_PADDING;

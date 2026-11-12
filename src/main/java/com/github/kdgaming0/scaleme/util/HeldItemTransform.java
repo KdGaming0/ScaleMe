@@ -19,13 +19,30 @@ public final class HeldItemTransform {
 
     //? if >=26.3 {
     public static boolean shouldApply(AvatarRenderState avatar, FirstPersonHandsAndItemsRenderState handsState, InteractionHand hand) {
-        return shouldApply(hand, avatar.isUsingItem && handsState.useItemRemainingTicks > 0 && avatar.useItemHand == hand);
+        return avatar != null && shouldApply(hand, isUsing(avatar, handsState, hand));
+    }
+
+    public static boolean hidesOffHand(AvatarRenderState avatar, FirstPersonHandsAndItemsRenderState handsState) {
+        return hidesOffHand(isUsing(avatar, handsState, InteractionHand.OFF_HAND));
+    }
+
+    private static boolean isUsing(AvatarRenderState avatar, FirstPersonHandsAndItemsRenderState handsState, InteractionHand hand) {
+        return avatar != null && avatar.isUsingItem && handsState.useItemRemainingTicks > 0 && avatar.useItemHand == hand;
     }
     //?} else {
     /*public static boolean shouldApply(AbstractClientPlayer player, InteractionHand hand) {
         return shouldApply(hand, player.isUsingItem() && player.getUseItemRemainingTicks() > 0 && player.getUsedItemHand() == hand);
     }
+
+    public static boolean hidesOffHand(AbstractClientPlayer player) {
+        return hidesOffHand(player.isUsingItem() && player.getUseItemRemainingTicks() > 0
+                && player.getUsedItemHand() == InteractionHand.OFF_HAND);
+    }
     *///?}
+
+    private static boolean hidesOffHand(boolean usingOffHand) {
+        return ScaleMeConfig.hideOffHandItem && !usingOffHand;
+    }
 
     private static boolean shouldApply(InteractionHand hand, boolean usingThisHand) {
         if (!ScaleMeConfig.customHandEnabled) return false;
