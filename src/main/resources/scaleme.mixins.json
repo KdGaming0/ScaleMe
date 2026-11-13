@@ -30,6 +30,7 @@
     "MidnightConfigScreenMixin",
     "ProjectionMixin",
     "ScreenEffectRendererMixin",
+    "SubmitNodeCollectionMixin",
     "WindowMixin",
     "MinecraftMixin"
   ]

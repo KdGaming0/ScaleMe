@@ -53,12 +53,12 @@ public abstract class EntityRendererMixin {
             at = @At("TAIL")
     )
     private void scaleme$resolveNameTagScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
-        ((NameTagScaleHolder) state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity));
+        ((NameTagScaleHolder) state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
     }
 
     // Wrapped at the call site because AvatarRenderer overrides the target and, before 26.1, doesn't call super.
     // Suppressed because the Minecraft Development plugin flags this valid handler, it matches the target's erased descriptor.
-    @SuppressWarnings({"InvalidInjectorMethodSignature", "MixinExtrasOperationParameters"})
+    @SuppressWarnings({"MixinExtrasOperationParameters"})
     @WrapOperation(
             method = "submit",
             at = @At(

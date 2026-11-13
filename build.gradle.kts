@@ -19,6 +19,7 @@ val excludedMixins = buildList {
     if (sc.current.parsed < "26.1") add("ProjectionMixin")
     if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1") add("CachedPerspectiveProjectionMatrixBufferMixin")
     if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "WindowMixin"))
+    if (sc.current.parsed < "26.3") add("SubmitNodeCollectionMixin")
 }
 
 // This can be used for publishing on Modrinth and Curseforge

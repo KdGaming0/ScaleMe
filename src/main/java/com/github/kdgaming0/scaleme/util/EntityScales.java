@@ -9,6 +9,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 // Shared scaling rules used by mixins. With Hypixel safeguards to protect against giving players an unfair advantage in certain locations.
 public final class EntityScales {
@@ -58,11 +59,59 @@ public final class EntityScales {
     }
 
     public static float nameTagScale(Entity entity) {
-        HypixelLocation.Zone zone = HypixelLocation.zone();
-        if (zone == HypixelLocation.Zone.MINIGAME) return 1.0F;
-        if (zone == HypixelLocation.Zone.DUNGEON && (!(entity instanceof Player player) || isNpc(player))) return 1.0F;
+        if (isTagSizeLimited(entity)) return 1.0F;
 
         return ScaleMeConfig.splitNameTagScale ? splitNameTagScale(entity) : ScaleMeConfig.nameTagScale;
+    }
+
+    // Past this distance a tag stops shrinking, as far as Name Tag Size at Distance asks.
+    private static final double KEEP_SIZE_FROM = 8.0D;
+
+    public static float distanceTagScale(Entity entity) {
+        return distanceTagScale(entity, ScaleMeConfig.splitNameTagDistanceSize ? splitDistanceSize(entity) : ScaleMeConfig.nameTagDistanceSize);
+    }
+
+    public static float distanceTagScale(Entity entity, int strength) {
+        if (strength == 0 || isTagSizeLimited(entity) || !isInLevel(entity)) return 1.0F;
+
+        double distance = cameraPosition().distanceTo(entity.position().add(0.0D, entity.getBbHeight(), 0.0D));
+        if (distance <= KEEP_SIZE_FROM) return 1.0F;
+        return (float) Math.pow(distance / KEEP_SIZE_FROM, strength / 100.0D);
+    }
+
+    private static boolean usesDistanceSize() {
+        if (!ScaleMeConfig.splitNameTagDistanceSize) return ScaleMeConfig.nameTagDistanceSize > 0;
+        return ScaleMeConfig.ownerTagDistanceSize > 0 || ScaleMeConfig.othersTagDistanceSize > 0
+                || ScaleMeConfig.npcTagDistanceSize > 0 || ScaleMeConfig.otherTagDistanceSize > 0
+                || ScaleMeConfig.armorStandTagDistanceSize > 0 || ScaleMeConfig.itemTagDistanceSize > 0;
+    }
+
+    private static boolean isTagSizeLimited(Entity entity) {
+        HypixelLocation.Zone zone = HypixelLocation.zone();
+        return zone == HypixelLocation.Zone.MINIGAME
+                || zone == HypixelLocation.Zone.DUNGEON && (!(entity instanceof Player player) || isNpc(player));
+    }
+
+    private static int splitDistanceSize(Entity entity) {
+        if (entity instanceof Player player) {
+            if (player == Minecraft.getInstance().player) return ScaleMeConfig.ownerTagDistanceSize;
+            return isNpc(player) ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.othersTagDistanceSize;
+        }
+        if (entity instanceof ItemEntity) return ScaleMeConfig.itemTagDistanceSize;
+        if (entity instanceof ArmorStand) return ScaleMeConfig.armorStandTagDistanceSize;
+        return ScaleMeConfig.otherTagDistanceSize;
+    }
+
+    private static boolean isInLevel(Entity entity) {
+        return entity.level().getEntity(entity.getId()) == entity;
+    }
+
+    // 26.2 renamed getMainCamera, and 1.21.11 renamed getPosition.
+    private static Vec3 cameraPosition() {
+        //? if >=26.2 {
+        return Minecraft.getInstance().gameRenderer.mainCamera().position();
+        //?} else
+        //return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
     }
 
     public static float labelTagScale(float configured) {
@@ -85,6 +134,7 @@ public final class EntityScales {
 
     private static boolean hasLimitedNameTags() {
         if (!isLimitedZone()) return false;
+        if (usesDistanceSize()) return true;
 
         if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale != 1.0F;
 
@@ -155,7 +205,7 @@ public final class EntityScales {
     private static float enlargedTagScale(Entity entity) {
         if (!(entity instanceof Player) && !entity.hasCustomName()) return 0.0F;
 
-        float tagScale = nameTagScale(entity);
+        float tagScale = nameTagScale(entity) * distanceTagScale(entity);
         return tagScale > 1.0F ? tagScale : 0.0F;
     }
 

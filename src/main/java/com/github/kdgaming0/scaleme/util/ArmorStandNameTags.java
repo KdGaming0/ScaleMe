@@ -23,9 +23,13 @@ public final class ArmorStandNameTags {
     // Returns the stand's layout with tagScale and tagYOffset filled in, or null if it needs no change.
     public static StandLayoutHolder.Layout resolve(ArmorStand stand) {
         boolean splitNameTagScale = ScaleMeConfig.splitNameTagScale;
+        boolean splitDistance = ScaleMeConfig.splitNameTagDistanceSize;
         float npcScale = EntityScales.npcScale();
-        float npcTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.npcNameTagScale : ScaleMeConfig.nameTagScale);
-        float standTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.armorStandNameTagScale : ScaleMeConfig.nameTagScale);
+        // An NPC's labels follow the NPC's distance setting, so the stack grows with the NPC's own tag.
+        float npcTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.npcNameTagScale : ScaleMeConfig.nameTagScale)
+                * EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
+        float standTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.armorStandNameTagScale : ScaleMeConfig.nameTagScale)
+                * EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.armorStandTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
         boolean moveTagWithNpcScale = ScaleMeConfig.moveNameTagWithScale && npcScale != 1.0F;
 
         boolean needsStackHeight = npcTagScale != 1.0F || standTagScale != 1.0F;

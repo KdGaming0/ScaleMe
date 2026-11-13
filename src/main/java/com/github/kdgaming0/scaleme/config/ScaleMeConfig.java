@@ -59,6 +59,49 @@ public class ScaleMeConfig extends MidnightConfig {
     public static float otherNameTagScale = 1.0f;
 
     @Comment(category = SCALE, centered = true)
+    public static Comment nameTagLook;
+
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 400)
+    public static int nameTagBackground = 100;
+
+    @Entry(category = SCALE)
+    public static boolean nameTagShadow = false;
+
+    @Entry(category = SCALE)
+    public static boolean nameTagsThroughWalls = true;
+
+    @Entry(category = SCALE)
+    public static boolean splitNameTagDistanceSize = false;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "false")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int nameTagDistanceSize = 0;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int ownerTagDistanceSize = 0;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int othersTagDistanceSize = 0;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int npcTagDistanceSize = 0;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int otherTagDistanceSize = 0;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int armorStandTagDistanceSize = 0;
+
+    @Condition(requiredOption = "splitNameTagDistanceSize", requiredValue = "true")
+    @Entry(category = SCALE, isSlider = true, min = 0, max = 100)
+    public static int itemTagDistanceSize = 0;
+
+    @Comment(category = SCALE, centered = true)
     public static Comment Items;
 
     @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
