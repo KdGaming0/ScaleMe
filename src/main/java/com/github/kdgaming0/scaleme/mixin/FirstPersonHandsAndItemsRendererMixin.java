@@ -99,6 +99,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     private void scaleme$transformEmptyHand(FirstPersonHandsAndItemsRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                                             int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm,
                                             PlayerRenderState playerState, Operation<Void> original) {
+        if (EmptyHandTransform.hidden()) return;
         if (EmptyHandTransform.isActive()) {
             EmptyHandTransform.apply(poseStack, arm);
         }
@@ -200,6 +201,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private void scaleme$transformEmptyHand(ItemInHandRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                                             int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm, Operation<Void> original) {
+        if (EmptyHandTransform.hidden()) return;
         if (EmptyHandTransform.isActive()) {
             EmptyHandTransform.apply(poseStack, arm);
         }
@@ -230,6 +232,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private void scaleme$transformEmptyHand(ItemInHandRenderer renderer, PoseStack poseStack, MultiBufferSource bufferSource,
                                             int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm, Operation<Void> original) {
+        if (EmptyHandTransform.hidden()) return;
         if (EmptyHandTransform.isActive()) {
             EmptyHandTransform.apply(poseStack, arm);
         }

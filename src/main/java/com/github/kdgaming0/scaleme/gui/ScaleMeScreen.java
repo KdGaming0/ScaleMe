@@ -22,6 +22,7 @@ import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.util.PreviewViewport;
+import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -73,6 +74,8 @@ public class ScaleMeScreen extends AbstractScreen {
     private @Nullable SettingsList list;
     private @Nullable ItemPickerComponent itemPicker;
     private boolean shownItemEmpty;
+    private @Nullable PreviewTarget lastHovered;
+    private ScaleMeConfig.ThirdPersonCrosshair viewShownForCrosshair;
     /**
      * The unsaved-changes prompt is open, and the menu comes back when it is answered with Keep Editing.
      */
@@ -221,6 +224,47 @@ public class ScaleMeScreen extends AbstractScreen {
         addComponent(cameras);
     }
 
+    private void showViewPreview(@Nullable PreviewTarget hovered) {
+        boolean entered = hovered != null && hovered != lastHovered;
+        lastHovered = hovered;
+        PreviewTarget target = page().mode() == Page.PreviewMode.CAMERA ? state.target() : PreviewTarget.NONE;
+        //? if >=26.1
+        ScreenOverlays.setPreview(overlayFor(target));
+        boolean crosshairChanged = target == PreviewTarget.THIRD_PERSON_CROSSHAIR
+                && ScaleMeConfig.thirdPersonCrosshair != viewShownForCrosshair;
+        viewShownForCrosshair = ScaleMeConfig.thirdPersonCrosshair;
+        if (!entered && !crosshairChanged) return;
+
+        CameraType camera = viewFor(target);
+        if (camera != null) setCamera(camera);
+    }
+
+    private @Nullable CameraType viewFor(PreviewTarget target) {
+        boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+        return switch (target) {
+            //? if >=26.1
+            case FIRE_OVERLAY, PUMPKIN_OVERLAY -> CameraType.FIRST_PERSON;
+            case CAMERA_DISTANCE, OWN_NAME_TAG -> firstPerson ? CameraType.THIRD_PERSON_BACK : null;
+            case THIRD_PERSON_CROSSHAIR -> switch (ScaleMeConfig.thirdPersonCrosshair) {
+                case OFF, BACK -> CameraType.THIRD_PERSON_BACK;
+                case FRONT -> CameraType.THIRD_PERSON_FRONT;
+                case BOTH -> firstPerson ? CameraType.THIRD_PERSON_BACK : null;
+            };
+            default -> null;
+        };
+    }
+
+    //? if >=26.1 {
+    private static ScreenOverlays.Preview overlayFor(PreviewTarget target) {
+        return switch (target) {
+            case FIRE_OVERLAY -> ScreenOverlays.Preview.FIRE;
+            case PUMPKIN_OVERLAY -> ScreenOverlays.Preview.PUMPKIN;
+            case POWDER_SNOW_OVERLAY -> ScreenOverlays.Preview.POWDER_SNOW;
+            default -> ScreenOverlays.Preview.NONE;
+        };
+    }
+    //?}
+
     @Override
     public boolean isPauseScreen() {
         return false;
@@ -237,6 +281,7 @@ public class ScaleMeScreen extends AbstractScreen {
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         PreviewTarget hovered = list != null ? list.hoveredTarget(mouseX, mouseY) : null;
         if (hovered != null) state.setTarget(hovered);
+        showViewPreview(hovered);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -288,6 +333,7 @@ public class ScaleMeScreen extends AbstractScreen {
         minecraft.options.setCameraType(openedCamera);
         setHudHidden(openedHudHidden);
         PreviewViewport.clear();
+        ScreenOverlays.setPreview(ScreenOverlays.Preview.NONE);
         HandOverrides.setEdited(null);
         if (confirming) PreviewHeldItem.hide();
         else if (!finished) leaveUnconfirmed();

@@ -20,7 +20,8 @@
   "scaleme.screen.section.empty_hand": "Empty Hand",
   "scaleme.screen.section.main_hand_animation": "Main Hand Animation",
   "scaleme.screen.section.off_hand_animation": "Off-Hand Animation",
-  "scaleme.screen.section.camera": "Camera & Crosshair",
+  "scaleme.screen.section.camera": "View",
+  "scaleme.screen.section.overlays": "Screen Overlays",
   "scaleme.screen.section.other": "Other",
   "scaleme.screen.group.position": "Position",
   "scaleme.screen.group.rotation": "Rotation",
@@ -171,6 +172,9 @@
 
   "scaleme.midnightconfig.emptyHand": "§f§o────── Empty Hand ──────",
 
+  "scaleme.midnightconfig.hideEmptyHand": "Hide Empty Hand",
+  "scaleme.midnightconfig.hideEmptyHand.tooltip": "Hides your arm in first person while your main hand is empty.",
+
   "scaleme.midnightconfig.emptyHandSize": "Empty Hand Size",
   "scaleme.midnightconfig.emptyHandX": "Empty Hand Left / Right (X)",
   "scaleme.midnightconfig.emptyHandY": "Empty Hand Up / Down (Y)",
@@ -262,8 +266,19 @@
   "scaleme.midnightconfig.hideOtherPlayers": "Hide Other Players",
   "scaleme.midnightconfig.hideOtherPlayers.tooltip": "Stops other players from being drawn. Useful in crowded areas.\nNPCs stay visible.",
 
+  "scaleme.midnightconfig.overlays": "§f§o────── Screen Overlays ──────",
+
+  "scaleme.midnightconfig.fireOverlayLower": "Lower Fire",
+  "scaleme.midnightconfig.fireOverlayLower.tooltip": "Moves the fire you see while burning down the screen.",
+  "scaleme.midnightconfig.fireOverlayOpacity": "Fire Opacity",
+  "scaleme.midnightconfig.fireOverlayOpacity.tooltip": "How see-through the fire you see while burning is.",
+  "scaleme.midnightconfig.pumpkinOverlayOpacity": "Pumpkin Overlay Opacity",
+  "scaleme.midnightconfig.pumpkinOverlayOpacity.tooltip": "How see-through the view through a worn carved pumpkin is.",
+  "scaleme.midnightconfig.powderSnowOverlayOpacity": "Powder Snow Overlay Opacity",
+  "scaleme.midnightconfig.powderSnowOverlayOpacity.tooltip": "How see-through the frost around the screen is while you freeze in powder snow.",
+
   "scaleme.midnightconfig.showHypixelNotice": "Show Hypixel Limit Message",
-  "scaleme.midnightconfig.showHypixelNotice.tooltip": "Shows a chat message the first time your size or camera settings are limited on Hypixel each time you connect.",
+  "scaleme.midnightconfig.showHypixelNotice.tooltip": "Shows a chat message the first time your size, camera or overlay settings are limited on Hypixel each time you connect.",
 
   "scaleme.screen.preset": "Presets",
   "scaleme.screen.preset.tooltip": "Ready-made looks. Loading one replaces the settings on this page with the settings from the preset.",

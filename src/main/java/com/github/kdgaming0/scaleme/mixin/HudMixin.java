@@ -1,10 +1,12 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
@@ -20,6 +22,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?}
+//? if >=26.1 {
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//?}
 //? if >=26.2 {
 import net.minecraft.client.gui.Hud;
 //?} else
@@ -30,6 +40,57 @@ import net.minecraft.client.gui.Hud;
 //?} else
 //@Mixin(Gui.class)
 public abstract class HudMixin {
+    // The pumpkin and powder snow overlays. 1.21 moved them into renderCameraOverlays, 26.1 renamed render to
+    // extract, and 26.2 moved them to Hud.
+    //? if >=26.2 {
+    private static final String CAMERA_OVERLAYS = "extractCameraOverlays";
+    private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
+    //?} elif >=26.1 {
+    /*private static final String CAMERA_OVERLAYS = "extractCameraOverlays";
+    private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
+    *///?} elif >=1.21 {
+    /*private static final String CAMERA_OVERLAYS = "renderCameraOverlays";
+    private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
+    *///?} else {
+    /*private static final String CAMERA_OVERLAYS = "render";
+    private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
+    *///?}
+
+    // Every version draws the pumpkin first (from 1.21.2 any worn item's camera overlay), then powder snow.
+    @ModifyArg(method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 0), index = 2)
+    private float scaleme$pumpkinOpacity(float alpha) {
+        return alpha * ScreenOverlays.pumpkinOpacity();
+    }
+
+    @ModifyArg(method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 1), index = 2)
+    private float scaleme$powderSnowOpacity(float alpha) {
+        return alpha * ScreenOverlays.powderSnowOpacity();
+    }
+
+    //? if >=26.1 {
+    @Unique
+    private static final Identifier SCALEME$PUMPKIN_BLUR = Identifier.withDefaultNamespace("textures/misc/pumpkinblur.png");
+
+    @Shadow
+    @Final
+    private static Identifier POWDER_SNOW_OUTLINE_LOCATION;
+
+    @Shadow
+    protected abstract void extractTextureOverlay(GuiGraphicsExtractor graphics, Identifier texture, float alpha);
+
+    @Inject(method = CAMERA_OVERLAYS, at = @At("RETURN"))
+    private void scaleme$previewOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        switch (ScreenOverlays.preview()) {
+            case PUMPKIN -> {
+                if (Minecraft.getInstance().options.getCameraType().isFirstPerson())
+                    extractTextureOverlay(graphics, SCALEME$PUMPKIN_BLUR, ScreenOverlays.pumpkinOpacity());
+            }
+            case POWDER_SNOW -> extractTextureOverlay(graphics, POWDER_SNOW_OUTLINE_LOCATION, ScreenOverlays.powderSnowOpacity());
+            default -> {
+            }
+        }
+    }
+    //?}
 
     @ModifyExpressionValue(
             //? if >=26.1 {

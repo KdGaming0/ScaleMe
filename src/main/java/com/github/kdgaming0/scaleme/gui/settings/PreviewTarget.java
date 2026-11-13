@@ -6,9 +6,6 @@ package com.github.kdgaming0.scaleme.gui.settings;
  */
 public enum PreviewTarget {
     NONE,
-    /**
-     * Every entity in the lineup, for settings that apply to all name tags.
-     */
     ALL,
     OWN_PLAYER,
     OTHER_PLAYER,
@@ -19,10 +16,13 @@ public enum PreviewTarget {
     MAIN_HAND,
     OFF_HAND,
     BOTH_HANDS,
-    /**
-     * The main hand while it holds nothing.
-     */
-    EMPTY_HAND;
+    EMPTY_HAND,
+    CAMERA_DISTANCE,
+    THIRD_PERSON_CROSSHAIR,
+    OWN_NAME_TAG,
+    FIRE_OVERLAY,
+    PUMPKIN_OVERLAY,
+    POWDER_SNOW_OVERLAY;
 
     public boolean highlights(PreviewTarget slot) {
         return this == slot || this == ALL;

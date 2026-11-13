@@ -179,6 +179,10 @@ public class ScaleMeConfig extends MidnightConfig {
     public static Comment emptyHand;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean hideEmptyHand = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
     public static float emptyHandSize = 1.0f;
 
@@ -317,6 +321,21 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Entry(category = VIEW)
     public static boolean hideOtherPlayers = false;
+
+    @Comment(category = VIEW, centered = true)
+    public static Comment overlays;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int fireOverlayLower = 0;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int fireOverlayOpacity = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int pumpkinOverlayOpacity = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int powderSnowOverlayOpacity = 100;
 
     public enum PerspectiveCycle {VANILLA, SKIP_FRONT, SKIP_BACK}
 

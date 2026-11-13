@@ -29,6 +29,7 @@
     "MidnightConfigAccessor",
     "MidnightConfigScreenMixin",
     "ProjectionMixin",
+    "ScreenEffectRendererMixin",
     "WindowMixin",
     "MinecraftMixin"
   ]

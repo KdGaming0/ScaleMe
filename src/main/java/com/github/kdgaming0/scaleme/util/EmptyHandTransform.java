@@ -12,6 +12,10 @@ public final class EmptyHandTransform {
     private EmptyHandTransform() {
     }
 
+    public static boolean hidden() {
+        return ScaleMeConfig.customHandEnabled && ScaleMeConfig.hideEmptyHand;
+    }
+
     public static boolean isActive() {
         return ScaleMeConfig.customHandEnabled
                 && (ScaleMeConfig.emptyHandSize != 1.0F

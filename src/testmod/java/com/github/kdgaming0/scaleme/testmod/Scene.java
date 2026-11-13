@@ -14,8 +14,12 @@ public final class Scene {
     HypixelLocation.Zone zone = HypixelLocation.Zone.OFF_HYPIXEL;
     String mainHand = "air";
     String offHand = "air";
+    String head = "air";
+    boolean onFire;
+    boolean frozen;
     String[] effects = new String[0];
     int menuPage = -1;
+    Runnable menuOpened = () -> {};
     int classicMenuTab = -1;
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
@@ -38,6 +42,24 @@ public final class Scene {
         return this;
     }
 
+    // An item id for the player's head slot, such as "carved_pumpkin". Empty otherwise.
+    public Scene head(String head) {
+        this.head = head;
+        return this;
+    }
+
+    // Keeps the player burning for the whole scene.
+    public Scene onFire() {
+        this.onFire = true;
+        return this;
+    }
+
+    // Keeps the player fully frozen, as if standing in powder snow, for the whole scene.
+    public Scene frozen() {
+        this.frozen = true;
+        return this;
+    }
+
     // Effect ids to give the player, such as "haste". Effects are cleared otherwise.
     public Scene effects(String... effects) {
         this.effects = effects;
@@ -47,6 +69,12 @@ public final class Scene {
     // Opens the live settings menu on this page (0 Scale, 1 Hand, 2 Overrides, 3 View) once the scene is set up.
     public Scene menu(int page) {
         this.menuPage = page;
+        return this;
+    }
+
+    // Runs once the live settings menu is open, for state the menu resets when it opens.
+    public Scene menuOpened(Runnable menuOpened) {
+        this.menuOpened = menuOpened;
         return this;
     }
 

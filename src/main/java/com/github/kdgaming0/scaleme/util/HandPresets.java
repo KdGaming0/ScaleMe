@@ -48,7 +48,7 @@ public enum HandPresets {
         settings.mainSwingSpeed = 0;
     });
 
-    private static final int VANILLA_HAND_FOV = 70;
+    static final int VANILLA_HAND_FOV = 70;
 
     private final int handSway;
     private final boolean handBobbing;

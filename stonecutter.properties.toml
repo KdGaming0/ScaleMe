@@ -21,7 +21,7 @@ deps.carpet_version = "K0Wj117C" # Modrinth version id, test instance only
 mod.mc_compat = ">=1.21 <=1.21.1"
 mod.mc_releases = ["1.21", "1.21.1"]
 
-deps.fabric_api = "0.116.17+1.21.1"
+deps.fabric_api = "0.116.18+1.21.1"
 deps.midnightlib_version = "1.10.0+1.21.1-fabric"
 deps.modmenu_version = "11.0.5"
 deps.rpc_version = "1.3.0-fabric"
@@ -80,7 +80,7 @@ deps.carpet_version = "bGrLxJ8v" # Modrinth version id, test instance only
 mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
 
-deps.fabric_api = "0.165.2+26.3"
+deps.fabric_api = "0.166.2+26.3"
 deps.midnightlib_version = "1.10.0+26.3-fabric"
 deps.hm_api_version = "1.0.5+26.3"
 deps.modmenu_version = "21.0.0"

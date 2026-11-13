@@ -79,6 +79,7 @@ public final class EntityScales {
                 || npcScale() != ScaleMeConfig.npcScale
                 || droppedItemScale() != ScaleMeConfig.droppedItemScale
                 || ThirdPersonCamera.isLimited()
+                || ScreenOverlays.isLimited()
                 || hasLimitedNameTags();
     }
 

@@ -74,6 +74,7 @@ public final class SettingsPages {
                             .setting("handBobbing", BOTH_HANDS);
                     heldItemRows(rows);
                     rows.header("empty_hand")
+                            .setting("hideEmptyHand", EMPTY_HAND)
                             .setting("emptyHandSize", EMPTY_HAND)
                             .group("position", EMPTY_HAND, "emptyHand", "X", "Y", "Z");
                     animationRows(rows);
@@ -137,10 +138,15 @@ public final class SettingsPages {
         return Page.builder("scaleme.screen.page.view", PreviewMode.CAMERA)
                 .header("camera")
                 .setting("perspectiveCycle", NONE)
-                .setting("thirdPersonCrosshair", NONE)
-                .setting("thirdPersonDistance", NONE)
-                .setting("showOwnNameTag", NONE)
+                .setting("thirdPersonCrosshair", THIRD_PERSON_CROSSHAIR)
+                .setting("thirdPersonDistance", CAMERA_DISTANCE)
+                .setting("showOwnNameTag", OWN_NAME_TAG)
                 .setting("hideOtherPlayers", NONE)
+                .header("overlays")
+                .setting("fireOverlayLower", FIRE_OVERLAY)
+                .setting("fireOverlayOpacity", FIRE_OVERLAY)
+                .setting("pumpkinOverlayOpacity", PUMPKIN_OVERLAY)
+                .setting("powderSnowOverlayOpacity", POWDER_SNOW_OVERLAY)
                 .header("other")
                 .setting("showHypixelNotice", NONE)
                 .build();
