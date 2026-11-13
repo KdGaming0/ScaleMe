@@ -14,35 +14,41 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
-/**
- * Turns one override on or off.
- */
+import java.util.function.BooleanSupplier;
+
 public class OverrideToggleWidget extends ScaleMeButton {
     public static final int WIDTH = 32;
 
-    private final ItemOverride override;
-    private final Runnable onChange;
+    private final BooleanSupplier isOn;
+    private final Runnable toggle;
 
     public OverrideToggleWidget(ItemOverride override, Runnable onChange) {
+        this(() -> override.enabled, () -> {
+            override.enabled = !override.enabled;
+            ItemOverrides.changed();
+            onChange.run();
+        });
+    }
+
+    public OverrideToggleWidget(BooleanSupplier isOn, Runnable toggle) {
         super(0, 0, WIDTH, ScaleMeStyle.ROW_HEIGHT, Component.translatable("scaleme.screen.override.toggle"));
-        this.override = override;
-        this.onChange = onChange;
+        this.isOn = isOn;
+        this.toggle = toggle;
         setTooltip(Tooltip.create(Component.translatable("scaleme.screen.override.toggle.tooltip")));
     }
 
     @Override
     public void onPress(@NonNull InputWithModifiers input) {
-        override.enabled = !override.enabled;
-        ItemOverrides.changed();
-        onChange.run();
+        toggle.run();
     }
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         extractDefaultSprite(graphics);
         Font font = Minecraft.getInstance().font;
-        Component value = override.enabled ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
-        int color = !active ? ScaleMeStyle.TEXT_DISABLED : override.enabled ? ScaleMeStyle.ACCENT : ScaleMeStyle.VALUE_OFF;
+        boolean on = isOn.getAsBoolean();
+        Component value = on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+        int color = !active ? ScaleMeStyle.TEXT_DISABLED : on ? ScaleMeStyle.ACCENT : ScaleMeStyle.VALUE_OFF;
         graphics.centeredText(font, value, getX() + getWidth() / 2, ScaleMeStyle.textY(font, getY(), getHeight()), color);
     }
 }

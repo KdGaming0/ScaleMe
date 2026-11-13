@@ -27,6 +27,7 @@ import net.minecraft.util.Util;
 //import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -149,7 +150,7 @@ public class LineupPreviewComponent extends AbstractComponent {
             // The preview item isn't in a level, so it counts as lying on the ground.
             ((DroppedItemStateHolder) item).scaleme$setOnGround(true);
             DroppedItemTags.raise(item);
-        } else if (entity instanceof Player && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
+        } else if ((entity instanceof Player || entity instanceof Mob) && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(EntityScales.modelScale(entity));
         }
         return state;

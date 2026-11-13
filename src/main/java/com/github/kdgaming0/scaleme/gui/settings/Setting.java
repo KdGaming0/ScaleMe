@@ -21,7 +21,8 @@ import java.util.Objects;
 /**
  * One {@link ScaleMeConfig} field. Range, precision and label come from its {@code @Entry} and lang key, so the
  * config class stays the only place they are defined. Hand fields that item overrides also have edit the override whose
- * page is open, see {@link HandOverrides#edited()}.
+ * page is open, see {@link HandOverrides#edited()}. A setting can also edit a field of one object, such as a mob
+ * override's scale, see {@link #ofObject}.
  */
 public final class Setting {
     private static final String KEY_PREFIX = "scaleme.midnightconfig.";
@@ -30,12 +31,36 @@ public final class Setting {
     private final @Nullable Field overrideField;
     private final Entry entry;
     private final PreviewTarget target;
+    private final String key;
+    private final @Nullable Object fixedOwner;
+    private final @Nullable Object fixedDefault;
 
     private Setting(Field field, @Nullable Field overrideField, Entry entry, PreviewTarget target) {
+        this(field, overrideField, entry, target, KEY_PREFIX + field.getName(), null, null);
+    }
+
+    private Setting(Field field, @Nullable Field overrideField, Entry entry, PreviewTarget target, String key,
+                    @Nullable Object fixedOwner, @Nullable Object fixedDefault) {
         this.field = field;
         this.overrideField = overrideField;
         this.entry = entry;
         this.target = target;
+        this.key = key;
+        this.fixedOwner = fixedOwner;
+        this.fixedDefault = fixedDefault;
+    }
+
+    /**
+     * A field of {@code owner} with its own {@code @Entry}, labelled by {@code key}. It isn't part of the config, so
+     * Cancel doesn't restore it; whatever owns the object does.
+     */
+    public static Setting ofObject(Object owner, String fieldName, String key, Object defaultValue, PreviewTarget target) {
+        try {
+            Field field = owner.getClass().getField(fieldName);
+            return new Setting(field, field, Objects.requireNonNull(field.getAnnotation(Entry.class)), target, key, owner, defaultValue);
+        } catch (NoSuchFieldException e) {
+            throw new IllegalArgumentException(e);
+        }
     }
 
     /**
@@ -64,6 +89,7 @@ public final class Setting {
     }
 
     private @Nullable Object owner() {
+        if (fixedOwner != null) return fixedOwner;
         if (overrideField == null || HandOverrides.edited() == null) return null;
         return HandOverrides.edited().settings;
     }
@@ -81,7 +107,7 @@ public final class Setting {
     }
 
     public Object configValue() {
-        return read(null);
+        return read(fixedOwner);
     }
 
     private Object read(@Nullable Object owner) {
@@ -98,7 +124,7 @@ public final class Setting {
     }
 
     public void setConfigValue(Object value) {
-        write(null, value);
+        write(fixedOwner, value);
     }
 
     private void write(@Nullable Object owner, Object value) {
@@ -114,6 +140,7 @@ public final class Setting {
      * The value the field has in the config class, as MidnightLib recorded it; null if it never did.
      */
     public @Nullable Object defaultValue() {
+        if (fixedOwner != null) return fixedDefault;
         return MidnightConfig.getDefaultValue(ScaleMe.MOD_ID, field.getName());
     }
 
@@ -128,12 +155,12 @@ public final class Setting {
     }
 
     public Component label() {
-        return Component.translatable(KEY_PREFIX + field.getName());
+        return Component.translatable(key);
     }
 
     public @Nullable Tooltip tooltip() {
-        String key = KEY_PREFIX + field.getName() + ".tooltip";
-        return Language.getInstance().has(key) ? Tooltip.create(Component.translatable(key)) : null;
+        String tooltipKey = key + ".tooltip";
+        return Language.getInstance().has(tooltipKey) ? Tooltip.create(Component.translatable(tooltipKey)) : null;
     }
 
     // MidnightLib's key format for enum values.

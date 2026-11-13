@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import net.minecraft.client.CameraType;
@@ -20,6 +21,8 @@ public final class ScaleMeState {
     public boolean autoSwing = true;
     public boolean presetItems = true;
     public ItemOverride openOverride;
+    public boolean mobOverrides;
+    public MobOverride openMobOverride;
     public boolean groupPickerOpen;
     public Component notice;
     public final PresetChoice presets = new PresetChoice();

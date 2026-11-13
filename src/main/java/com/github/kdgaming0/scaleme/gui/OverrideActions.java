@@ -17,7 +17,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.List;
 
 public final class OverrideActions {
     private static final String KEY = "scaleme.screen.override.";
@@ -50,43 +49,23 @@ public final class OverrideActions {
     }
 
     public static boolean has(ItemOverride override, Entry entry) {
-        return override.entries.stream().anyMatch(existing -> same(existing, entry));
+        return ItemOverrides.list().has(override, entry);
     }
 
     public static ItemOverride ownerOf(Entry entry, ItemOverride except) {
-        if (entry.type == Type.NAME) return null;
-        for (ItemOverride override : ItemOverrides.all()) {
-            if (override != except && has(override, entry)) return override;
-        }
-        return null;
+        return ItemOverrides.list().ownerOf(entry, except);
     }
 
     public static ItemOverride addEntry(ItemOverride override, Entry entry) {
-        if (has(override, entry)) return null;
-        ItemOverride owner = ownerOf(entry, override);
-        if (owner != null) owner.entries.removeIf(existing -> same(existing, entry));
-        override.entries.add(entry);
-        ItemOverrides.changed();
-        return owner;
-    }
-
-    private static boolean same(Entry a, Entry b) {
-        return a.type == b.type && a.regex == b.regex && a.value.trim().equalsIgnoreCase(b.value.trim());
+        return ItemOverrides.list().addEntry(override, entry);
     }
 
     public static void delete(ItemOverride override) {
-        ItemOverrides.all().remove(override);
-        ItemOverrides.changed();
+        ItemOverrides.list().delete(override);
     }
 
     public static void move(ItemOverride override, int direction) {
-        List<ItemOverride> overrides = ItemOverrides.all();
-        int from = overrides.indexOf(override);
-        int to = from + direction;
-        if (from < 0 || to < 0 || to >= overrides.size()) return;
-        overrides.set(from, overrides.get(to));
-        overrides.set(to, override);
-        ItemOverrides.changed();
+        ItemOverrides.list().move(override, direction);
     }
 
     public static Component displayName(ItemOverride override) {
@@ -129,13 +108,7 @@ public final class OverrideActions {
     }
 
     private static String uniqueName(String base) {
-        String name = base;
-        for (int i = 2; nameTaken(name); i++) name = base + " " + i;
-        return name;
-    }
-
-    private static boolean nameTaken(String name) {
-        return ItemOverrides.all().stream().anyMatch(override -> override.name.equals(name));
+        return ItemOverrides.list().uniqueName(base);
     }
 }
 //?}

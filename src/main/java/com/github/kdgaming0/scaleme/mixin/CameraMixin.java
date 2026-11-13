@@ -1,7 +1,13 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,6 +46,14 @@ public abstract class CameraMixin {
         return distance * ThirdPersonCamera.distance() / ThirdPersonCamera.VANILLA_DISTANCE;
     }
     *///?}
+
+    // Riding a resized mob, the camera rises with the scaled seat, as the rider is drawn there.
+    @WrapOperation(method = PLACE, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+    private void scaleme$raiseSeat(Camera camera, double x, double y, double z, Operation<Void> original) {
+        Entity entity = Minecraft.getInstance().getCameraEntity();
+        Vec3 seat = entity == null ? Vec3.ZERO : EntityScales.seatOffset(entity);
+        original.call(camera, x + seat.x, y + seat.y, z + seat.z);
+    }
 
     // Camera.calculateHudFov exists since 26.1. Older versions set the hand FOV in GameRendererMixin.
     //? if >=26.1 {

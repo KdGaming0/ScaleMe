@@ -11,6 +11,7 @@ import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
+import com.github.kdgaming0.scaleme.gui.component.overrides.MobOverrideRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverrideListRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverridePageRows;
 import com.github.kdgaming0.scaleme.gui.settings.Page;
@@ -79,7 +80,8 @@ public class SettingsPanelComponent extends AbstractComponent {
         int footerY = height - inset - rowHeight;
         int buttonWidth = (innerWidth - gap * 2) / 3;
         Page page = pages.get(selectedPage);
-        ItemOverride openOverride = page.hasOverrideList() ? ScaleMeState.session().openOverride : null;
+        ScaleMeState state = ScaleMeState.session();
+        ItemOverride openOverride = page.hasOverrideList() && !state.mobOverrides ? state.openOverride : null;
         ButtonWidget resetPage = new ButtonWidget(inset, footerY, buttonWidth, rowHeight, RESET_PAGE, button -> {
             (openOverride != null ? SettingsPages.overridePage() : page).reset();
             screen.commit(PreviewTarget.NONE);
@@ -152,8 +154,19 @@ public class SettingsPanelComponent extends AbstractComponent {
                 case SettingRow.Preset preset ->
                         list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
                 case SettingRow.OverrideList overrides -> {
-                    ItemOverride open = ScaleMeState.session().openOverride;
+                    ScaleMeState state = ScaleMeState.session();
+                    if (state.mobOverrides) {
+                        if (state.openMobOverride == null) {
+                            MobOverrideRows.addViewSwitch(list, screen, rowWidth);
+                            MobOverrideRows.addList(list, screen, rowWidth);
+                        } else {
+                            MobOverrideRows.addPage(list, screen, rowWidth, state.openMobOverride);
+                        }
+                        continue;
+                    }
+                    ItemOverride open = state.openOverride;
                     if (open == null) {
+                        MobOverrideRows.addViewSwitch(list, screen, rowWidth);
                         OverrideListRows.add(list, screen, rowWidth, enabled);
                     } else {
                         OverridePageRows page = new OverridePageRows(list, screen, rowWidth, open, enabled);

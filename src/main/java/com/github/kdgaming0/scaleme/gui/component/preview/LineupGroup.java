@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 public enum LineupGroup {
     PLAYERS("players"),
     LABELS("labels"),
+    MOBS("mobs"),
     ITEMS("items");
 
     private final Component title;
@@ -24,6 +25,7 @@ public enum LineupGroup {
         return switch (target) {
             case OWN_PLAYER, OTHER_PLAYER, NPC -> PLAYERS;
             case MOB, ARMOR_STAND -> LABELS;
+            case HOSTILE_MOB, NEUTRAL_MOB, PASSIVE_MOB, BOSS_MOB -> MOBS;
             case ITEM -> ITEMS;
             default -> null;
         };

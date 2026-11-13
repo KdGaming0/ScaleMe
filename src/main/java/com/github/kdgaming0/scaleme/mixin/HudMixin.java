@@ -85,7 +85,8 @@ public abstract class HudMixin {
                 if (Minecraft.getInstance().options.getCameraType().isFirstPerson())
                     extractTextureOverlay(graphics, SCALEME$PUMPKIN_BLUR, ScreenOverlays.pumpkinOpacity());
             }
-            case POWDER_SNOW -> extractTextureOverlay(graphics, POWDER_SNOW_OUTLINE_LOCATION, ScreenOverlays.powderSnowOpacity());
+            case POWDER_SNOW ->
+                    extractTextureOverlay(graphics, POWDER_SNOW_OUTLINE_LOCATION, ScreenOverlays.powderSnowOpacity());
             default -> {
             }
         }

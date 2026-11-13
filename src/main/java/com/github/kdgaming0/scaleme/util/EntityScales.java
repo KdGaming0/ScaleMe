@@ -5,6 +5,7 @@ import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -39,7 +40,38 @@ public final class EntityScales {
             if (isResizableNpc(player)) return npcScale();
             return isNpc(player) ? 1.0F : othersScale();
         }
+        if (entity instanceof Mob mob) return mobScale(mob);
         return 1.0F;
+    }
+
+    public static float mobScale(Mob mob) {
+        return isLimitedZone() ? 1.0F : MobScales.scale(mob);
+    }
+
+    /**
+     * How much higher a rider sits on a resized mob. It only moves the drawing and the camera, never the rider itself,
+     * so servers see nothing.
+     */
+    public static Vec3 seatOffset(Entity rider) {
+        // A label stand riding a mob is moved by ArmorStandNameTags, which follows Move Name Tag With Scale.
+        if (rider instanceof ArmorStand || !(rider.getVehicle() instanceof Mob vehicle)) return Vec3.ZERO;
+        float scale = mobScale(vehicle);
+        if (scale == 1.0F) return Vec3.ZERO;
+        // Seats became attachment points in 1.20.5.
+        //? if >=1.21 {
+        Vec3 seat = vehicle.getPassengerRidingPosition(rider).subtract(vehicle.position());
+        //?} else
+        //Vec3 seat = new Vec3(0.0D, vehicle.getPassengersRidingOffset(), 0.0D);
+        return seat.scale(scale - 1.0D);
+    }
+
+    /**
+     * Where a lead attaches to a resized mob, relative to the mob.
+     */
+    public static Vec3 leashOffset(Entity leashed, Vec3 offset) {
+        if (!(leashed instanceof Mob mob)) return offset;
+        float scale = mobScale(mob);
+        return scale == 1.0F ? offset : offset.scale(scale);
     }
 
     private static float othersScale() {
@@ -110,7 +142,9 @@ public final class EntityScales {
     private static Vec3 cameraPosition() {
         //? if >=26.2 {
         return Minecraft.getInstance().gameRenderer.mainCamera().position();
-        //?} else
+        //?} elif >=1.21.11 {
+        /*return Minecraft.getInstance().gameRenderer.getMainCamera().position();
+         *///?} else
         //return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
     }
 
@@ -127,6 +161,7 @@ public final class EntityScales {
         return othersScale() != ScaleMeConfig.othersScale
                 || npcScale() != ScaleMeConfig.npcScale
                 || droppedItemScale() != ScaleMeConfig.droppedItemScale
+                || isLimitedZone() && MobScales.configured()
                 || ThirdPersonCamera.isLimited()
                 || ScreenOverlays.isLimited()
                 || hasLimitedNameTags();
@@ -170,7 +205,7 @@ public final class EntityScales {
     // Keeps a name tag above a resized model. Armor stands use ArmorStandNameTags instead.
     public static double nameTagYOffset(Entity entity) {
         if (!ScaleMeConfig.moveNameTagWithScale) return 0.0D;
-        if (entity instanceof Player) return entity.getBbHeight() * (modelScale(entity) - 1.0D);
+        if (entity instanceof Player || entity instanceof Mob) return entity.getBbHeight() * (modelScale(entity) - 1.0D);
         if (entity instanceof ItemEntity) return itemTop * (ScaleMeConfig.droppedItemScale - 1.0D);
         return 0.0D;
     }
@@ -178,6 +213,9 @@ public final class EntityScales {
 
     // Grows the culling box so scaled models and name tags don't vanish at the screen edge.
     public static AABB expandCullingBox(AABB box, Entity entity) {
+        Vec3 seat = seatOffset(entity);
+        if (seat != Vec3.ZERO) box = box.expandTowards(seat);
+
         if (entity instanceof ArmorStand stand) {
             StandLayoutHolder.Layout layout = ArmorStandNameTags.cullLayout(stand);
             if (layout == null) return box;
@@ -194,9 +232,9 @@ public final class EntityScales {
             return grow(box, Math.max(0.25D * extra, tagHalfWidth), 0.5D * extra + tagScale);
         }
 
-        if (entity instanceof Player player) {
-            double extra = Math.max(0.0D, modelScale(player) - 1.0D);
-            return grow(box, Math.max(player.getBbWidth() * 0.5D * extra, tagHalfWidth), player.getBbHeight() * extra + tagScale);
+        if (entity instanceof Player || entity instanceof Mob) {
+            double extra = Math.max(0.0D, modelScale(entity) - 1.0D);
+            return grow(box, Math.max(entity.getBbWidth() * 0.5D * extra, tagHalfWidth), entity.getBbHeight() * extra + tagScale);
         }
 
         return grow(box, tagHalfWidth, tagScale);

@@ -1,11 +1,13 @@
 package com.github.kdgaming0.scaleme.util;
 
+import com.github.kdgaming0.scaleme.config.MobOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -16,6 +18,8 @@ import java.util.List;
 public final class ArmorStandNameTags {
     // The widest gap between two tags that still counts as one stack.
     private static final double MAX_STACK_GAP = 0.6D;
+    // How far above a mob's top a label stack's bottom can float and still be the mob's.
+    private static final double MAX_MOB_LABEL_RISE = 2.0D;
 
     private ArmorStandNameTags() {
     }
@@ -33,10 +37,13 @@ public final class ArmorStandNameTags {
         boolean moveTagWithNpcScale = ScaleMeConfig.moveNameTagWithScale && npcScale != 1.0F;
 
         boolean needsStackHeight = npcTagScale != 1.0F || standTagScale != 1.0F;
+        // Labels are linked to mobs to move with them, and for mob overrides that match by name.
+        boolean linkMobs = !EntityScales.isLimitedZone() && MobScales.configured()
+                && (ScaleMeConfig.moveNameTagWithScale || MobOverrides.anyNameEntry());
 
-        if (!moveTagWithNpcScale && !needsStackHeight) return null;
+        if (!moveTagWithNpcScale && !needsStackHeight && !linkMobs) return null;
 
-        StandLayoutHolder.Layout layout = refresh(stand, needsStackHeight);
+        StandLayoutHolder.Layout layout = refresh(stand, needsStackHeight, linkMobs);
 
         boolean isNpcLabel = layout.npcHeight > 0.0F;
 
@@ -46,9 +53,15 @@ public final class ArmorStandNameTags {
 
         if (moveTagWithNpcScale && isNpcLabel) {
             verticalOffset += layout.npcHeight * (npcScale - 1.0D);
+        } else if (layout.mob != null && ScaleMeConfig.moveNameTagWithScale) {
+            verticalOffset += layout.mob.getBbHeight() * (EntityScales.mobScale(layout.mob) - 1.0D);
         }
 
         verticalOffset += (layout.stackHeight + layout.ownTagGap) * (tagScale - 1.0D);
+
+        // Most stands are linked to nothing that changes them, and need no culling growth every frame. A null layout
+        // leaves the stand's own tag scale, so it must be 1 too.
+        if (tagScale == 1.0F && standTagScale == 1.0F && verticalOffset == 0.0D) return null;
 
         layout.tagScale = tagScale;
         layout.tagYOffset = verticalOffset;
@@ -61,24 +74,29 @@ public final class ArmorStandNameTags {
         return stand.shouldShowName() ? resolve(stand) : null;
     }
 
-    private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight) {
+    private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs) {
         StandLayoutHolder.Layout layout = ((StandLayoutHolder) stand).scaleme$layout();
 
         int refreshBucket = (stand.tickCount + stand.getId()) >> 2;
 
-        if (needsStackHeight && layout.stackHeightBucket != refreshBucket) {
-            layout.stackHeight = findStackHeight(stand);
-            layout.stackHeightBucket = refreshBucket;
-        }
+        if (needsStackHeight) refreshStackHeight(stand, layout, refreshBucket);
 
         if (layout.npcHeightBucket != refreshBucket) {
             Player npc = findNpc(stand);
             layout.npcHeight = npc == null ? 0.0F : npc.getBbHeight();
             layout.ownTagGap = npc == null ? 0.0D : ownTagGap(stand, npc, layout.stackHeight);
+            layout.mob = npc == null && linkMobs ? findMob(stand, layout, refreshBucket) : null;
+            if (layout.mob != null && MobOverrides.anyNameEntry()) MobScales.recordLabel(layout.mob, stand);
             layout.npcHeightBucket = refreshBucket;
         }
 
         return layout;
+    }
+
+    private static void refreshStackHeight(ArmorStand stand, StandLayoutHolder.Layout layout, int refreshBucket) {
+        if (layout.stackHeightBucket == refreshBucket) return;
+        layout.stackHeight = findStackHeight(stand);
+        layout.stackHeightBucket = refreshBucket;
     }
 
     private static Player findNpc(ArmorStand stand) {
@@ -111,6 +129,42 @@ public final class ArmorStandNameTags {
         }
 
         return closestNpc;
+    }
+
+    // The mob straight below the stack whose top is close enough under the stack's bottom, nearest first. Mobs are found
+    // from the stack's bottom, so every line of a tall stack links to the same mob.
+    private static Mob findMob(ArmorStand stand, StandLayoutHolder.Layout layout, int refreshBucket) {
+        double standX = stand.getX();
+        double standY = stand.getY();
+        double standZ = stand.getZ();
+
+        // Reaches below the tallest stack findStackHeight measures, so the stack is only measured when a mob is near.
+        AABB searchArea = new AABB(standX - 0.5D, standY - 10.0D, standZ - 0.5D, standX + 0.5D, standY, standZ + 0.5D);
+        List<Mob> candidates = stand.level().getEntitiesOfClass(Mob.class, searchArea, Entity::isAlive);
+        if (candidates.isEmpty()) return null;
+
+        refreshStackHeight(stand, layout, refreshBucket);
+        double bottomY = standY - layout.stackHeight;
+
+        Mob closestMob = null;
+        double closestDistanceSquared = 0.25D;
+
+        for (Mob candidate : candidates) {
+            double rise = bottomY - (candidate.getY() + candidate.getBbHeight());
+            if (candidate.getY() > bottomY || rise > MAX_MOB_LABEL_RISE) continue;
+
+            double horizontalXDistance = candidate.getX() - standX;
+            double horizontalZDistance = candidate.getZ() - standZ;
+
+            double horizontalDistanceSquared = horizontalXDistance * horizontalXDistance + horizontalZDistance * horizontalZDistance;
+
+            if (horizontalDistanceSquared < closestDistanceSquared) {
+                closestDistanceSquared = horizontalDistanceSquared;
+                closestMob = candidate;
+            }
+        }
+
+        return closestMob;
     }
 
     // The distance from the NPC's own tag up to the lowest stand tag, or 0 if the NPC's tag isn't part of the stack.

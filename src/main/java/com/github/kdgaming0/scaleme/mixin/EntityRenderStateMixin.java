@@ -3,15 +3,19 @@ package com.github.kdgaming0.scaleme.mixin;
 // EntityRenderState was added in 1.21.2.
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.DroppedItemStateHolder;
+import com.github.kdgaming0.scaleme.duck.ModelScaleHolder;
 import com.github.kdgaming0.scaleme.duck.NameTagScaleHolder;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(EntityRenderState.class)
-public abstract class EntityRenderStateMixin implements NameTagScaleHolder, DroppedItemStateHolder {
+public abstract class EntityRenderStateMixin implements NameTagScaleHolder, DroppedItemStateHolder, ModelScaleHolder {
     @Unique
     private float scaleme$nameTagScale = 1.0F;
+
+    @Unique
+    private float scaleme$modelScale = 1.0F;
 
     @Unique
     private boolean scaleme$onGround;
@@ -27,6 +31,16 @@ public abstract class EntityRenderStateMixin implements NameTagScaleHolder, Drop
     @Override
     public void scaleme$setNameTagScale(float scale) {
         scaleme$nameTagScale = scale;
+    }
+
+    @Override
+    public float scaleme$getModelScale() {
+        return scaleme$modelScale;
+    }
+
+    @Override
+    public void scaleme$setModelScale(float scale) {
+        scaleme$modelScale = scale;
     }
 
     @Override

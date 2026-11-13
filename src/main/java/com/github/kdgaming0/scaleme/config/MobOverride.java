@@ -1,0 +1,70 @@
+package com.github.kdgaming0.scaleme.config;
+
+import eu.midnightdust.lib.config.MidnightConfig;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A scale for the mobs its entries match. Saved with Gson, so the fields are the file format.
+ */
+public final class MobOverride implements OverrideList.Listed<MobOverride.Entry> {
+    public String name = "";
+    public boolean enabled = true;
+    public List<Entry> entries = new ArrayList<>();
+    // The menu's slider takes its range from this.
+    @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 5.0f)
+    public float scale = 1.0f;
+
+    public MobOverride() {
+    }
+
+    @Override
+    public String name() {
+        return name;
+    }
+
+    @Override
+    public List<Entry> entries() {
+        return entries;
+    }
+
+    public MobOverride(String name, float scale, Entry... entries) {
+        this.name = name;
+        this.scale = scale;
+        this.entries = new ArrayList<>(List.of(entries));
+    }
+
+    public static final class Entry extends OverrideEntry {
+        public Type type = Type.NAME;
+
+        public Entry() {
+        }
+
+        public Entry(Type type, String value) {
+            this.type = type;
+            this.value = value;
+        }
+
+        @Override
+        public Type kind() {
+            return type;
+        }
+
+        @Override
+        public boolean isName() {
+            return type == Type.NAME;
+        }
+    }
+
+    public enum Type {
+        /**
+         * An entity type id, such as minecraft:zombie.
+         */
+        TYPE,
+        /**
+         * Text in the mob's custom name or in a floating label above it.
+         */
+        NAME
+    }
+}

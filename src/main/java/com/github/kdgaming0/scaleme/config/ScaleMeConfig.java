@@ -22,6 +22,21 @@ public class ScaleMeConfig extends MidnightConfig {
     public static float npcScale = 1.0f;
 
     @Comment(category = SCALE, centered = true)
+    public static Comment mobSize;
+
+    @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
+    public static float hostileMobScale = 1.0f;
+
+    @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
+    public static float neutralMobScale = 1.0f;
+
+    @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
+    public static float passiveMobScale = 1.0f;
+
+    @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
+    public static float bossMobScale = 1.0f;
+
+    @Comment(category = SCALE, centered = true)
     public static Comment nameTags;
 
     @Entry(category = SCALE)

@@ -10,11 +10,11 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 // The entity type constants moved to EntityTypes in 26.2.
-//? if >=26.2 {
+//? if >=26.2
 import net.minecraft.world.entity.EntityTypes;
-//?} else
-//import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -58,12 +58,26 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
         stand.setInvisible(true);
         labels.add(new LineupSlot(stand, label("floating_text"), label("floating_text_tag"), PreviewTarget.ARMOR_STAND));
         //? if >=26.2 {
-        Entity pig = EntityTypes.PIG.create(level, EntitySpawnReason.LOAD);
+        Entity pig = create(level, EntityTypes.PIG, nextId);
         //?} else
-        //Entity pig = EntityType.PIG.create(level, EntitySpawnReason.LOAD);
+        //Entity pig = create(level, EntityType.PIG, nextId);
         if (pig != null)
-            labels.add(new LineupSlot(withId(pig, nextId), label("mob"), pig.getDisplayName(), PreviewTarget.MOB));
+            labels.add(new LineupSlot(pig, label("mob"), pig.getDisplayName(), PreviewTarget.MOB));
         groups.put(LineupGroup.LABELS, List.copyOf(labels));
+
+        List<LineupSlot> mobs = new ArrayList<>();
+        //? if >=26.2 {
+        mob(mobs, level, EntityTypes.ZOMBIE, "hostile_mob", PreviewTarget.HOSTILE_MOB, nextId);
+        mob(mobs, level, EntityTypes.WOLF, "neutral_mob", PreviewTarget.NEUTRAL_MOB, nextId);
+        mob(mobs, level, EntityTypes.PIG, "passive_mob", PreviewTarget.PASSIVE_MOB, nextId);
+        mob(mobs, level, EntityTypes.WITHER, "boss_mob", PreviewTarget.BOSS_MOB, nextId);
+        //?} else {
+        /*mob(mobs, level, EntityType.ZOMBIE, "hostile_mob", PreviewTarget.HOSTILE_MOB, nextId);
+        mob(mobs, level, EntityType.WOLF, "neutral_mob", PreviewTarget.NEUTRAL_MOB, nextId);
+        mob(mobs, level, EntityType.PIG, "passive_mob", PreviewTarget.PASSIVE_MOB, nextId);
+        mob(mobs, level, EntityType.WITHER, "boss_mob", PreviewTarget.BOSS_MOB, nextId);
+        *///?}
+        groups.put(LineupGroup.MOBS, List.copyOf(mobs));
 
         groups.put(LineupGroup.ITEMS, List.of(
                 item(level, Items.APPLE, nextId),
@@ -72,10 +86,33 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
         return groups;
     }
 
+    public static List<LineupSlot> forTypes(Minecraft minecraft, List<EntityType<?>> types, int limit) {
+        ClientLevel level = Objects.requireNonNull(minecraft.level);
+        int[] nextId = {FIRST_ID - 1000};
+        List<LineupSlot> slots = new ArrayList<>();
+        for (EntityType<?> type : types) {
+            if (slots.size() >= limit) break;
+            Entity entity = create(level, type, nextId);
+            if (entity instanceof Mob)
+                slots.add(new LineupSlot(entity, entity.getDisplayName(), entity.getDisplayName(), PreviewTarget.MOB_OVERRIDE));
+        }
+        return List.copyOf(slots);
+    }
+
     public @Nullable Float modelScale() {
-        if (entity instanceof Player) return EntityScales.modelScale(entity);
+        if (entity instanceof Player || entity instanceof Mob) return EntityScales.modelScale(entity);
         if (entity instanceof ItemEntity) return EntityScales.droppedItemScale();
         return null;
+    }
+
+    private static void mob(List<LineupSlot> slots, ClientLevel level, EntityType<?> type, String key, PreviewTarget target, int[] nextId) {
+        Entity entity = create(level, type, nextId);
+        if (entity != null) slots.add(new LineupSlot(entity, label(key), entity.getDisplayName(), target));
+    }
+
+    private static @Nullable Entity create(ClientLevel level, EntityType<?> type, int[] nextId) {
+        Entity entity = type.create(level, EntitySpawnReason.LOAD);
+        return entity == null ? null : withId(entity, nextId);
     }
 
     private static LineupSlot item(ClientLevel level, Item item, int[] nextId) {

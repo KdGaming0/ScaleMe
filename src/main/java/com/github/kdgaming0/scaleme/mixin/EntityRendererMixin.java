@@ -27,6 +27,12 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.decoration.ArmorStand;
 *///?}
+//? if <1.21.2 {
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.world.phys.Vec3;
+*///?}
+
+// Before render states (1.21.2), the rider is moved through getRenderOffset.
 
 // Before render states (1.21.2), name tags are drawn straight from the entity.
 @Mixin(EntityRenderer.class)
@@ -54,6 +60,17 @@ public abstract class EntityRendererMixin {
     )
     private void scaleme$resolveNameTagScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
         ((NameTagScaleHolder) state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
+    }
+
+    // A rider on a resized mob is drawn at the mob's scaled seat. Vanilla resets passengerOffset every extraction.
+    @Inject(
+            method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
+            at = @At("TAIL")
+    )
+    private void scaleme$raiseRider(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
+        Vec3 seat = EntityScales.seatOffset(entity);
+        if (seat != Vec3.ZERO)
+            state.passengerOffset = state.passengerOffset == null ? seat : state.passengerOffset.add(seat);
     }
 
     // Wrapped at the call site because AvatarRenderer overrides the target and, before 26.1, doesn't call super.
@@ -131,6 +148,15 @@ public abstract class EntityRendererMixin {
             poseStack.scale(tagScale, tagScale, tagScale);
             poseStack.translate(0.0D, -pivot, 0.0D);
         }
+    }
+    *///?}
+
+    // Before render states (1.21.2), a rider on a resized mob is moved to the mob's scaled seat here.
+    //? if <1.21.2 {
+    /*@ModifyReturnValue(method = "getRenderOffset", at = @At("RETURN"))
+    private Vec3 scaleme$raiseRider(Vec3 offset, Entity entity, float partialTicks) {
+        Vec3 seat = EntityScales.seatOffset(entity);
+        return seat == Vec3.ZERO ? offset : offset.add(seat);
     }
     *///?}
 }
