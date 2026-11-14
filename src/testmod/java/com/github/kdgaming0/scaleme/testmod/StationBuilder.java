@@ -1,15 +1,24 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+// EntityType.create takes a spawn reason from 1.21.2.
+//? if >=1.21.2
+import net.minecraft.world.entity.EntitySpawnReason;
 //? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
 //?} else {
 /*import net.minecraft.world.entity.EntityType;
 *///?}
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,6 +84,15 @@ public final class StationBuilder {
         return stand;
     }
 
+    // Floating text further out than the station line, up to dz 30 (the chunks loaded for the test world).
+    public void farLabel(String name, double dx, double dz) {
+        ArmorStand stand = new ArmorStand(level, x(dx), TestWorld.FLOOR_Y, 0.5D + dz);
+        stand.setNoGravity(true);
+        stand.setInvisible(true);
+        named(stand, name);
+        level.addFreshEntity(stand);
+    }
+
     // A null name leaves the item without a tag.
     public void item(Item item, String name, double dx) {
         item(item, name, dx, 1);
@@ -108,6 +126,55 @@ public final class StationBuilder {
         pig.setNoAi(true);
         named(pig, name);
         level.addFreshEntity(pig);
+    }
+
+    // A still mob by type id, such as "creeper", facing the viewer. A null name leaves it without a tag.
+    public void mob(String typeId, String name, double dx) {
+        mob(typeId, name, dx, 0.0D);
+    }
+
+    // dz moves it further from the viewer, for mobs too big for the station line.
+    public Mob mob(String typeId, String name, double dx, double dz) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse("minecraft:" + typeId)).orElseThrow();
+        // EntityType.create takes a spawn reason from 1.21.2.
+        //? if >=1.21.2 {
+        Entity entity = type.create(level, EntitySpawnReason.LOAD);
+        //?} else
+        //Entity entity = type.create(level);
+        if (!(entity instanceof Mob mob)) throw new IllegalArgumentException(typeId + " is not a mob");
+        mob.setPos(x(dx), TestWorld.FLOOR_Y, 0.5D + dz);
+        mob.setYRot(180.0F);
+        mob.setYHeadRot(180.0F);
+        mob.setYBodyRot(180.0F);
+        mob.setNoAi(true);
+        mob.setPersistenceRequired();
+        if (name != null) named(mob, name);
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    // A still mob riding another, such as a husk on a horse.
+    public void rider(String riderTypeId, String vehicleTypeId, double dx) {
+        Mob vehicle = mob(vehicleTypeId, null, dx, 0.0D);
+        mob(riderTypeId, null, dx, 0.0D).startRiding(vehicle);
+    }
+
+    // A still mob on a lead tied to a fence post fenceDx blocks along. The fence block stays after a rebuild.
+    public Mob leashedMob(String typeId, double dx, double fenceDx) {
+        Mob mob = mob(typeId, null, dx, 0.0D);
+        BlockPos fence = BlockPos.containing(x(fenceDx), TestWorld.FLOOR_Y, 0.5D);
+        TestWorld.command(server, String.format(Locale.ROOT, "setblock %d %d %d minecraft:oak_fence", fence.getX(), fence.getY(), fence.getZ()));
+        mob.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(level, fence), true);
+        return mob;
+    }
+
+    // An invisible label stand riding the mob, as some servers label their mobs.
+    public void ridingLabel(String name, Mob mob) {
+        ArmorStand stand = new ArmorStand(level, mob.getX(), mob.getY(), mob.getZ());
+        stand.setInvisible(true);
+        named(stand, name);
+        level.addFreshEntity(stand);
+        stand.startRiding(mob);
     }
 
     private void fakePlayer(String name, double dx) {

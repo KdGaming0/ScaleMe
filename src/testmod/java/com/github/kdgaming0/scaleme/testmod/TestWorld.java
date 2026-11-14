@@ -33,7 +33,7 @@ final class TestWorld {
 
     private static final String NAME = "scaleme-test";
     private static final int PLATFORM_Y = FLOOR_Y - 1;
-    private static final int PLATFORM_HALF_WIDTH = 60;
+    private static final int PLATFORM_HALF_WIDTH = 70;
     private static final int PLATFORM_HALF_DEPTH = 15;
 
     private TestWorld() {}
@@ -67,11 +67,16 @@ final class TestWorld {
 
     // Chunks need a moment to load after this, so build() runs later.
     static void prepare(MinecraftServer server) {
-        command(server, "forceload add -64 -16 64 16");
+        command(server, "forceload add -80 -16 80 16");
     }
 
     // Clears and rebuilds everything, so a session always starts from the same state.
     static void build(MinecraftServer server) {
+        // Peaceful removes hostile mobs and the Wither, which the mob stations need, so no mob may spawn on its own.
+        command(server, "gamerule doMobSpawning false");
+        command(server, "gamerule spawn_mobs false");
+        command(server, "difficulty easy");
+
         // Discarded rather than killed, because a killed mob leaves drops behind.
         List<Entity> entities = new ArrayList<>();
         server.overworld().getAllEntities().forEach(entities::add);

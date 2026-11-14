@@ -60,6 +60,9 @@ final class TestMenu {
         ScaleMeState.session().viewCamera = CameraType.THIRD_PERSON_BACK;
         ScaleMeState.session().presetItems = true;
         ScaleMeState.session().openOverride = null;
+        ScaleMeState.session().overrideView = ScaleMeState.OverrideView.ITEMS;
+        ScaleMeState.session().openPlayerOverride = null;
+        ScaleMeState.session().openMobOverride = null;
         ScaleMeState.session().leavePage();
     }
 

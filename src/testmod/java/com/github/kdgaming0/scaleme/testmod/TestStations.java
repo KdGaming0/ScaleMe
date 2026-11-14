@@ -64,13 +64,63 @@ public final class TestStations {
         b.item(Items.PLAYER_HEAD, null, 4);
     });
 
+    public static final Station NAME_TAGS = new Station("Name tags", -35, b -> {
+        // Left: floating text 7, 14, 22 and 37 blocks away, spread out. Right: an NPC behind a wall.
+        b.labelStand("7 blocks", -1, 0.0D);
+        b.farLabel("14 blocks", -4, 7);
+        b.farLabel("22 blocks", -10, 15);
+        b.farLabel("37 blocks", -22, 30);
+        b.npc("ScaleTestNpcF", 3);
+        b.wall(2, 4, -3, -3, 4);
+    });
+
     public static final Station CAMERA_WALLS = new Station("Camera walls", -57, b -> {
         // You stand at z -6.5, with a wall 3.5 blocks behind you.
         b.wall(-3, 2, -10, -10, 4);
     });
 
+    public static final Station MOBS = new Station("Mobs", 25, b -> {
+        // One mob of each kind, named after its kind, from hostile on the left to the boss on the right.
+        b.mob("creeper", "Hostile", -4);
+        b.mob("wolf", "Neutral", -1.5D);
+        b.mob("pig", "Passive", 1);
+        // An Elder Guardian rather than the Wither, whose boss bar would show in other stations' scenes.
+        b.mob("elder_guardian", "Boss", 4);
+    });
+
+    public static final Station DRAGON = new Station("Dragon", -15, b -> {
+        // Set back, because its wings span 16 blocks. With no AI it stays still, and outside the End it has no boss bar.
+        b.mob("ender_dragon", "Dragon", 0, 10);
+        // In front, where the dragon leaves room: a husk on a horse, a pig tied to a fence with a label stand riding it, and
+        // a creeper under a label stack whose top is more than 2 blocks above it.
+        b.rider("husk", "horse", -4);
+        b.ridingLabel("Riding label", b.leashedMob("pig", 0, 1.5D));
+        b.mob("creeper", null, 4);
+        b.labelStand("Tall stack 1", 4, 2.3D);
+        b.labelStand("Tall stack 2", 4, 2.8D);
+        b.labelStand("Tall stack 3", 4, 3.3D);
+        b.labelStand("Tall stack 4", 4, 3.8D);
+    });
+
+    public static final Station MOB_LABELS = new Station("Mob labels", 45, b -> {
+        // Left: a creeper labelled by two stands, as on SkyBlock. Right: a pig with its own custom name.
+        b.mob("creeper", null, -3);
+        b.labelStand("[Lv5] Test Creeper", -3, 0.2D);
+        b.labelStand("Label top", -3, 0.5D);
+        b.mob("pig", "Zealot Pig", 3);
+    });
+
+    public static final Station PLAYER_OVERRIDES = new Station("Player overrides", 65, b -> {
+        // Two real players, so an override can catch one, and an NPC known only by the label above it, as on Hypixel.
+        b.otherPlayer("Technoblade", -4);
+        b.labelledNpc("ScaleTestNpcG", 0);
+        b.labelStand("Banker", 0, 0.2D);
+        b.labelStand("CLICK", 0, 0.5D);
+        b.otherPlayer("Grian", 4);
+    });
+
     public static final List<Station> ALL = List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
-            CAMERA_WALLS);
+            CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES);
 
     private TestStations() {}
 }

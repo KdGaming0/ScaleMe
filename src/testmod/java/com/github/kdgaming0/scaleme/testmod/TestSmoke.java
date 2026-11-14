@@ -1,8 +1,11 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.MobScales;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +62,11 @@ final class TestSmoke {
         for (Player player : client.level.players()) {
             scales.append(' ').append(player.getScoreboardName()).append('=').append(EntityScales.modelScale(player))
                     .append('/').append(EntityScales.nameTagScale(player));
+        }
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (entity instanceof Mob mob) {
+                scales.append(' ').append(MobScales.typeId(mob)).append('=').append(EntityScales.modelScale(mob));
+            }
         }
         Scene scene = TestRunner.scene();
         LOGGER.info("SMOKE scene={} [{}: {}] item={} models/tags:{}",

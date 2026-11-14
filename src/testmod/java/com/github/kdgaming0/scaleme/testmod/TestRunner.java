@@ -84,6 +84,7 @@ final class TestRunner {
         while (TestKeys.REBUILD.consumeClick()) rebuild(client);
 
         if (ticksInWorld % LABEL_REFRESH_TICKS == 0) showLabel(client);
+        keepBurningOrFrozen(client, server);
         TestSmoke.tick(client, ticksInWorld);
     }
 
@@ -117,8 +118,12 @@ final class TestRunner {
         //client.gui.getChat().clearMessages(false);
         send(client, Component.literal(scene.expected).withStyle(ChatFormatting.WHITE), false);
         showLabel(client);
-        //? if >=1.21.10
-        if (scene.menuPage >= 0) TestMenu.open(client, scene.menuPage);
+        //? if >=1.21.10 {
+        if (scene.menuPage >= 0) {
+            TestMenu.open(client, scene.menuPage);
+            scene.menuOpened.run();
+        }
+        //?}
         //? if >=1.21.10
         if (scene.classicMenuTab >= 0) TestMenu.openClassic(client, scene.classicMenuTab);
 
@@ -167,10 +172,33 @@ final class TestRunner {
         server.execute(() -> {
             TestWorld.command(server, "item replace entity " + name + " weapon.mainhand with " + scene.mainHand);
             TestWorld.command(server, "item replace entity " + name + " weapon.offhand with " + scene.offHand);
+            TestWorld.command(server, "item replace entity " + name + " armor.head with " + scene.head);
+            ServerPlayer player = server.getPlayerList().getPlayerByName(name);
+            if (player != null) {
+                // Creative players can't burn, so a burning scene drops invulnerability and blocks the damage.
+                player.getAbilities().invulnerable = !scene.onFire;
+                player.clearFire();
+                player.setTicksFrozen(0);
+            }
             TestWorld.command(server, "effect clear " + name);
             for (String effect : scene.effects) {
                 TestWorld.command(server, "effect give " + name + " " + effect + " infinite 1 true");
             }
+            if (scene.onFire) TestWorld.command(server, "effect give " + name + " fire_resistance infinite 0 true");
+        });
+    }
+
+    // Fire burns out and freezing thaws outside powder snow, so both are topped up every tick.
+    private static void keepBurningOrFrozen(Minecraft client, IntegratedServer server) {
+        Scene scene = SCENES.get(sceneIndex);
+        if (!scene.onFire && !scene.frozen) return;
+
+        String name = client.player.getScoreboardName();
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayerByName(name);
+            if (player == null) return;
+            if (scene.onFire) player.setRemainingFireTicks(100);
+            if (scene.frozen) player.setTicksFrozen(player.getTicksRequiredToFreeze());
         });
     }
 
