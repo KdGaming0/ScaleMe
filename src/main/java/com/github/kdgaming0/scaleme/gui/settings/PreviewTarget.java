@@ -16,6 +16,7 @@ public enum PreviewTarget {
     PASSIVE_MOB,
     BOSS_MOB,
     MOB_OVERRIDE,
+    PLAYER_OVERRIDE,
     ARMOR_STAND,
     ITEM,
     MAIN_HAND,

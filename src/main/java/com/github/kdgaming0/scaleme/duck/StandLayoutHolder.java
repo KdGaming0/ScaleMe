@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.duck;
 
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 
 public interface StandLayoutHolder {
     Layout scaleme$layout();
@@ -13,6 +14,7 @@ public interface StandLayoutHolder {
         public double stackHeight;
         public double ownTagGap;
 
+        public Player npc;
         public Mob mob;
 
         public float tagScale = 1.0F;

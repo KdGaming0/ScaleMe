@@ -375,6 +375,9 @@ public class ScaleMeConfig extends MidnightConfig {
     public static float thirdPersonDistance = 4.0f;
 
     @Entry(category = VIEW)
+    public static boolean scrollZoom = true;
+
+    @Entry(category = VIEW)
     public static boolean showOwnNameTag = false;
 
     @Entry(category = VIEW)

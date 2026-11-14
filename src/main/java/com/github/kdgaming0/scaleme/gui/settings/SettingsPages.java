@@ -159,6 +159,7 @@ public final class SettingsPages {
                 .setting("perspectiveCycle", NONE)
                 .setting("thirdPersonCrosshair", THIRD_PERSON_CROSSHAIR)
                 .setting("thirdPersonDistance", CAMERA_DISTANCE)
+                .setting("scrollZoom", CAMERA_DISTANCE)
                 .setting("showOwnNameTag", OWN_NAME_TAG)
                 .setting("hideOtherPlayers", NONE)
                 .header("overlays")

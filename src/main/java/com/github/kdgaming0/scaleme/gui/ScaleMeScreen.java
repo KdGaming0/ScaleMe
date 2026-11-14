@@ -6,6 +6,8 @@ import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
+import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
 import com.github.kdgaming0.scaleme.gui.component.preview.HintComponent;
@@ -23,6 +25,8 @@ import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.MobScales;
+import com.github.kdgaming0.scaleme.util.PlayerScales;
+import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.util.PreviewViewport;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
@@ -31,12 +35,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -69,6 +75,7 @@ public class ScaleMeScreen extends AbstractScreen {
     private static final Component GIVE_OVERRIDE = Component.translatable("scaleme.screen.override.give");
     private static final int OVERRIDE_BUTTON_WIDTH = 200;
     private static final int MOB_OVERRIDE_LINEUP_SIZE = 4;
+    private static final int PLAYER_OVERRIDE_LINEUP_SIZE = 3;
     private static final Component PEACEFUL_MOBS = Component.translatable("scaleme.screen.hint.peaceful_mobs");
 
     private final List<Page> pages = SettingsPages.all();
@@ -79,6 +86,8 @@ public class ScaleMeScreen extends AbstractScreen {
     private final CameraType openedCamera;
     private final boolean openedHudHidden;
     private @Nullable SettingsList list;
+    // This build opened the name box, so a click that caused it gives the box the focus once the click is over.
+    private boolean focusNameBox;
     private @Nullable ItemPickerComponent itemPicker;
     private boolean shownItemEmpty;
     private @Nullable PreviewTarget lastHovered;
@@ -113,6 +122,7 @@ public class ScaleMeScreen extends AbstractScreen {
         lineup = LineupSlot.create(minecraft);
         openedCamera = minecraft.options.getCameraType();
         openedHudHidden = hudHidden(minecraft);
+        ThirdPersonCamera.resetZoom();
     }
 
     /**
@@ -134,20 +144,26 @@ public class ScaleMeScreen extends AbstractScreen {
         if (state.openOverride != null && !ItemOverrides.all().contains(state.openOverride)) state.openOverride = null;
         if (state.openMobOverride != null && !MobOverrides.all().contains(state.openMobOverride))
             state.openMobOverride = null;
+        if (state.openPlayerOverride != null && !PlayerOverrides.all().contains(state.openPlayerOverride))
+            state.openPlayerOverride = null;
         itemPicker = null;
         applyGameView();
         shownItemEmpty = HandPreview.shownItem().isEmpty();
         Frame frame = previewFrame();
         MobScales.clearPreview();
+        PlayerScales.clearPreview();
         switch (mode()) {
             case LINEUP -> {
-                if (showsMobOverrides()) addMobOverrideLineup(frame);
+                ScaleMeState.OverrideView view = shownOverrideView();
+                if (view == ScaleMeState.OverrideView.MOBS) addMobOverrideLineup(frame);
+                else if (view == ScaleMeState.OverrideView.PLAYERS) addPlayerOverrideLineup(frame);
                 else addLineup(frame);
             }
             case FIRST_PERSON -> addHandPreview(frame);
             case CAMERA -> addCameraPreview(frame);
         }
 
+        state.presets.nameBox = null;
         int panelWidth = panelWidth();
         SettingsPanelComponent panel = new SettingsPanelComponent(this, state.panelOnRight ? width - panelWidth : 0,
                 panelWidth, height, pages, state.page(), state.scroll);
@@ -155,6 +171,22 @@ public class ScaleMeScreen extends AbstractScreen {
         list = panel.getList();
 
         super.init();
+        focusNameBox = state.presets.takeFocusRequest();
+        focusNameBox();
+    }
+
+    @Override
+    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+        focusNameBox = false;
+        boolean handled = super.mouseClicked(event, doubleClick);
+        focusNameBox();
+        return handled;
+    }
+
+    private void focusNameBox() {
+        if (!focusNameBox || state.presets.nameBox == null || list == null) return;
+        setFocused(list);
+        list.setFocused(state.presets.nameBox);
     }
 
     /**
@@ -208,6 +240,21 @@ public class ScaleMeScreen extends AbstractScreen {
                 () -> open == null ? PreviewTarget.NONE : PreviewTarget.MOB_OVERRIDE));
         addComponent(new HintComponent(frame.x(), frame.y() + ScaleMeStyle.FRAME_EDGE, frame.width(),
                 () -> state.notice != null ? state.notice : peacefulMobsHint()));
+    }
+
+    private void addPlayerOverrideLineup(Frame frame) {
+        PlayerOverride open = state.openPlayerOverride;
+        List<LineupSlot> slots = open == null ? List.of()
+                : LineupSlot.forNames(minecraft, PlayerOverrideActions.names(open), PLAYER_OVERRIDE_LINEUP_SIZE);
+        List<LineupSlot> shown = slots.isEmpty() ? lineup.get(LineupGroup.PLAYERS).subList(1, 3) : slots;
+        if (open != null) {
+            for (LineupSlot slot : shown) {
+                if (slot.entity() instanceof Player player) PlayerScales.preview(player, () -> open.scale, () -> open.nameTagScale);
+            }
+        }
+        addComponent(new LineupPreviewComponent(frame.x(), frame.y(), frame.width(), frame.height(), () -> shown,
+                () -> open == null ? PreviewTarget.NONE : PreviewTarget.PLAYER_OVERRIDE));
+        addComponent(new HintComponent(frame.x(), frame.y() + ScaleMeStyle.FRAME_EDGE, frame.width(), () -> state.notice));
     }
 
     // Peaceful stops hostile mobs from being created, so the lineup can't show them.
@@ -378,6 +425,7 @@ public class ScaleMeScreen extends AbstractScreen {
         ScreenOverlays.setPreview(ScreenOverlays.Preview.NONE);
         HandOverrides.setEdited(null);
         MobScales.clearPreview();
+        PlayerScales.clearPreview();
         if (confirming) PreviewHeldItem.hide();
         else if (!finished) leaveUnconfirmed();
     }
@@ -396,12 +444,13 @@ public class ScaleMeScreen extends AbstractScreen {
         return pages.get(state.page());
     }
 
-    private boolean showsMobOverrides() {
-        return page().hasOverrideList() && state.mobOverrides;
+    private ScaleMeState.@Nullable OverrideView shownOverrideView() {
+        return page().hasOverrideList() ? state.overrideView : null;
     }
 
     private Page.PreviewMode mode() {
-        return showsMobOverrides() ? Page.PreviewMode.LINEUP : page().mode();
+        ScaleMeState.OverrideView view = shownOverrideView();
+        return view != null && view != ScaleMeState.OverrideView.ITEMS ? Page.PreviewMode.LINEUP : page().mode();
     }
 
     private void applyGameView() {
@@ -409,7 +458,7 @@ public class ScaleMeScreen extends AbstractScreen {
         setHudHidden(mode == Page.PreviewMode.LINEUP || openedHudHidden);
         if (mode == Page.PreviewMode.FIRST_PERSON) PreviewHeldItem.show(state.presetItems);
         else PreviewHeldItem.clear();
-        HandOverrides.setEdited(page().hasOverrideList() && !state.mobOverrides ? state.openOverride : null);
+        HandOverrides.setEdited(shownOverrideView() == ScaleMeState.OverrideView.ITEMS ? state.openOverride : null);
         if (mode == Page.PreviewMode.LINEUP) {
             PreviewViewport.clear();
         } else {
@@ -459,11 +508,12 @@ public class ScaleMeScreen extends AbstractScreen {
     public void selectPage(int page) {
         state.openOverride = null;
         state.openMobOverride = null;
+        state.openPlayerOverride = null;
         showPage(page);
     }
 
     public void openOverride(ItemOverride override) {
-        state.mobOverrides = false;
+        state.overrideView = ScaleMeState.OverrideView.ITEMS;
         state.openOverride = override;
         for (int i = 0; i < pages.size(); i++) {
             if (pages.get(i).hasOverrideList()) showPage(i);
@@ -476,14 +526,20 @@ public class ScaleMeScreen extends AbstractScreen {
         showPage(state.page());
     }
 
-    public void showOverrideList() {
-        state.openOverride = null;
-        state.openMobOverride = null;
+    public void openPlayerOverride(PlayerOverride override) {
+        state.openPlayerOverride = override;
         showPage(state.page());
     }
 
-    public void showOverrideView(boolean mobs) {
-        state.mobOverrides = mobs;
+    public void showOverrideList() {
+        state.openOverride = null;
+        state.openMobOverride = null;
+        state.openPlayerOverride = null;
+        showPage(state.page());
+    }
+
+    public void showOverrideView(ScaleMeState.OverrideView view) {
+        state.overrideView = view;
         showOverrideList();
     }
 

@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -9,7 +10,7 @@ import java.util.function.Consumer;
 /**
  * Pre-made hand settings. Loading one overwrites every value with the preset's, starting from vanilla. The hand view (FOV, sway, bobbing) is only part of the main settings.
  */
-public enum HandPresets {
+public enum HandPresets implements HandPreset {
     VANILLA(settings -> {
     }),
     SMALL(settings -> {
@@ -48,7 +49,7 @@ public enum HandPresets {
         settings.mainSwingSpeed = 0;
     });
 
-    static final int VANILLA_HAND_FOV = 70;
+    public static final int VANILLA_HAND_FOV = 70;
 
     private final int handSway;
     private final boolean handBobbing;
@@ -64,12 +65,14 @@ public enum HandPresets {
         this.changes = changes;
     }
 
+    @Override
     public HandSettings build() {
         HandSettings settings = new HandSettings();
         changes.accept(settings);
         return settings;
     }
 
+    @Override
     public void applyToMain() {
         build().writeToConfig();
         ScaleMeConfig.handFov = VANILLA_HAND_FOV;
@@ -84,5 +87,15 @@ public enum HandPresets {
 
     public String translationKey() {
         return "scaleme.preset." + id();
+    }
+
+    @Override
+    public Component label() {
+        return Component.translatable(translationKey());
+    }
+
+    @Override
+    public Component tooltip() {
+        return Component.translatable(translationKey() + ".tooltip");
     }
 }

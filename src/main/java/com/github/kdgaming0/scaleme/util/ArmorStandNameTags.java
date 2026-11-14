@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.MobOverrides;
+import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import net.minecraft.ChatFormatting;
@@ -30,22 +31,31 @@ public final class ArmorStandNameTags {
         boolean splitDistance = ScaleMeConfig.splitNameTagDistanceSize;
         float npcScale = EntityScales.npcScale();
         // An NPC's labels follow the NPC's distance setting, so the stack grows with the NPC's own tag.
+        float npcDistanceScale = EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
         float npcTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.npcNameTagScale : ScaleMeConfig.nameTagScale)
-                * EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
+                * npcDistanceScale;
         float standTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.armorStandNameTagScale : ScaleMeConfig.nameTagScale)
                 * EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.armorStandTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
         boolean moveTagWithNpcScale = ScaleMeConfig.moveNameTagWithScale && npcScale != 1.0F;
 
-        boolean needsStackHeight = npcTagScale != 1.0F || standTagScale != 1.0F;
+        // A player override can give one NPC, and so its labels, its own sizes.
+        boolean playerOverrides = PlayerOverrides.anyEnabled();
+        boolean needsStackHeight = npcTagScale != 1.0F || standTagScale != 1.0F || playerOverrides;
         // Labels are linked to mobs to move with them, and for mob overrides that match by name.
         boolean linkMobs = !EntityScales.isLimitedZone() && MobScales.configured()
                 && (ScaleMeConfig.moveNameTagWithScale || MobOverrides.anyNameEntry());
 
         if (!moveTagWithNpcScale && !needsStackHeight && !linkMobs) return null;
 
-        StandLayoutHolder.Layout layout = refresh(stand, needsStackHeight, linkMobs);
+        StandLayoutHolder.Layout layout = refresh(stand, needsStackHeight, linkMobs, playerOverrides);
 
         boolean isNpcLabel = layout.npcHeight > 0.0F;
+        if (isNpcLabel && playerOverrides && layout.npc != null) {
+            npcScale = EntityScales.npcScale(layout.npc);
+            moveTagWithNpcScale = ScaleMeConfig.moveNameTagWithScale && npcScale != 1.0F;
+            Float overrideTag = PlayerScales.tagScale(layout.npc);
+            if (overrideTag != null) npcTagScale = EntityScales.labelTagScale(overrideTag) * npcDistanceScale;
+        }
 
         float tagScale = isNpcLabel ? npcTagScale : standTagScale;
 
@@ -74,7 +84,7 @@ public final class ArmorStandNameTags {
         return stand.shouldShowName() ? resolve(stand) : null;
     }
 
-    private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs) {
+    private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs, boolean linkNpcs) {
         StandLayoutHolder.Layout layout = ((StandLayoutHolder) stand).scaleme$layout();
 
         int refreshBucket = (stand.tickCount + stand.getId()) >> 2;
@@ -83,6 +93,8 @@ public final class ArmorStandNameTags {
 
         if (layout.npcHeightBucket != refreshBucket) {
             Player npc = findNpc(stand);
+            layout.npc = npc;
+            if (npc != null && linkNpcs) PlayerScales.recordLabel(npc, stand);
             layout.npcHeight = npc == null ? 0.0F : npc.getBbHeight();
             layout.ownTagGap = npc == null ? 0.0D : ownTagGap(stand, npc, layout.stackHeight);
             layout.mob = npc == null && linkMobs ? findMob(stand, layout, refreshBucket) : null;

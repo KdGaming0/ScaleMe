@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ArmorStandMixin",
-    "MobMixin"
+    "MobMixin",
+    "PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -35,6 +36,7 @@
     "ScreenEffectRendererMixin",
     "SubmitNodeCollectionMixin",
     "WindowMixin",
-    "MinecraftMixin"
+    "MinecraftMixin",
+    "MouseHandlerMixin"
   ]
 }

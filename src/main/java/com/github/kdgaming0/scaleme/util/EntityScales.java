@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.util;
 
+import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
@@ -37,8 +38,8 @@ public final class EntityScales {
     public static float modelScale(Entity entity) {
         if (entity == Minecraft.getInstance().player) return ScaleMeConfig.ownerScale;
         if (entity instanceof Player player) {
-            if (isResizableNpc(player)) return npcScale();
-            return isNpc(player) ? 1.0F : othersScale();
+            if (isResizableNpc(player)) return npcScale(player);
+            return isNpc(player) ? 1.0F : othersScale(PlayerScales.modelScale(player, ScaleMeConfig.othersScale));
         }
         if (entity instanceof Mob mob) return mobScale(mob);
         return 1.0F;
@@ -74,16 +75,20 @@ public final class EntityScales {
         return scale == 1.0F ? offset : offset.scale(scale);
     }
 
-    private static float othersScale() {
+    private static float othersScale(float configured) {
         return switch (HypixelLocation.zone()) {
             case MINIGAME -> 1.0F;
-            case DUNGEON -> Math.min(ScaleMeConfig.othersScale, 1.0F);
-            default -> ScaleMeConfig.othersScale;
+            case DUNGEON -> Math.min(configured, 1.0F);
+            default -> configured;
         };
     }
 
     public static float npcScale() {
         return HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON ? 1.0F : ScaleMeConfig.npcScale;
+    }
+
+    public static float npcScale(Player npc) {
+        return HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON ? 1.0F : PlayerScales.modelScale(npc, ScaleMeConfig.npcScale);
     }
 
     public static float droppedItemScale() {
@@ -92,6 +97,10 @@ public final class EntityScales {
 
     public static float nameTagScale(Entity entity) {
         if (isTagSizeLimited(entity)) return 1.0F;
+        if (entity instanceof Player player && player != Minecraft.getInstance().player) {
+            Float override = PlayerScales.tagScale(player);
+            if (override != null) return override;
+        }
 
         return ScaleMeConfig.splitNameTagScale ? splitNameTagScale(entity) : ScaleMeConfig.nameTagScale;
     }
@@ -158,8 +167,9 @@ public final class EntityScales {
     }
 
     public static boolean hasLimitedSettings() {
-        return othersScale() != ScaleMeConfig.othersScale
+        return othersScale(ScaleMeConfig.othersScale) != ScaleMeConfig.othersScale
                 || npcScale() != ScaleMeConfig.npcScale
+                || isLimitedZone() && PlayerOverrides.anyEnabled()
                 || droppedItemScale() != ScaleMeConfig.droppedItemScale
                 || isLimitedZone() && MobScales.configured()
                 || ThirdPersonCamera.isLimited()

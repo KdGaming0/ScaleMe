@@ -99,6 +99,23 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
         return List.copyOf(slots);
     }
 
+    /**
+     * Other players with these names, for a player override's lineup.
+     */
+    public static List<LineupSlot> forNames(Minecraft minecraft, List<String> names, int limit) {
+        ClientLevel level = Objects.requireNonNull(minecraft.level);
+        int[] nextId = {FIRST_ID - 2000};
+        List<LineupSlot> slots = new ArrayList<>();
+        for (String name : names) {
+            if (slots.size() >= limit) break;
+            // Profile names are at most 16 characters.
+            String profileName = name.length() > 16 ? name.substring(0, 16) : name;
+            RemotePlayer player = withId(new RemotePlayer(level, new GameProfile(uuidWithVersion(4), profileName)), nextId);
+            slots.add(new LineupSlot(player, player.getDisplayName(), player.getDisplayName(), PreviewTarget.PLAYER_OVERRIDE));
+        }
+        return List.copyOf(slots);
+    }
+
     public @Nullable Float modelScale() {
         if (entity instanceof Player || entity instanceof Mob) return EntityScales.modelScale(entity);
         if (entity instanceof ItemEntity) return EntityScales.droppedItemScale();

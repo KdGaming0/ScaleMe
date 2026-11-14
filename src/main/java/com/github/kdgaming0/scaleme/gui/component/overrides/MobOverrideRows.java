@@ -30,6 +30,7 @@ import net.minecraft.world.entity.Mob;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
 
@@ -49,17 +50,20 @@ public final class MobOverrideRows {
 
     public static void addViewSwitch(SettingsList list, ScaleMeScreen screen, int rowWidth) {
         int gap = ScaleMeStyle.GAP;
-        int width = (rowWidth - gap) / 2;
-        boolean mobs = ScaleMeState.session().mobOverrides;
+        ScaleMeState.OverrideView[] views = ScaleMeState.OverrideView.values();
+        int width = (rowWidth - gap * (views.length - 1)) / views.length;
+        ScaleMeState.OverrideView shown = ScaleMeState.session().overrideView;
         EmptyComponent row = Rows.row(rowWidth);
-        ButtonWidget items = new ButtonWidget(0, 0, width, ScaleMeStyle.ROW_HEIGHT, text("view.items"), pressed -> screen.showOverrideView(false));
-        ButtonWidget mobsButton = new ButtonWidget(0, 0, rowWidth - width - gap, ScaleMeStyle.ROW_HEIGHT, text("view.mobs"),
-                pressed -> screen.showOverrideView(true));
-        add(row, items, 0, true);
-        add(row, mobsButton, width + gap, true);
-        // The view being shown can't be picked again.
-        items.active = mobs;
-        mobsButton.active = !mobs;
+        for (int i = 0; i < views.length; i++) {
+            ScaleMeState.OverrideView view = views[i];
+            int x = (width + gap) * i;
+            int buttonWidth = i == views.length - 1 ? rowWidth - x : width;
+            ButtonWidget button = new ButtonWidget(0, 0, buttonWidth, ScaleMeStyle.ROW_HEIGHT,
+                    text("view." + view.name().toLowerCase(Locale.ROOT)), pressed -> screen.showOverrideView(view));
+            add(row, button, x, true);
+            // The view being shown can't be picked again.
+            button.active = view != shown;
+        }
         list.addComponent(row);
     }
 

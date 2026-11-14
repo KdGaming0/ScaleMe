@@ -3,27 +3,39 @@ package com.github.kdgaming0.scaleme.gui.component.settings;
 //? if >=1.21.10 {
 import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.AbstractComponent;
+import com.daqem.uilib.gui.component.EmptyComponent;
+import com.daqem.uilib.gui.widget.ButtonWidget;
+import com.daqem.uilib.gui.widget.EditBoxWidget;
 import com.github.kdgaming0.scaleme.gui.PresetChoice;
+import com.github.kdgaming0.scaleme.gui.PresetChoice.Action;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.ScaleMeButton;
+import com.github.kdgaming0.scaleme.config.UserHandPreset;
+import com.github.kdgaming0.scaleme.config.UserHandPresets;
+import com.github.kdgaming0.scaleme.util.HandPreset;
 import com.github.kdgaming0.scaleme.util.HandPresets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
 /**
  * "Preset": a field showing the ready-made hand settings that were loaded, which opens a list of them in a tray hanging
  * from it. Clicking one loads it into the settings being edited straight away, and the list stays open so several
  * can be tried. The first line, Your Settings, is what was there before the first preset was loaded, and clicking it
- * puts that back.
+ * puts that back. The player's own presets follow the ready-made ones, each with a ✕ that deletes it. Under the field,
+ * {@link #addActions} adds the row that saves and shares presets.
  * <p>
  * Vanilla has no dropdown. The field is drawn like a slider's dark track rather than a button, so it and the tray are
  * one surface, and while open the menu's gold active frame runs around both.
@@ -36,11 +48,14 @@ public class PresetDropdownComponent extends AbstractComponent {
     private static final int DIVIDER_ROOM = 5;
     private static final int TRAY_PADDING = ScaleMeStyle.FRAME_EDGE + 1;
     private static final int ICON_SIZE = 8;
+    private static final int BUTTON_PADDING = 16;
+    // A name that would replace one of the player's presets.
+    private static final int REPLACE_TEXT = 0xFFFFDD55;
     private static final float QUARTER_TURN = (float) (Math.PI / 2);
 
     private final boolean open;
-    // From the component's top; the line between Your Settings and the presets.
-    private int dividerY;
+    // From the component's top; the lines between Your Settings, the ready-made presets and the player's own.
+    private final List<Integer> dividers = new ArrayList<>();
 
     /**
      * @param rebuild redraws the menu without treating the change as the player's own edit
@@ -64,18 +79,120 @@ public class PresetDropdownComponent extends AbstractComponent {
                     presets.restoreOwn();
                     rebuild.run();
                 });
-        y += OPTION_HEIGHT;
-        dividerY = y + DIVIDER_ROOM / 2;
-        y += DIVIDER_ROOM - OPTION_HEIGHT;
+        y = divider(y + OPTION_HEIGHT);
         for (HandPresets preset : HandPresets.values()) {
+            addOption(y, preset.label(), preset.tooltip(), presets.loaded() == preset, () -> {
+                presets.load(preset);
+                rebuild.run();
+            });
             y += OPTION_HEIGHT;
-            addOption(y, Component.translatable(preset.translationKey()),
-                    Component.translatable(preset.translationKey() + ".tooltip"), presets.loaded() == preset, () -> {
-                        presets.load(preset);
-                        rebuild.run();
-                    });
         }
-        setHeight(y + OPTION_HEIGHT + TRAY_PADDING);
+        List<UserHandPreset> own = UserHandPresets.all();
+        if (!own.isEmpty()) y = divider(y);
+        int optionWidth = getWidth() - TRAY_PADDING * 2;
+        for (UserHandPreset preset : own) {
+            addWidget((IWidget) new Option(TRAY_PADDING, y, optionWidth - OPTION_HEIGHT, preset.label(), preset.tooltip(),
+                    presets.loaded() == preset, () -> {
+                presets.load(preset);
+                rebuild.run();
+            }));
+            Option delete = new Option(TRAY_PADDING + optionWidth - OPTION_HEIGHT, y, OPTION_HEIGHT, Component.literal("✕"),
+                    Component.translatable(KEY + ".delete.tooltip", preset.name), false, () -> {
+                presets.delete(preset);
+                rebuild.run();
+            });
+            addWidget((IWidget) delete);
+            y += OPTION_HEIGHT;
+        }
+        setHeight(y + TRAY_PADDING);
+    }
+
+    public static void addActions(SettingsList list, int rowWidth, boolean enabled, Runnable rebuild) {
+        PresetChoice presets = ScaleMeState.session().presets;
+        int gap = ScaleMeStyle.GAP;
+        int cancelX = rowWidth - ScaleMeStyle.ROW_HEIGHT;
+        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
+        Action action = enabled ? presets.action : Action.NONE;
+        switch (action) {
+            case NONE -> {
+                int width = (rowWidth - gap) / 2;
+                place(row, actionButton(Component.translatable(KEY + ".save_as"), width, "save_as.tooltip",
+                        () -> start(presets, Action.SAVE, rebuild)), 0, enabled);
+                place(row, actionButton(Component.translatable(KEY + ".share"), rowWidth - width - gap, "share.tooltip",
+                        () -> start(presets, Action.SHARE, rebuild)), width + gap, enabled);
+            }
+            case SHARE -> {
+                int width = (cancelX - gap * 2) / 2;
+                place(row, actionButton(Component.translatable(KEY + ".export"), width, "export.tooltip",
+                        () -> start(presets, Action.EXPORT, rebuild)), 0, true);
+                place(row, actionButton(Component.translatable(KEY + ".import"), cancelX - gap * 2 - width, "import.tooltip", () -> {
+                    presets.importCode();
+                    rebuild.run();
+                }), width + gap, true);
+            }
+            case SAVE, EXPORT -> {
+                boolean saving = action == Action.SAVE;
+                Font font = Minecraft.getInstance().font;
+                // Wide enough for the longest label it can show.
+                int confirmWidth = BUTTON_PADDING + (saving
+                        ? Math.max(font.width(Component.translatable(KEY + ".save")), font.width(Component.translatable(KEY + ".replace")))
+                        : font.width(Component.translatable(KEY + ".copy")));
+                int confirmX = cancelX - gap - confirmWidth;
+                EditBoxWidget name = new EditBoxWidget(Minecraft.getInstance().font, 0, 0, confirmX - gap, ScaleMeStyle.ROW_HEIGHT,
+                        Component.translatable(KEY + ".name"));
+                name.setMaxLength(UserHandPreset.MAX_NAME_LENGTH);
+                name.setValue(presets.draftName);
+                name.setHint(Component.translatable(KEY + (saving ? ".name" : ".export_name")));
+                ButtonWidget confirm = actionButton(Component.empty(), confirmWidth, "", () -> {
+                    if (saving) presets.saveCurrent();
+                    else presets.exportCode();
+                    rebuild.run();
+                });
+                Consumer<String> update = value -> {
+                    presets.draftName = value;
+                    boolean replaces = presets.nameTaken(value);
+                    String key = saving ? replaces ? ".replace" : ".save" : ".copy";
+                    confirm.setMessage(Component.translatable(KEY + key));
+                    confirm.setTooltip(Tooltip.create(Component.translatable(KEY + key + ".tooltip")));
+                    confirm.active = !UserHandPreset.cleanName(value).isEmpty();
+                    name.setTextColor(replaces ? REPLACE_TEXT : ScaleMeStyle.TEXT);
+                };
+                update.accept(presets.draftName);
+                name.setResponder(update);
+                presets.nameBox = name;
+                place(row, name, 0, true);
+                place(row, confirm, confirmX, confirm.active);
+            }
+        }
+        if (action != Action.NONE) {
+            place(row, actionButton(Component.literal("✕"), ScaleMeStyle.ROW_HEIGHT, "cancel.tooltip",
+                    () -> start(presets, Action.NONE, rebuild)), cancelX, true);
+        }
+        list.addComponent(row);
+    }
+
+    private static void start(PresetChoice presets, Action action, Runnable rebuild) {
+        presets.startAction(action);
+        rebuild.run();
+    }
+
+    private static ButtonWidget actionButton(Component label, int width, String tooltipKey, Runnable onPress) {
+        ButtonWidget button = new ButtonWidget(0, 0, width, ScaleMeStyle.ROW_HEIGHT, label, pressed -> onPress.run());
+        if (!tooltipKey.isEmpty()) button.setTooltip(Tooltip.create(Component.translatable(KEY + "." + tooltipKey)));
+        return button;
+    }
+
+    private static void place(EmptyComponent row, AbstractWidget widget, int x, boolean active) {
+        widget.setX(x);
+        widget.setY(0);
+        widget.active = active;
+        // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
+        row.addWidget((IWidget) widget);
+    }
+
+    private int divider(int y) {
+        dividers.add(y + DIVIDER_ROOM / 2);
+        return y + DIVIDER_ROOM;
     }
 
     private void addOption(int y, Component label, Component tooltip, boolean selected, Runnable onPress) {
@@ -89,7 +206,9 @@ public class PresetDropdownComponent extends AbstractComponent {
         int top = getTotalY() + ScaleMeStyle.ROW_HEIGHT;
         int bottom = getTotalY() + getHeight();
         graphics.fill(x, top, x + getWidth(), bottom, ScaleMeStyle.TRAY_FILL);
-        graphics.fill(x + TRAY_PADDING, getTotalY() + dividerY, x + getWidth() - TRAY_PADDING, getTotalY() + dividerY + 1, ScaleMeStyle.TRAY_DIVIDER);
+        for (int dividerY : dividers) {
+            graphics.fill(x + TRAY_PADDING, getTotalY() + dividerY, x + getWidth() - TRAY_PADDING, getTotalY() + dividerY + 1, ScaleMeStyle.TRAY_DIVIDER);
+        }
         frame(graphics, x, getTotalY(), getWidth(), getHeight(), top, bottom);
     }
 
@@ -130,9 +249,9 @@ public class PresetDropdownComponent extends AbstractComponent {
             Font font = Minecraft.getInstance().font;
             int textY = ScaleMeStyle.textY(font, getY(), getHeight());
             int arrowX = getX() + getWidth() - SettingWidget.TEXT_INSET - ICON_SIZE;
-            HandPresets loaded = ScaleMeState.session().presets.loaded();
+            HandPreset loaded = ScaleMeState.session().presets.loaded();
             // Until a preset is loaded there is no choice to show, only an invitation to make one.
-            Component value = Component.translatable(loaded == null ? KEY + ".choose" : loaded.translationKey());
+            Component value = loaded == null ? Component.translatable(KEY + ".choose") : loaded.label();
             int valueColor = !active ? ScaleMeStyle.TEXT_DISABLED : loaded == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT;
             graphics.text(font, getMessage(), getX() + SettingWidget.TEXT_INSET, textY, active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED, true);
             graphics.text(font, value, arrowX - SettingWidget.VALUE_GAP - font.width(value), textY, valueColor, true);

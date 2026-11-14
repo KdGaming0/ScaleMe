@@ -1,5 +1,8 @@
 package com.github.kdgaming0.scaleme.config;
 
+import eu.midnightdust.lib.config.MidnightConfig;
+import net.minecraft.util.Mth;
+
 import java.lang.reflect.Field;
 
 /**
@@ -74,9 +77,34 @@ public final class HandSettings {
         for (int i = 0; i < OWN.length; i++) set(CONFIG[i], null, get(OWN[i], this));
     }
 
+    public HandSettings copy() {
+        HandSettings copy = new HandSettings();
+        for (Field field : OWN) set(field, copy, get(field, this));
+        return copy;
+    }
+
     void fillMissing() {
         for (Field field : OWN) {
             if (get(field, this) == null) set(field, this, get(field, DEFAULTS));
+        }
+    }
+
+    /**
+     * Fills in missing values and keeps every slider within its {@code @Entry} range, for settings read from a share code
+     * or the presets file, which may have been edited by hand.
+     */
+    void repair() {
+        fillMissing();
+        for (int i = 0; i < OWN.length; i++) {
+            MidnightConfig.Entry entry = CONFIG[i].getAnnotation(MidnightConfig.Entry.class);
+            if (entry == null || !entry.isSlider()) continue;
+            Object value = get(OWN[i], this);
+            if (value instanceof Float number) {
+                float fixed = Float.isNaN(number) ? (float) get(OWN[i], DEFAULTS) : number;
+                set(OWN[i], this, Mth.clamp(fixed, (float) entry.min(), (float) entry.max()));
+            } else if (value instanceof Integer number) {
+                set(OWN[i], this, Mth.clamp(number, (int) entry.min(), (int) entry.max()));
+            }
         }
     }
 

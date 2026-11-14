@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.CameraType;
@@ -24,6 +25,8 @@ public abstract class MinecraftMixin {
             case SKIP_BACK -> CameraType.THIRD_PERSON_BACK;
         };
 
-        return next == skipped ? original.call(next) : next;
+        CameraType shown = next == skipped ? original.call(next) : next;
+        if (shown.isFirstPerson()) ThirdPersonCamera.resetZoom();
+        return shown;
     }
 }

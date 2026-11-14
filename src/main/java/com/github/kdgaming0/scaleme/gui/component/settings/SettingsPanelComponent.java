@@ -12,6 +12,7 @@ import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
 import com.github.kdgaming0.scaleme.gui.component.overrides.MobOverrideRows;
+import com.github.kdgaming0.scaleme.gui.component.overrides.PlayerOverrideRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverrideListRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverridePageRows;
 import com.github.kdgaming0.scaleme.gui.settings.Page;
@@ -81,7 +82,7 @@ public class SettingsPanelComponent extends AbstractComponent {
         int buttonWidth = (innerWidth - gap * 2) / 3;
         Page page = pages.get(selectedPage);
         ScaleMeState state = ScaleMeState.session();
-        ItemOverride openOverride = page.hasOverrideList() && !state.mobOverrides ? state.openOverride : null;
+        ItemOverride openOverride = page.hasOverrideList() && state.overrideView == ScaleMeState.OverrideView.ITEMS ? state.openOverride : null;
         ButtonWidget resetPage = new ButtonWidget(inset, footerY, buttonWidth, rowHeight, RESET_PAGE, button -> {
             (openOverride != null ? SettingsPages.overridePage() : page).reset();
             screen.commit(PreviewTarget.NONE);
@@ -151,11 +152,22 @@ public class SettingsPanelComponent extends AbstractComponent {
                         list.addComponent(singleRow(rowWidth, contentWidth, single, enabled, commit));
                 case SettingRow.Group group ->
                         list.addComponent(groupRow(rowWidth, contentWidth, group, enabled, commit));
-                case SettingRow.Preset preset ->
-                        list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
+                case SettingRow.Preset preset -> {
+                    list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
+                    PresetDropdownComponent.addActions(list, rowWidth, enabled, screen::refresh);
+                }
                 case SettingRow.OverrideList overrides -> {
                     ScaleMeState state = ScaleMeState.session();
-                    if (state.mobOverrides) {
+                    if (state.overrideView == ScaleMeState.OverrideView.PLAYERS) {
+                        if (state.openPlayerOverride == null) {
+                            MobOverrideRows.addViewSwitch(list, screen, rowWidth);
+                            PlayerOverrideRows.addList(list, screen, rowWidth);
+                        } else {
+                            PlayerOverrideRows.addPage(list, screen, rowWidth, state.openPlayerOverride);
+                        }
+                        continue;
+                    }
+                    if (state.overrideView == ScaleMeState.OverrideView.MOBS) {
                         if (state.openMobOverride == null) {
                             MobOverrideRows.addViewSwitch(list, screen, rowWidth);
                             MobOverrideRows.addList(list, screen, rowWidth);
