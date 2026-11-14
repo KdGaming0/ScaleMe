@@ -430,6 +430,24 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
     public static int powderSnowOverlayOpacity = 100;
 
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int portalOverlayOpacity = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int underwaterOverlayOpacity = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 100)
+    public static int spyglassOverlayOpacity = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = 0, max = 200)
+    public static int totemAnimationSize = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = 10, max = 200)
+    public static int totemAnimationDuration = 100;
+
+    @Entry(category = VIEW, isSlider = true, min = -100, max = 100)
+    public static int totemAnimationHeight = 0;
+
     public enum PerspectiveCycle {VANILLA, SKIP_FRONT, SKIP_BACK}
 
     public enum ThirdPersonCrosshair {OFF, BACK, FRONT, BOTH}

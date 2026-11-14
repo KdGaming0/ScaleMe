@@ -29,7 +29,11 @@ public enum PreviewTarget {
     OWN_NAME_TAG,
     FIRE_OVERLAY,
     PUMPKIN_OVERLAY,
-    POWDER_SNOW_OVERLAY;
+    POWDER_SNOW_OVERLAY,
+    PORTAL_OVERLAY,
+    UNDERWATER_OVERLAY,
+    SPYGLASS_OVERLAY,
+    TOTEM_ANIMATION;
 
     public boolean highlights(PreviewTarget slot) {
         return this == slot || this == ALL;

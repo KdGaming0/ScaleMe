@@ -4,6 +4,7 @@ import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -23,12 +24,24 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?}
 //? if >=26.1 {
-import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//?}
+//? if >=26.3 {
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//?} elif >=1.21.10 {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+*///?} else {
+/*import com.mojang.blaze3d.systems.RenderSystem;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?}
+//? if >=1.21.10 {
+import net.minecraft.util.ARGB;
 //?}
 //? if >=26.2 {
 import net.minecraft.client.gui.Hud;
@@ -68,6 +81,82 @@ public abstract class HudMixin {
     }
 
     //? if >=26.1 {
+    private static final String PORTAL = "extractPortalOverlay";
+    private static final String SPYGLASS = "extractSpyglassOverlay";
+    //?} else {
+    /*private static final String PORTAL = "renderPortalOverlay";
+    private static final String SPYGLASS = "renderSpyglassOverlay";
+    *///?}
+    //? if >=26.3 {
+    private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;IIIII)V";
+    //?} elif >=1.21.10 {
+    /*private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lcom/mojang/blaze3d/pipeline/RenderPipeline;IIIII)V";
+    *///?} else {
+    /*private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIFFIIII)V";
+    private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/renderer/RenderType;IIIIII)V";
+    *///?}
+
+    //? if >=1.21.10 {
+    @ModifyArg(method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;white(F)I"))
+    private float scaleme$portalOpacity(float alpha) {
+        return alpha * ScreenOverlays.portalOpacity();
+    }
+
+    @WrapOperation(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
+    private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
+                                              int x, int y, float u, float v, int width, int height,
+                                              int textureWidth, int textureHeight, Operation<Void> original) {
+        if (ScaleMeConfig.spyglassOverlayOpacity == 100) {
+            original.call(graphics, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+            return;
+        }
+        graphics.blit(pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight,
+                ARGB.white(ScreenOverlays.spyglassOpacity()));
+    }
+
+    @ModifyArg(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 5)
+    private int scaleme$spyglassBarsOpacity(int color) {
+        return ScreenOverlays.withOpacity(color, ScreenOverlays.spyglassOpacity());
+    }
+    //?} else {
+    /*@ModifyArg(method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setColor(FFFF)V", ordinal = 0), index = 3)
+    private float scaleme$portalOpacity(float alpha) {
+        return alpha * ScreenOverlays.portalOpacity();
+    }
+
+    // The scope is drawn without blending on 1.20.1, so it is turned on to fade it.
+    @WrapOperation(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
+    private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int z,
+                                              float u, float v, int width, int height, int textureWidth,
+                                              int textureHeight, Operation<Void> original) {
+        if (ScaleMeConfig.spyglassOverlayOpacity == 100) {
+            original.call(graphics, texture, x, y, z, u, v, width, height, textureWidth, textureHeight);
+            return;
+        }
+        RenderSystem.enableBlend();
+        graphics.setColor(1.0F, 1.0F, 1.0F, ScreenOverlays.spyglassOpacity());
+        original.call(graphics, texture, x, y, z, u, v, width, height, textureWidth, textureHeight);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
+    }
+
+    @ModifyArg(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 6)
+    private int scaleme$spyglassBarsOpacity(int color) {
+        return ScreenOverlays.withOpacity(color, ScreenOverlays.spyglassOpacity());
+    }
+    *///?}
+
+    //? if >=26.1 {
+    @Shadow
+    protected abstract void extractPortalOverlay(GuiGraphicsExtractor graphics, float alpha);
+
+    @Shadow
+    protected abstract void extractSpyglassOverlay(GuiGraphicsExtractor graphics, float scale);
+    //?}
+
+    //? if >=26.1 {
     @Unique
     private static final Identifier SCALEME$PUMPKIN_BLUR = Identifier.withDefaultNamespace("textures/misc/pumpkinblur.png");
 
@@ -87,6 +176,11 @@ public abstract class HudMixin {
             }
             case POWDER_SNOW ->
                     extractTextureOverlay(graphics, POWDER_SNOW_OUTLINE_LOCATION, ScreenOverlays.powderSnowOpacity());
+            case PORTAL -> extractPortalOverlay(graphics, 1.0F);
+            case SPYGLASS -> {
+                if (Minecraft.getInstance().options.getCameraType().isFirstPerson())
+                    extractSpyglassOverlay(graphics, 1.125F);
+            }
             default -> {
             }
         }

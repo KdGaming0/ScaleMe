@@ -22,6 +22,17 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer;
 import org.joml.Matrix4f;
 *///?}
+//? if <1.21.10 {
+/*import com.github.kdgaming0.scaleme.util.ScreenOverlays;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+*///?}
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 //?} else {
@@ -96,5 +107,45 @@ public abstract class GameRendererMixin {
         return HandAnimations.handFov((float) baseFov);
     }
     ^///?}
+    *///?}
+
+    //? if <1.21.10 {
+    /*@Shadow
+    private int itemActivationTicks;
+
+    @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true)
+    private void scaleme$totemHidden(CallbackInfo ci, @Local(argsOnly = true) float partialTick) {
+        if (itemActivationTicks > 0 && ScreenOverlays.totemHidden(itemActivationTicks, partialTick)) ci.cancel();
+    }
+
+    @ModifyConstant(method = "displayItemActivation", constant = @Constant(intValue = 40))
+    private int scaleme$totemStart(int ticks) {
+        return ScreenOverlays.totemTicks();
+    }
+
+    @ModifyConstant(method = "renderItemActivationAnimation", constant = @Constant(intValue = 40))
+    private int scaleme$totemTicks(int ticks) {
+        return ScreenOverlays.totemTicks();
+    }
+
+    @ModifyConstant(method = "renderItemActivationAnimation", constant = @Constant(floatValue = 40.0F))
+    private float scaleme$totemLength(float length) {
+        return ScreenOverlays.totemTicks();
+    }
+
+    // Vanilla scales it to at most 225 pixels right after this move. GUI y grows downwards.
+    @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0))
+    private void scaleme$totemHeight(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
+        float screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        original.call(poseStack, x, y - ScreenOverlays.totemHeightOnGui(screenHeight, 225.0F), z);
+    }
+
+    @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0))
+    private void scaleme$totemSize(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
+        float size = ScreenOverlays.totemSize();
+        original.call(poseStack, x * size, y * size, z * size);
+    }
     *///?}
 }

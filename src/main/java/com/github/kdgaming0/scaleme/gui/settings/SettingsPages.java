@@ -177,6 +177,12 @@ public final class SettingsPages {
                 .setting("fireOverlayOpacity", FIRE_OVERLAY)
                 .setting("pumpkinOverlayOpacity", PUMPKIN_OVERLAY)
                 .setting("powderSnowOverlayOpacity", POWDER_SNOW_OVERLAY)
+                .setting("portalOverlayOpacity", PORTAL_OVERLAY)
+                .setting("underwaterOverlayOpacity", UNDERWATER_OVERLAY)
+                .setting("spyglassOverlayOpacity", SPYGLASS_OVERLAY)
+                .setting("totemAnimationSize", TOTEM_ANIMATION)
+                .setting("totemAnimationDuration", TOTEM_ANIMATION)
+                .setting("totemAnimationHeight", TOTEM_ANIMATION)
                 .header("other")
                 .setting("showHypixelNotice", NONE)
                 .build();

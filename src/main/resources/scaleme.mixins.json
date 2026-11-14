@@ -27,6 +27,7 @@
     "GameRendererMixin",
     "GuiGraphicsExtractorMixin",
     "HudMixin",
+    "ItemActivationMixin",
     "ItemInHandLayerMixin",
     "ItemEntityRendererMixin",
     "LeashRendererMixin",

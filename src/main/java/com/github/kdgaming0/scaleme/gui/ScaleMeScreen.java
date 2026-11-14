@@ -394,7 +394,7 @@ public class ScaleMeScreen extends AbstractScreen {
         boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
         return switch (target) {
             //? if >=26.1
-            case FIRE_OVERLAY, PUMPKIN_OVERLAY -> CameraType.FIRST_PERSON;
+            case FIRE_OVERLAY, PUMPKIN_OVERLAY, UNDERWATER_OVERLAY, SPYGLASS_OVERLAY -> CameraType.FIRST_PERSON;
             case CAMERA_DISTANCE, OWN_NAME_TAG -> firstPerson ? CameraType.THIRD_PERSON_BACK : null;
             case THIRD_PERSON_CROSSHAIR -> switch (ScaleMeConfig.thirdPersonCrosshair) {
                 case OFF, BACK -> CameraType.THIRD_PERSON_BACK;
@@ -411,6 +411,10 @@ public class ScaleMeScreen extends AbstractScreen {
             case FIRE_OVERLAY -> ScreenOverlays.Preview.FIRE;
             case PUMPKIN_OVERLAY -> ScreenOverlays.Preview.PUMPKIN;
             case POWDER_SNOW_OVERLAY -> ScreenOverlays.Preview.POWDER_SNOW;
+            case PORTAL_OVERLAY -> ScreenOverlays.Preview.PORTAL;
+            case UNDERWATER_OVERLAY -> ScreenOverlays.Preview.UNDERWATER;
+            case SPYGLASS_OVERLAY -> ScreenOverlays.Preview.SPYGLASS;
+            case TOTEM_ANIMATION -> ScreenOverlays.Preview.TOTEM;
             default -> ScreenOverlays.Preview.NONE;
         };
     }
@@ -431,6 +435,7 @@ public class ScaleMeScreen extends AbstractScreen {
         }
         if (state.autoSwing && mode() == Page.PreviewMode.FIRST_PERSON) handPreview.tick(state.target());
         if (state.openOverride != null && HandPreview.shownItem().isEmpty() != shownItemEmpty) rebuild();
+        ScreenOverlays.tickPreview();
     }
 
     @Override
