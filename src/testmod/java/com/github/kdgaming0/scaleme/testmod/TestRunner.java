@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -25,6 +26,7 @@ final class TestRunner {
     private static boolean worldOpened;
     private static int ticksInWorld;
     private static int sceneIndex;
+    private static int sceneTicks;
     private static Station currentStation;
 
     private TestRunner() {}
@@ -85,11 +87,18 @@ final class TestRunner {
 
         if (ticksInWorld % LABEL_REFRESH_TICKS == 0) showLabel(client);
         keepBurningOrFrozen(client, server);
+        sceneTicks++;
+        SCENES.get(sceneIndex).everyTick.accept(client);
         TestSmoke.tick(client, ticksInWorld);
     }
 
     static int sceneCount() {
         return SCENES.size();
+    }
+
+    // Ticks since the current scene was shown.
+    static int sceneTicks() {
+        return sceneTicks;
     }
 
     static Scene scene() {
@@ -99,6 +108,8 @@ final class TestRunner {
     static void showScene(Minecraft client, int index) {
         sceneIndex = Math.floorMod(index, SCENES.size());
         Scene scene = SCENES.get(sceneIndex);
+        sceneTicks = 0;
+        ScreenOverlays.setPreview(ScreenOverlays.Preview.NONE);
 
         // Closed first, so it restores the camera and HUD before the next scene sets them.
         //? if >=1.21.10
@@ -173,6 +184,7 @@ final class TestRunner {
             TestWorld.command(server, "item replace entity " + name + " weapon.mainhand with " + scene.mainHand);
             TestWorld.command(server, "item replace entity " + name + " weapon.offhand with " + scene.offHand);
             TestWorld.command(server, "item replace entity " + name + " armor.head with " + scene.head);
+            StationBuilder.FAKE_PLAYER_ITEMS.forEach(command -> TestWorld.command(server, command));
             ServerPlayer player = server.getPlayerList().getPlayerByName(name);
             if (player != null) {
                 // Creative players can't burn, so a burning scene drops invulnerability and blocks the damage.

@@ -119,8 +119,27 @@ public final class TestStations {
         b.otherPlayer("Grian", 4);
     });
 
+    public static final Station HELD_ITEMS = new Station("Held items", -66, b -> {
+        // A player, an NPC and a husk (it doesn't burn in daylight), each with a sword and a shield.
+        // Kept off the centre, where your own player would hide them.
+        b.otherPlayer("MumboJumbo", -4.5D);
+        b.playerHolds("MumboJumbo", "iron_sword", "shield");
+        b.npc("ScaleTestNpcH", 2.0D);
+        b.playerHolds("ScaleTestNpcH", "iron_sword", "shield");
+        b.mobHolds(b.mob("husk", null, 4, 0.0D), "iron_sword", "shield");
+    });
+
+    public static final Station OTHER_ENTITIES = new Station("Other entities", 75, b -> {
+        // Left to right: a named minecart, a boat, an item frame on a wall, an arrow in the air and floating display text.
+        b.summon("minecart", "Minecart", -5, 0.0D, "");
+        b.boat(-2.5D);
+        b.itemFrame(Items.DIAMOND, 0);
+        b.summon("arrow", null, 2.5D, 1.0D, "");
+        b.textDisplay("Display text", 5, 1.5D);
+    });
+
     public static final List<Station> ALL = List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
-            CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES);
+            CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES, HELD_ITEMS, OTHER_ENTITIES);
 
     private TestStations() {}
 }

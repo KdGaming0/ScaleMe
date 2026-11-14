@@ -2,6 +2,9 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+
+import java.util.function.Consumer;
 
 // One step of the test: settings to apply, where to stand, and what should be visible.
 public final class Scene {
@@ -21,6 +24,7 @@ public final class Scene {
     int menuPage = -1;
     Runnable menuOpened = () -> {};
     int classicMenuTab = -1;
+    Consumer<Minecraft> everyTick = client -> {};
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
         this.group = group;
@@ -81,6 +85,12 @@ public final class Scene {
     // Opens MidnightLib's menu (/scaleme config) on this tab (0 Entity Scale, 1 Hand, ...) once the scene is set up.
     public Scene classicMenu(int tab) {
         this.classicMenuTab = tab;
+        return this;
+    }
+
+    // Runs on the client every tick while the scene is shown, for state that wears off on its own.
+    public Scene everyTick(Consumer<Minecraft> everyTick) {
+        this.everyTick = everyTick;
         return this;
     }
 

@@ -33,7 +33,7 @@ final class TestWorld {
 
     private static final String NAME = "scaleme-test";
     private static final int PLATFORM_Y = FLOOR_Y - 1;
-    private static final int PLATFORM_HALF_WIDTH = 70;
+    private static final int PLATFORM_HALF_WIDTH = 82;
     private static final int PLATFORM_HALF_DEPTH = 15;
 
     private TestWorld() {}

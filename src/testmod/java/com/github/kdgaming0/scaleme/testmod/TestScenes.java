@@ -8,6 +8,10 @@ import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
+import com.github.kdgaming0.scaleme.config.OverrideCode;
+import com.github.kdgaming0.scaleme.config.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.OverrideList;
+import com.github.kdgaming0.scaleme.config.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
@@ -25,6 +29,9 @@ import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import net.minecraft.client.CameraType;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,6 +42,8 @@ import static com.github.kdgaming0.scaleme.testmod.TestStations.*;
 public final class TestScenes {
     private static final CameraType BACK = CameraType.THIRD_PERSON_BACK;
     private static final CameraType FRONT = CameraType.THIRD_PERSON_FRONT;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("ScaleMe Test");
 
     private TestScenes() {}
 
@@ -98,6 +107,26 @@ public final class TestScenes {
         s.add(new Scene("Players", "Override: switched off", PLAYER_OVERRIDES,
                 "The Techno override is off, so everyone is normal.",
                 () -> addPlayer("Techno", 2.0F, 2.0F, new PlayerOverride.Entry("Technoblade")).enabled = false));
+        s.add(new Scene("Players", "Override: hide", PLAYER_OVERRIDES,
+                "Technoblade is gone, and so is the NPC with its Banker and CLICK labels. Grian is normal.", () -> {
+                    addPlayer("Techno", 1.0F, 1.0F, new PlayerOverride.Entry("Technoblade")).visibility = OverrideVisibility.HIDE;
+                    addPlayer("Banker", 1.0F, 1.0F, new PlayerOverride.Entry("banker")).visibility = OverrideVisibility.HIDE;
+                }));
+        s.add(new Scene("Players", "Override: always show", PLAYER_OVERRIDES,
+                "Hide Other Players is on, but Grian is set to Always Show: Technoblade is gone, Grian and the NPC are visible.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
+                    addPlayer("Friends", 1.0F, 1.0F, new PlayerOverride.Entry("Grian")).visibility = OverrideVisibility.ALWAYS_SHOW;
+                }));
+        s.add(new Scene("Players", "Override: share code", PLAYER_OVERRIDES,
+                "A Techno override (×2) was copied as a code, deleted and pasted back: Technoblade is twice as tall. The log "
+                        + "has no SMOKE PROBLEM lines.", () -> {
+                    PlayerOverride techno = addPlayer("Techno", 2.0F, 2.0F, new PlayerOverride.Entry("Technoblade"));
+                    String code = OverrideCode.encode(OverrideCode.Kind.PLAYERS, PlayerOverrides.all());
+                    PlayerOverrides.list().delete(techno);
+                    pasteCode(OverrideCode.Kind.PLAYERS, code);
+                    expectCodeError(OverrideCode.Kind.MOBS, code, "player code pasted as entities");
+                    expectCodeError(OverrideCode.Kind.PLAYERS, code.substring(0, code.length() / 2), "half a code");
+                }));
 
         s.add(new Scene("Name tags", "Distance: baseline", NAME_TAGS,
                 "Left: the 14, 22 and 37 blocks labels get smaller with distance. Right: a wall, with the NPC's tag "
@@ -108,6 +137,9 @@ public final class TestScenes {
         s.add(new Scene("Name tags", "Distance: halfway", NAME_TAGS,
                 "The far labels still shrink, but much less than in the baseline.",
                 () -> ScaleMeConfig.nameTagDistanceSize = 50));
+        s.add(new Scene("Name tags", "Max distance", NAME_TAGS,
+                "Name Tag Max Distance is 18: the 7 and 14 blocks labels and the NPC's tag show, the 22 and 37 blocks labels are gone.",
+                () -> ScaleMeConfig.nameTagMaxDistance = 18));
         s.add(new Scene("Name tags", "Distance: per type", NAME_TAGS,
                 "Separate sizes at distance on: 100% for everything except floating text at 0%, so the labels shrink like the baseline.", () -> {
                     ScaleMeConfig.splitNameTagDistanceSize = true;
@@ -237,6 +269,44 @@ public final class TestScenes {
                     entry.regex = true;
                     addMob("Zealots", 0.5F, entry);
                 }));
+        s.add(new Scene("Mobs", "Override: hide", MOB_LABELS,
+                "A hiding override for \"test creeper\" hides the creeper and both of its labels. The pig is visible.",
+                () -> addMob("Hidden", 1.0F, new MobOverride.Entry(MobOverride.Type.NAME, "test creeper")).visibility = OverrideVisibility.HIDE));
+        s.add(new Scene("Entities", "Baseline", OTHER_ENTITIES,
+                "Left to right: a minecart named Minecart, a boat, a diamond in an item frame, an arrow and the words Display text, all normal size.",
+                () -> {}));
+        s.add(new Scene("Entities", "Other entities large", OTHER_ENTITIES,
+                "The minecart, boat, item frame and arrow are twice as large, the minecart and boat with larger shadows. The "
+                        + "frame stays flat on its wall. The minecart's tag is normal size above it. Display text is unchanged.",
+                () -> ScaleMeConfig.otherEntityScale = 2.0F));
+        s.add(new Scene("Entities", "Tag stays put", OTHER_ENTITIES,
+                "The minecart is twice as large, but its tag is normal size at its usual height.", () -> {
+                    ScaleMeConfig.otherEntityScale = 2.0F;
+                    ScaleMeConfig.moveNameTagWithScale = false;
+                }));
+        s.add(new Scene("Entities", "Overrides", OTHER_ENTITIES,
+                "Overrides: the arrow is three times as long, the boat is hidden and Display text is twice as large. The rest is normal.", () -> {
+                    addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                    addMob("Boats", 1.0F, new MobOverride.Entry(MobOverride.Type.TYPE, StationBuilder.BOAT)).visibility = OverrideVisibility.HIDE;
+                    addMob("Displays", 2.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "text_display"));
+                }));
+        s.add(new Scene("Entities", "Share code", OTHER_ENTITIES,
+                "An arrow override (×3) was copied as a code, deleted and pasted back: the arrow is three times as long. The log "
+                        + "has no SMOKE PROBLEM lines.", () -> {
+                    MobOverride arrows = addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                    String code = OverrideCode.encode(OverrideCode.Kind.MOBS, List.of(arrows));
+                    MobOverrides.list().delete(arrows);
+                    pasteCode(OverrideCode.Kind.MOBS, code);
+                }));
+        s.add(new Scene("Entities", "Share code: duplicate", OTHER_ENTITIES,
+                "An arrow override (×3) was pasted while one (×0.5) already covers arrows: the pasted copy loses its arrow "
+                        + "entry, so the arrow is half size. The log has no SMOKE PROBLEM lines.", () -> {
+                    MobOverride arrows = new MobOverride("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                    String code = OverrideCode.encode(OverrideCode.Kind.MOBS, List.of(arrows));
+                    addMob("Small arrows", 0.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                    int dropped = pasteCode(OverrideCode.Kind.MOBS, code);
+                    if (dropped != 1) LOGGER.error("SMOKE PROBLEM share code: {} entries dropped, expected 1", dropped);
+                }));
         s.add(new Scene("Mobs", "Dragon, baseline", DRAGON,
                 "The Ender Dragon hangs still, ten blocks back, at normal size. In front: a husk on a horse, a pig tied to a fence, "
                         + "and a creeper under four floating labels.", () -> {}));
@@ -283,6 +353,12 @@ public final class TestScenes {
                 "Look up and turn slowly sideways until jeb_'s feet leave the screen. The giant and all tags must not pop out while any part is visible.", () -> {
                     ScaleMeConfig.othersScale = 5.0F;
                     ScaleMeConfig.nameTagScale = 3.0F;
+                }));
+        s.add(new Scene("Culling", "Large held items at screen edge", HELD_ITEMS,
+                "Held Item Size is 3. Turn slowly left until MumboJumbo leaves the screen: his sword must not pop out while any part is visible.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.heldItemSize = 3.0F;
                 }));
         s.add(new Scene("Culling", "Raised labels at screen edge", CULLING,
                 "Look up, then turn slowly sideways until the stands leave the screen. Their wide tags must not pop out while any part is visible.",
@@ -332,7 +408,17 @@ public final class TestScenes {
                 () -> ScaleMeConfig.showOwnNameTag = true).camera(BACK));
         s.add(new Scene("View", "Hide other players", PLAYERS,
                 "Notch is gone, while the NPC and you are still visible.",
-                () -> ScaleMeConfig.hideOtherPlayers = true).camera(BACK));
+                () -> ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE).camera(BACK));
+        s.add(new Scene("View", "Hide players close by", PLAYERS,
+                "Hide Other Players is Close By, within 10 blocks: Notch, about 7 blocks away, is gone. The NPC is visible.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.WITHIN;
+                    ScaleMeConfig.hideOtherPlayersDistance = 10;
+                }).camera(BACK));
+        s.add(new Scene("View", "Hide players close by, far", PLAYERS,
+                "Hide Other Players is Close By, within 5 blocks: Notch, about 7 blocks away, is visible.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.WITHIN;
+                    ScaleMeConfig.hideOtherPlayersDistance = 5;
+                }).camera(BACK));
         s.add(new Scene("View", "Overlays: baseline", PLAYERS,
                 "You are burning, frozen and wearing a pumpkin: vanilla fire, frost and pumpkin view.",
                 () -> {}).onFire().frozen().head("carved_pumpkin"));
@@ -351,6 +437,54 @@ public final class TestScenes {
         s.add(new Scene("View", "Powder snow faded", PLAYERS,
                 "You are frozen: the frost around the screen is faint.",
                 () -> ScaleMeConfig.powderSnowOverlayOpacity = 30).frozen());
+        s.add(new Scene("View", "Portal: baseline", PLAYERS,
+                "The purple nether portal swirl covers the screen at vanilla strength.",
+                () -> {}).everyTick(TestOverlays::portal));
+        s.add(new Scene("View", "Portal faded", PLAYERS,
+                "The purple nether portal swirl is faint.",
+                () -> ScaleMeConfig.portalOverlayOpacity = 30).everyTick(TestOverlays::portal));
+        // The underwater overlay is faked through the menu preview, which exists from 26.1.
+        //? if >=26.1 {
+        s.add(new Scene("View", "Underwater: baseline", PLAYERS,
+                "The underwater texture (faked, you stay dry) faintly darkens the screen, as in vanilla.",
+                () -> {}).everyTick(TestOverlays::underwater));
+        s.add(new Scene("View", "Underwater hidden", PLAYERS,
+                "No underwater texture: the view looks the same as with no overlay at all.",
+                () -> ScaleMeConfig.underwaterOverlayOpacity = 0).everyTick(TestOverlays::underwater));
+        //?}
+        s.add(new Scene("View", "Spyglass: baseline", PLAYERS,
+                "You look through a spyglass: the vanilla black scope ring with solid black edges.",
+                () -> {}).hands("spyglass", "air").everyTick(TestOverlays::spyglass));
+        s.add(new Scene("View", "Spyglass faded", PLAYERS,
+                "You look through a spyglass: the scope ring and the edges around it are faint, the stations show through.",
+                () -> ScaleMeConfig.spyglassOverlayOpacity = 30).hands("spyglass", "air").everyTick(TestOverlays::spyglass));
+        s.add(new Scene("View", "Totem: baseline", PLAYERS,
+                "Every 5 seconds a Totem of Undying pops up and flies around the middle of the screen for 2 seconds, as in vanilla.",
+                () -> {}).everyTick(TestOverlays::totem));
+        s.add(new Scene("View", "Totem small and lowered", PLAYERS,
+                "Every 5 seconds the totem pops up at about half its vanilla size, in the lower half of the screen.",
+                () -> {
+                    ScaleMeConfig.totemAnimationSize = 50;
+                    ScaleMeConfig.totemAnimationHeight = -50;
+                }).everyTick(TestOverlays::totem));
+        s.add(new Scene("View", "Totem short", PLAYERS,
+                "Every 5 seconds the totem pops up at its vanilla size and path but plays faster, gone after about half a second.",
+                () -> ScaleMeConfig.totemAnimationDuration = 30).everyTick(TestOverlays::totem));
+        s.add(new Scene("View", "Totem big and slow", PLAYERS,
+                "Every 5 seconds the totem pops up at twice its vanilla size and plays at half speed, for about 4 seconds.",
+                () -> {
+                    ScaleMeConfig.totemAnimationSize = 200;
+                    ScaleMeConfig.totemAnimationDuration = 200;
+                }).everyTick(TestOverlays::totem));
+        s.add(new Scene("View", "Totem raised", PLAYERS,
+                "Every 5 seconds the totem pops up in the upper half of the screen, at its vanilla size.",
+                () -> ScaleMeConfig.totemAnimationHeight = 50).everyTick(TestOverlays::totem));
+        s.add(new Scene("View", "Totem pushed off screen", PLAYERS,
+                "No totem shows: it plays below the bottom edge of the screen.",
+                () -> ScaleMeConfig.totemAnimationHeight = -100).everyTick(TestOverlays::totem));
+        s.add(new Scene("View", "Totem hidden", PLAYERS,
+                "No totem pops up.",
+                () -> ScaleMeConfig.totemAnimationSize = 0).everyTick(TestOverlays::totem));
         s.add(new Scene("View", "Config menu", PLAYERS,
                 "Type /scaleme config: the config menu opens with its Entity Scale, Hand, Camera & Crosshair and Other tabs. Also check the Mod Menu config button.", () -> {}));
 
@@ -468,6 +602,19 @@ public final class TestScenes {
                     ScaleMeConfig.offItemSize = 0.7F;
                     ScaleMeConfig.offItemY = -0.2F;
                 }).hands("iron_sword", "shield").menu(1));
+        s.add(new Scene("Menu", "Hand: third-person items", PLAYERS,
+                "Third Person is selected above the item rows, with no Create Override button. Below them, You, Player, NPC and Mob each hold the preset "
+                        + "Diamond Pickaxe and Shield: yours half size, the player's twice, the NPC's three times, the "
+                        + "zombie's one and a half times. The Mob frame is highlighted.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.splitHeldItemSize = true;
+                    ScaleMeConfig.ownerHeldItemSize = 0.5F;
+                    ScaleMeConfig.othersHeldItemSize = 2.0F;
+                    ScaleMeConfig.npcHeldItemSize = 3.0F;
+                    ScaleMeConfig.mobHeldItemSize = 1.5F;
+                    ScaleMeState.session().heldItemView = true;
+                    PreviewHeldItem.setSlot(1);
+                }).hands("iron_sword", "shield").menu(1).menuOpened(() -> ScaleMeState.session().setTarget(PreviewTarget.HOSTILE_MOB)));
         s.add(new Scene("Menu", "Hand: next item", PLAYERS,
                 "Items: Your Hotbar. The Main row shows Empty Hand, your hand is empty, and the hotbar highlight is on "
                         + "slot 2, while the real slot 1 still holds the sword. The HUD is centred beside the panel.",
@@ -523,6 +670,18 @@ public final class TestScenes {
                     ScaleMeConfig.pumpkinOverlayOpacity = 50;
                     ScaleMeConfig.powderSnowOverlayOpacity = 50;
                 }).menu(3).menuOpened(() -> ScaleMeState.session().setTarget(PreviewTarget.POWDER_SNOW_OVERLAY)));
+        s.add(new Scene("Menu", "View page: totem and overlay preview", PLAYERS,
+                "As if a totem row were hovered: a small, lowered totem pops up again and again inside the preview. "
+                        + "Hover the portal row: a faint purple swirl. Underwater: a faint dark texture in First Person. "
+                        + "Spyglass: a faint scope ring in First Person. Hover any other row: the totem and overlay go away.",
+                () -> {
+                    ScaleMeConfig.portalOverlayOpacity = 50;
+                    ScaleMeConfig.underwaterOverlayOpacity = 50;
+                    ScaleMeConfig.spyglassOverlayOpacity = 50;
+                    ScaleMeConfig.totemAnimationSize = 50;
+                    ScaleMeConfig.totemAnimationHeight = -50;
+                }).menu(3).menuOpened(() -> ScaleMeState.session().setTarget(PreviewTarget.TOTEM_ANIMATION))
+                .everyTick(TestOverlays::totem));
         //?}
     }
     //?}
@@ -765,6 +924,50 @@ public final class TestScenes {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeConfig.handBobbing = false;
                 }).hands(sword, shield));
+
+        // Third-person held items, at the station where MumboJumbo, an NPC and a husk hold a sword and a shield.
+        s.add(new Scene("Hand", "Held items, Custom Hand off", HELD_ITEMS,
+                "Held Item Size is 2 but Custom Hand is off: every sword and shield, yours included, is normal size.",
+                () -> ScaleMeConfig.heldItemSize = 2.0F).hands(sword, shield).camera(BACK));
+        s.add(new Scene("Hand", "Held item size", HELD_ITEMS,
+                "Every sword and shield, yours included, is twice as big and still held at the grip. Press F5 to first "
+                        + "person: your sword and shield are normal.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.heldItemSize = 2.0F;
+                }).hands(sword, shield).camera(BACK));
+        s.add(new Scene("Hand", "Separate held item sizes", HELD_ITEMS,
+                "Yours are half size, MumboJumbo's twice, the NPC's three times and the husk's one and a half times.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.splitHeldItemSize = true;
+                    ScaleMeConfig.ownerHeldItemSize = 0.5F;
+                    ScaleMeConfig.othersHeldItemSize = 2.0F;
+                    ScaleMeConfig.npcHeldItemSize = 3.0F;
+                    ScaleMeConfig.mobHeldItemSize = 1.5F;
+                }).hands(sword, shield).camera(BACK));
+        s.add(new Scene("Hand", "Held item override", HELD_ITEMS,
+                "A Swords override sets Held Item Size 3: every sword is three times as big, every shield normal. "
+                        + "Hold right click to block: your shield is still normal.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.0F, new Entry(Type.GROUP, "swords")).settings.heldItemSize = 3.0F;
+                }).hands(sword, shield).camera(BACK));
+        s.add(new Scene("Hand", "Held item player override", HELD_ITEMS,
+                "As before, swords are three times as big, but a player override gives MumboJumbo Held Item Size 0.5: "
+                        + "his sword and shield are half size.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.0F, new Entry(Type.GROUP, "swords")).settings.heldItemSize = 3.0F;
+                    addPlayer("Mumbo", 1.0F, 1.0F, new PlayerOverride.Entry("MumboJumbo")).heldItemScale = 0.5F;
+                }).hands(sword, shield).camera(BACK));
+        s.add(new Scene("Hand", "Held item mob override", HELD_ITEMS,
+                "A mob override gives husks Held Item Size 2.5: only the husk's sword and shield are bigger.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    addMob("Husks", 1.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "husk")).heldItemScale = 2.5F;
+                }).hands(sword, shield).camera(BACK));
+        s.add(new Scene("Hand", "Held spyglass", HELD_ITEMS,
+                "Held Item Size is 2. Hold right click with the spyglass, then press F5 twice to see your face: the spyglass "
+                        + "at your eye is twice as big.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.heldItemSize = 2.0F;
+                }).hands("spyglass", shield).camera(BACK));
     }
 
     // The preset after a trip through a share code. Scenes start from the default hand view, which is Small's.
@@ -991,6 +1194,25 @@ public final class TestScenes {
         for (int i = 0; i < Math.abs(notches); i++) ThirdPersonCamera.scroll(Math.signum(notches));
     }
 
+    // Returns how many entries were dropped as already covered, or -1 if the code was refused.
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int pasteCode(OverrideCode.Kind<T, E> kind, String code) {
+        try {
+            return kind.list().addAll(OverrideCode.decode(kind, code));
+        } catch (HandPresetCode.InvalidCodeException e) {
+            LOGGER.error("SMOKE PROBLEM share code: {}", e.message().getString());
+            return -1;
+        }
+    }
+
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void expectCodeError(OverrideCode.Kind<T, E> kind, String code, String what) {
+        try {
+            OverrideCode.decode(kind, code);
+            LOGGER.error("SMOKE PROBLEM share code: {} was accepted", what);
+        } catch (HandPresetCode.InvalidCodeException e) {
+            LOGGER.info("Share code rejected as expected ({}): {}", what, e.message().getString());
+        }
+    }
+
     private static PlayerOverride addPlayer(String name, float scale, float tagScale, PlayerOverride.Entry... entries) {
         PlayerOverride override = new PlayerOverride(name, scale, tagScale, entries);
         PlayerOverrides.all().add(override);
@@ -1023,6 +1245,11 @@ public final class TestScenes {
         s.add(new Scene("Hypixel zones", "Minigame", ZONES,
                 "Dream, the NPC, the item and all tags are normal. A chat notice with a hide link appears.",
                 everythingChanged).zone(HypixelLocation.Zone.MINIGAME));
+        s.add(new Scene("Hypixel zones", "Other entities in a minigame", OTHER_ENTITIES,
+                "In a minigame, Other Entities Scale (×2) and the arrow override (×3) are ignored: everything is normal size.", () -> {
+                    ScaleMeConfig.otherEntityScale = 2.0F;
+                    addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                }).zone(HypixelLocation.Zone.MINIGAME));
         s.add(new Scene("Hypixel zones", "Dungeon, large players", ZONES,
                 "Dream is capped to normal size but keeps a large tag. The NPC, its label and the item are normal.",
                 everythingChanged).zone(HypixelLocation.Zone.DUNGEON));
@@ -1041,6 +1268,16 @@ public final class TestScenes {
         s.add(new Scene("Hypixel zones", "Close camera in a dungeon", ZONES,
                 "The camera stays 2 blocks back, because a closer camera is allowed.",
                 () -> ScaleMeConfig.thirdPersonDistance = 2.0F).camera(BACK).zone(HypixelLocation.Zone.DUNGEON));
+        s.add(new Scene("Hypixel zones", "Held items in a minigame", HELD_ITEMS,
+                "Held Item Size is 2: only your own sword and shield are bigger. A chat notice appears.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.heldItemSize = 2.0F;
+                }).hands("iron_sword", "shield").camera(BACK).zone(HypixelLocation.Zone.MINIGAME));
+        s.add(new Scene("Hypixel zones", "Held items in a dungeon", HELD_ITEMS,
+                "Held Item Size is 2: yours are bigger, MumboJumbo's are capped to normal, and the NPC's and the husk's are normal.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.heldItemSize = 2.0F;
+                }).hands("iron_sword", "shield").camera(BACK).zone(HypixelLocation.Zone.DUNGEON));
         s.add(new Scene("Hypixel zones", "Tag distance in a minigame", NAME_TAGS,
                 "Size at Distance is 100% but limited: the far labels shrink like vanilla. A chat notice appears.",
                 () -> ScaleMeConfig.nameTagDistanceSize = 100).zone(HypixelLocation.Zone.MINIGAME));

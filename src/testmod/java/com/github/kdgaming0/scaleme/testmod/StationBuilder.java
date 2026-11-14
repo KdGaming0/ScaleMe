@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -8,6 +9,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 // EntityType.create takes a spawn reason from 1.21.2.
 //? if >=1.21.2
@@ -18,6 +20,7 @@ import net.minecraft.world.entity.EntityTypes;
 /*import net.minecraft.world.entity.EntityType;
 *///?}
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -28,6 +31,7 @@ import net.minecraft.world.entity.animal.pig.Pig;
 //import net.minecraft.world.entity.animal.Pig;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
@@ -36,6 +40,7 @@ public final class StationBuilder {
     // Names placed so far, so smoke mode can check them without its own list.
     static final Set<String> REAL_PLAYERS = new HashSet<>();
     static final Set<String> NPCS = new HashSet<>();
+    static final Set<String> FAKE_PLAYER_ITEMS = new LinkedHashSet<>();
 
     private static final String HIDDEN_TAG_TEAM = "scaleme_hidden_tag";
 
@@ -69,6 +74,25 @@ public final class StationBuilder {
         // Teams match names exactly, and Carpet lowercases fake player names on older versions.
         TestWorld.command(server, "team join " + HIDDEN_TAG_TEAM + " " + unusedName);
         TestWorld.command(server, "team join " + HIDDEN_TAG_TEAM + " " + unusedName.toLowerCase(Locale.ROOT));
+    }
+
+    // Item ids such as "iron_sword" for a fake player's hands. A fake player joins a moment after its spawn command, so
+    // the items are given at every scene start instead of here.
+    public void playerHolds(String name, String mainHand, String offHand) {
+        // Carpet lowercases fake player names on older versions.
+        for (String target : new String[]{name, name.toLowerCase(Locale.ROOT)}) {
+            FAKE_PLAYER_ITEMS.add("item replace entity " + target + " weapon.mainhand with minecraft:" + mainHand);
+            FAKE_PLAYER_ITEMS.add("item replace entity " + target + " weapon.offhand with minecraft:" + offHand);
+        }
+    }
+
+    public void mobHolds(Mob mob, String mainHand, String offHand) {
+        mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item(mainHand)));
+        mob.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(item(offHand)));
+    }
+
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.getOptional(Identifier.tryParse("minecraft:" + id)).orElseThrow();
     }
 
     public void labelStand(String name, double dx, double height) {
@@ -151,6 +175,44 @@ public final class StationBuilder {
         if (name != null) named(mob, name);
         level.addFreshEntity(mob);
         return mob;
+    }
+
+    // Any entity by type id, still and in the air if dy > 0, through /summon. A null name leaves it without a tag.
+    public void summon(String typeId, String name, double dx, double dy, String nbt) {
+        String tag = name == null ? "" : ",CustomName:" + textNbt(name) + ",CustomNameVisible:1b";
+        TestWorld.command(server, String.format(Locale.ROOT, "summon minecraft:%s %.2f %.2f 0.5 {NoGravity:1b,Rotation:[180f,0f]%s%s}",
+                typeId, x(dx), TestWorld.FLOOR_Y + dy, tag, nbt.isEmpty() ? "" : "," + nbt));
+    }
+
+    // The oak boat was just "boat" before 1.21.2.
+    //? if >=1.21.2 {
+    public static final String BOAT = "oak_boat";
+    //?} else
+    //public static final String BOAT = "boat";
+
+    public void boat(double dx) {
+        summon(BOAT, null, dx, 0.0D, "");
+    }
+
+    public void textDisplay(String text, double dx, double dy) {
+        summon("text_display", null, dx, dy, "text:" + textNbt(text) + ",billboard:\"center\"");
+    }
+
+    // Text in NBT became a component from 1.21.5. Before, it is a JSON string.
+    private static String textNbt(String text) {
+        //? if >=1.21.5 {
+        return "\"" + text + "\"";
+        //?} else
+        //return "'\"" + text + "\"'";
+    }
+
+    // An item frame holding an item, on a one-block wall just behind the station line, facing the viewer.
+    public void itemFrame(Item item, double dx) {
+        BlockPos wall = BlockPos.containing(x(dx), TestWorld.FLOOR_Y + 1, 1.5D);
+        TestWorld.command(server, String.format(Locale.ROOT, "setblock %d %d %d minecraft:stone_bricks", wall.getX(), wall.getY(), wall.getZ()));
+        ItemFrame frame = new ItemFrame(level, wall.north(), Direction.NORTH);
+        frame.setItem(new ItemStack(item));
+        level.addFreshEntity(frame);
     }
 
     // A still mob riding another, such as a husk on a horse.
