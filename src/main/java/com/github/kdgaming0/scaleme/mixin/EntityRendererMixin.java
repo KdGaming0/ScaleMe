@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.NameTagScaleHolder;
+import com.github.kdgaming0.scaleme.duck.OtherScaleHolder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -21,7 +23,8 @@ import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 //?} else {
-/*import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
+/*import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -43,9 +46,16 @@ public abstract class EntityRendererMixin {
             at = @At("RETURN")
     )
     private float scaleme$scaleItemShadow(float radius, EntityRenderState state) {
-        float scale = EntityScales.droppedItemScale();
-        if (scale == 1.0F || !(state instanceof ItemEntityRenderState)) return radius;
-        return radius * scale;
+        float scale = state instanceof ItemEntityRenderState ? EntityScales.droppedItemScale() : ((OtherScaleHolder) state).scaleme$getOtherScale();
+        return scale == 1.0F ? radius : radius * scale;
+    }
+
+    @Inject(
+            method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
+            at = @At("HEAD")
+    )
+    private void scaleme$resolveOtherScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
+        ((OtherScaleHolder) state).scaleme$setOtherScale(EntityScales.otherEntityScale(entity));
     }
 
     @ModifyReturnValue(method = "getBoundingBoxForCulling", at = @At("RETURN"))
@@ -59,6 +69,12 @@ public abstract class EntityRendererMixin {
             at = @At("TAIL")
     )
     private void scaleme$resolveNameTagScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
+        if (state.nameTag != null && EntityScales.isNameTagTooFar(entity)) {
+            state.nameTag = null;
+            // The score line moved here from the player's state in 26.1; AvatarRendererMixin clears it before.
+            //? if >=26.1
+            state.scoreText = null;
+        }
         ((NameTagScaleHolder) state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
     }
 
@@ -90,13 +106,18 @@ public abstract class EntityRendererMixin {
     private void scaleme$applyNameTagScale(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
                                            SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
         float scale = ((NameTagScaleHolder) state).scaleme$getNameTagScale();
+        // The whole renderer is already scaled for other entities, so the tag undoes that size, and its height unless
+        // it should move with the scale.
+        float otherScale = ((OtherScaleHolder) state).scaleme$getOtherScale();
+        scale /= otherScale;
         Vec3 a = state.nameTagAttachment;
-        if (scale == 1.0F || a == null) {
+        if (scale == 1.0F && otherScale == 1.0F || a == null) {
             original.call(renderer, state, poseStack, submitNodeCollector, camera);
             return;
         }
 
         poseStack.pushPose();
+        if (otherScale != 1.0F && !ScaleMeConfig.moveNameTagWithScale) poseStack.translate(0.0D, a.y * (1.0D / otherScale - 1.0D), 0.0D);
         poseStack.translate(a.x, a.y, a.z);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(-a.x, -a.y, -a.z);
@@ -115,6 +136,14 @@ public abstract class EntityRendererMixin {
     )
     private AABB scaleme$scaleCullingBox(AABB box, @Local(argsOnly = true) Entity entity) {
         return EntityScales.expandCullingBox(box, entity);
+    }
+
+    @ModifyExpressionValue(
+            method = "render",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;)Z")
+    )
+    private boolean scaleme$hideFarNameTag(boolean shown, @Local(argsOnly = true) Entity entity) {
+        return shown && !EntityScales.isNameTagTooFar(entity);
     }
 
     @Inject(
@@ -136,6 +165,13 @@ public abstract class EntityRendererMixin {
                 tagScale = layout.tagScale;
                 yOffset = layout.tagYOffset;
             }
+        }
+
+        // Other entities are drawn scaled as a whole, so the tag undoes that size, and its height unless it should move.
+        float otherScale = EntityScales.otherEntityScale(entity);
+        if (otherScale != 1.0F) {
+            tagScale /= otherScale;
+            if (!ScaleMeConfig.moveNameTagWithScale) yOffset += entity.getBbHeight() * (1.0D / otherScale - 1.0D);
         }
 
         if (yOffset != 0.0D) {

@@ -36,6 +36,9 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
     public static float bossMobScale = 1.0f;
 
+    @Entry(category = SCALE, isSlider = true, min = 0.1f, max = 5.0f)
+    public static float otherEntityScale = 1.0f;
+
     @Comment(category = SCALE, centered = true)
     public static Comment nameTags;
 
@@ -84,6 +87,9 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Entry(category = SCALE)
     public static boolean nameTagsThroughWalls = true;
+
+    @Entry(category = SCALE, isSlider = true, min = 1, max = 64)
+    public static int nameTagMaxDistance = 64;
 
     @Entry(category = SCALE)
     public static boolean splitNameTagDistanceSize = false;
@@ -413,7 +419,11 @@ public class ScaleMeConfig extends MidnightConfig {
     public static boolean showOwnNameTag = false;
 
     @Entry(category = VIEW)
-    public static boolean hideOtherPlayers = false;
+    public static HideOtherPlayers hideOtherPlayersMode = HideOtherPlayers.OFF;
+
+    @Condition(requiredOption = "hideOtherPlayersMode", requiredValue = "WITHIN")
+    @Entry(category = VIEW, isSlider = true, min = 1, max = 64)
+    public static int hideOtherPlayersDistance = 8;
 
     @Comment(category = VIEW, centered = true)
     public static Comment overlays;
@@ -451,6 +461,8 @@ public class ScaleMeConfig extends MidnightConfig {
     public enum PerspectiveCycle {VANILLA, SKIP_FRONT, SKIP_BACK}
 
     public enum ThirdPersonCrosshair {OFF, BACK, FRONT, BOTH}
+
+    public enum HideOtherPlayers {OFF, EVERYWHERE, WITHIN}
 
     //? if >=1.21.11
     public enum SwingStyle {ITEM_DEFAULT, WHACK, STAB, NONE}

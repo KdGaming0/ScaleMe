@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
+import com.github.kdgaming0.scaleme.config.OverrideCode;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
@@ -64,6 +65,7 @@ public final class OverrideListRows {
         create.setTooltip(Tooltip.create(text("new.tooltip")));
         Rows.add(row, create, 0, enabled);
         list.addComponent(row);
+        Rows.addCodeRow(list, rowWidth, OverrideCode.Kind.ITEMS, changed, enabled);
     }
 }
 //?}

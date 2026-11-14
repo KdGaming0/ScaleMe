@@ -5,17 +5,21 @@ package com.github.kdgaming0.scaleme.mixin;
 import com.github.kdgaming0.scaleme.duck.DroppedItemStateHolder;
 import com.github.kdgaming0.scaleme.duck.ModelScaleHolder;
 import com.github.kdgaming0.scaleme.duck.NameTagScaleHolder;
+import com.github.kdgaming0.scaleme.duck.OtherScaleHolder;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(EntityRenderState.class)
-public abstract class EntityRenderStateMixin implements NameTagScaleHolder, DroppedItemStateHolder, ModelScaleHolder {
+public abstract class EntityRenderStateMixin implements NameTagScaleHolder, DroppedItemStateHolder, ModelScaleHolder, OtherScaleHolder {
     @Unique
     private float scaleme$nameTagScale = 1.0F;
 
     @Unique
     private float scaleme$modelScale = 1.0F;
+
+    @Unique
+    private float scaleme$otherScale = 1.0F;
 
     @Unique
     private boolean scaleme$onGround;
@@ -41,6 +45,16 @@ public abstract class EntityRenderStateMixin implements NameTagScaleHolder, Drop
     @Override
     public void scaleme$setModelScale(float scale) {
         scaleme$modelScale = scale;
+    }
+
+    @Override
+    public float scaleme$getOtherScale() {
+        return scaleme$otherScale;
+    }
+
+    @Override
+    public void scaleme$setOtherScale(float scale) {
+        scaleme$otherScale = scale;
     }
 
     @Override

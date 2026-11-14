@@ -17,6 +17,7 @@ public final class PlayerOverrides {
 
     private static int countedRevision = -1;
     private static boolean anyEnabled;
+    private static boolean anyHides;
 
     private PlayerOverrides() {
     }
@@ -41,13 +42,27 @@ public final class PlayerOverrides {
      * Some enabled override has an entry that can match someone: not blank, and not a broken regex.
      */
     public static boolean anyEnabled() {
-        List<PlayerOverride> all = all();
-        if (countedRevision != revision()) {
-            countedRevision = revision();
-            anyEnabled = all.stream().anyMatch(override -> override.enabled && override.entries.stream()
-                    .anyMatch(entry -> !entry.value.trim().isEmpty() && !entry.isBroken()));
-        }
+        count();
         return anyEnabled;
+    }
+
+    public static boolean anyHides() {
+        count();
+        return anyHides;
+    }
+
+    private static void count() {
+        List<PlayerOverride> all = all();
+        if (countedRevision == revision()) return;
+        countedRevision = revision();
+        anyEnabled = false;
+        anyHides = false;
+        for (PlayerOverride override : all) {
+            if (!override.enabled || override.entries.stream().noneMatch(entry -> !entry.value.trim().isEmpty() && !entry.isBroken()))
+                continue;
+            anyEnabled = true;
+            if (override.visibility == OverrideVisibility.HIDE) anyHides = true;
+        }
     }
 
     public static String snapshot() {
@@ -65,6 +80,7 @@ public final class PlayerOverrides {
     // Leave fields missing from a hand-edited file null.
     private static void fillMissing(PlayerOverride override) {
         if (override.name == null) override.name = "";
+        if (override.visibility == null) override.visibility = OverrideVisibility.DEFAULT;
         if (override.entries == null) override.entries = new ArrayList<>();
         override.entries.removeIf(Objects::isNull);
         override.entries.forEach(entry -> {

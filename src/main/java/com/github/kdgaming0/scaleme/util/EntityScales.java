@@ -4,6 +4,8 @@ import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
+import com.github.kdgaming0.scaleme.config.MobOverrides;
+import com.github.kdgaming0.scaleme.config.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
@@ -55,7 +57,44 @@ public final class EntityScales {
             return isNpc(player) ? 1.0F : othersScale(PlayerScales.modelScale(player, ScaleMeConfig.othersScale));
         }
         if (entity instanceof Mob mob) return mobScale(mob);
-        return 1.0F;
+        return otherEntityScale(entity);
+    }
+
+    public static float otherEntityScale(Entity entity) {
+        if (entity instanceof LivingEntity || entity instanceof ItemEntity) return 1.0F;
+        return isLimitedZone() ? 1.0F : MobScales.otherScale(entity);
+    }
+
+    public static boolean isHidden(Entity entity) {
+        if (isOwner(entity)) return false;
+        if (entity instanceof Player player) {
+            PlayerOverride override = PlayerScales.overrideFor(player);
+            OverrideVisibility visibility = override != null ? override.visibility : OverrideVisibility.DEFAULT;
+            if (visibility != OverrideVisibility.DEFAULT) return visibility == OverrideVisibility.HIDE;
+            return !isNpc(player) && hiddenByDistance(player);
+        }
+        if (entity instanceof ArmorStand stand) return ArmorStandNameTags.labelsHiddenOwner(stand);
+        if (entity instanceof ItemEntity || !MobOverrides.anyHides()) return false;
+        MobOverride override = MobScales.overrideFor(entity);
+        return override != null && override.visibility == OverrideVisibility.HIDE;
+    }
+
+    private static boolean hiddenByDistance(Player player) {
+        return switch (ScaleMeConfig.hideOtherPlayersMode) {
+            case OFF -> false;
+            case EVERYWHERE -> true;
+            case WITHIN -> {
+                Player own = Minecraft.getInstance().player;
+                double distance = ScaleMeConfig.hideOtherPlayersDistance;
+                yield own != null && own.distanceToSqr(player) <= distance * distance;
+            }
+        };
+    }
+
+    public static boolean isNameTagTooFar(Entity entity) {
+        int max = ScaleMeConfig.nameTagMaxDistance;
+        if (max >= 64 || !isInLevel(entity)) return false;
+        return cameraPosition().distanceToSqr(entity.position()) > (double) max * max;
     }
 
     public static float mobScale(Mob mob) {
@@ -68,8 +107,9 @@ public final class EntityScales {
      */
     public static Vec3 seatOffset(Entity rider) {
         // A label stand riding a mob is moved by ArmorStandNameTags, which follows Move Name Tag With Scale.
-        if (rider instanceof ArmorStand || !(rider.getVehicle() instanceof Mob vehicle)) return Vec3.ZERO;
-        float scale = mobScale(vehicle);
+        Entity vehicle = rider.getVehicle();
+        if (rider instanceof ArmorStand || vehicle == null || vehicle instanceof Player) return Vec3.ZERO;
+        float scale = modelScale(vehicle);
         if (scale == 1.0F) return Vec3.ZERO;
         // Seats became attachment points in 1.20.5.
         //? if >=1.21 {
@@ -265,7 +305,7 @@ public final class EntityScales {
                 || npcScale() != ScaleMeConfig.npcScale
                 || isLimitedZone() && PlayerOverrides.anyEnabled()
                 || droppedItemScale() != ScaleMeConfig.droppedItemScale
-                || isLimitedZone() && MobScales.configured()
+                || isLimitedZone() && (MobScales.configured() || ScaleMeConfig.otherEntityScale != 1.0F)
                 || isLimitedZone() && changesOthersHeldItems()
                 || ThirdPersonCamera.isLimited()
                 || ScreenOverlays.isLimited()
@@ -344,6 +384,13 @@ public final class EntityScales {
                     Math.max(entity.getBbHeight() * extra, heldReach) + tagScale);
         }
 
+        float scale = otherEntityScale(entity);
+        // Other entities are scaled around their position, which can sit in the middle of the box (item frames).
+        if (scale > 1.0F) {
+            Vec3 p = entity.position();
+            box = box.minmax(new AABB(p.x + (box.minX - p.x) * scale, p.y + (box.minY - p.y) * scale, p.z + (box.minZ - p.z) * scale,
+                    p.x + (box.maxX - p.x) * scale, p.y + (box.maxY - p.y) * scale, p.z + (box.maxZ - p.z) * scale));
+        }
         return grow(box, tagHalfWidth, tagScale);
     }
 

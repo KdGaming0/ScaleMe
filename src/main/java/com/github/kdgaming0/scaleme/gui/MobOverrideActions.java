@@ -13,7 +13,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
@@ -66,12 +68,9 @@ public final class MobOverrideActions {
         MobOverrides.list().move(override, direction);
     }
 
-    /**
-     * The mob under the crosshair, if any.
-     */
-    public static @Nullable Mob targetedMob() {
+    public static @Nullable Entity targetedEntity() {
         Entity entity = Minecraft.getInstance().crosshairPickEntity;
-        return entity instanceof Mob mob ? mob : null;
+        return entity == null || entity instanceof Player || entity instanceof ItemEntity || entity instanceof ArmorStand ? null : entity;
     }
 
     public static Component displayName(MobOverride override) {
@@ -96,12 +95,16 @@ public final class MobOverrideActions {
     }
 
     /**
-     * Every mob type that has a spawn egg, by name.
+     * Every entity type with an icon: mobs with a spawn egg, and other entities with an item of the same name, like
+     * arrows, boats and minecarts. By name.
      */
     public static List<EntityType<?>> pickableTypes() {
         List<EntityType<?>> types = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (!egg(type).isEmpty()) types.add(type);
+            // Compared by id, because 26.3 moved the type constants to EntityTypes.
+            String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            if (id.equals("minecraft:player") || id.equals("minecraft:item") || id.equals("minecraft:armor_stand")) continue;
+            if (!typeIcon(type).isEmpty()) types.add(type);
         }
         types.sort(Comparator.comparing(type -> type.getDescription().getString()));
         return types;
@@ -117,11 +120,26 @@ public final class MobOverrideActions {
         *///?}
     }
 
+    // A spawn egg, else the item named like the entity, else a stand-in for the common ones without, else nothing.
+    public static ItemStack typeIcon(EntityType<?> type) {
+        ItemStack egg = egg(type);
+        if (!egg.isEmpty()) return egg;
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        return BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElseGet(() -> switch (id.toString()) {
+            case "minecraft:experience_orb" -> new ItemStack(Items.EXPERIENCE_BOTTLE);
+            case "minecraft:text_display" -> new ItemStack(Items.OAK_SIGN);
+            case "minecraft:item_display" -> new ItemStack(Items.ITEM_FRAME);
+            case "minecraft:block_display" -> new ItemStack(Items.GRASS_BLOCK);
+            case "minecraft:falling_block" -> new ItemStack(Items.SAND);
+            default -> ItemStack.EMPTY;
+        });
+    }
+
     public static ItemStack icon(Entry entry) {
         EntityType<?> type = type(entry);
         if (type == null) return new ItemStack(Items.NAME_TAG);
-        ItemStack egg = egg(type);
-        return egg.isEmpty() ? new ItemStack(Items.NAME_TAG) : egg;
+        ItemStack icon = typeIcon(type);
+        return icon.isEmpty() ? new ItemStack(Items.NAME_TAG) : icon;
     }
 
     public static Component describe(Entry entry) {

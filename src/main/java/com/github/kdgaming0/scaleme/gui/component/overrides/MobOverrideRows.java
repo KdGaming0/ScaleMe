@@ -5,6 +5,7 @@ import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
+import com.github.kdgaming0.scaleme.config.OverrideCode;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverride.Entry;
 import com.github.kdgaming0.scaleme.config.MobOverride.Type;
@@ -26,7 +27,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -104,6 +105,7 @@ public final class MobOverrideRows {
         create.setTooltip(Tooltip.create(text("new.tooltip")));
         add(row, create, 0, true);
         list.addComponent(row);
+        Rows.addCodeRow(list, rowWidth, OverrideCode.Kind.MOBS, changed, true);
     }
 
     public static void addPage(SettingsList list, ScaleMeScreen screen, int rowWidth, MobOverride override) {
@@ -141,11 +143,20 @@ public final class MobOverrideRows {
         add(heldItemRow, new ResetWidget(List.of(heldItemScale), true, screen::commit), contentWidth + gap, true);
         list.addComponent(heldItemRow);
 
+        EmptyComponent visibilityRow = Rows.row(rowWidth);
+        add(visibilityRow, Rows.visibilityButton(rowWidth, () -> override.visibility, value -> override.visibility = value, false, () -> {
+            MobOverrides.changed();
+            screen.refresh();
+        }), 0, true);
+        list.addComponent(visibilityRow);
+
         EmptyComponent deleteRow = Rows.row(rowWidth);
-        add(deleteRow, button(text("delete"), rowWidth, "delete.tooltip", () -> {
+        int width = (rowWidth - gap) / 2;
+        add(deleteRow, Rows.copyOneButton(width, OverrideCode.Kind.MOBS, override, screen::refresh), 0, true);
+        add(deleteRow, button(text("delete"), rowWidth - width - gap, "delete.tooltip", () -> {
             MobOverrideActions.delete(override);
             screen.showOverrideList();
-        }), 0, true);
+        }), width + gap, true);
         list.addComponent(deleteRow);
     }
 
@@ -184,13 +195,13 @@ public final class MobOverrideRows {
     private static void addEntryButtons(SettingsList list, ScaleMeScreen screen, int rowWidth, MobOverride override) {
         int gap = ScaleMeStyle.GAP;
         int width = (rowWidth - gap * 2) / 3;
-        Mob targeted = MobOverrideActions.targetedMob();
+        Entity targeted = MobOverrideActions.targetedEntity();
         EmptyComponent row = Rows.row(rowWidth);
         ButtonWidget lookedAt = mobButton(text("add_targeted"), width, targeted == null ? text("add_targeted.none")
                 : Component.translatable(KEY + "add_targeted.tooltip", targeted.getType().getDescription()), () -> {
-            Mob mob = MobOverrideActions.targetedMob();
-            if (mob == null) return;
-            notice(MobOverrideActions.addEntry(override, MobOverrideActions.typeEntry(mob.getType())), mob.getType().getDescription());
+            Entity entity = MobOverrideActions.targetedEntity();
+            if (entity == null) return;
+            notice(MobOverrideActions.addEntry(override, MobOverrideActions.typeEntry(entity.getType())), entity.getType().getDescription());
             screen.refresh();
         });
         add(row, lookedAt, 0, targeted != null);
@@ -216,7 +227,7 @@ public final class MobOverrideRows {
             MobOverride owner = MobOverrideActions.ownerOf(entry, override);
             Component label = added ? Component.translatable(KEY + "type.added", name)
                     : owner != null ? Component.translatable(KEY + "type.used", name, MobOverrideActions.displayName(owner)) : name;
-            picker.add(MobOverrideActions.egg(type), label, added, true, () -> {
+            picker.add(MobOverrideActions.typeIcon(type), label, added, true, () -> {
                 notice(MobOverrideActions.addEntry(override, entry), name);
                 screen.refresh();
             });

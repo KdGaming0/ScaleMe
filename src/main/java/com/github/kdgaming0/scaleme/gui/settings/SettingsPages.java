@@ -43,6 +43,7 @@ public final class SettingsPages {
                 .setting("neutralMobScale", NEUTRAL_MOB)
                 .setting("passiveMobScale", PASSIVE_MOB)
                 .setting("bossMobScale", BOSS_MOB)
+                .setting("otherEntityScale", NONE)
                 .header("name_tags")
                 .setting("moveNameTagWithScale", ALL)
                 .setting("splitNameTagScale", ALL)
@@ -59,6 +60,7 @@ public final class SettingsPages {
                 .setting("nameTagBackground", ALL)
                 .setting("nameTagShadow", ALL)
                 .setting("nameTagsThroughWalls", ALL)
+                .setting("nameTagMaxDistance", ALL)
                 .setting("splitNameTagDistanceSize", ALL)
                 .visibleWhen(() -> !ScaleMeConfig.splitNameTagDistanceSize, rows -> rows
                         .setting("nameTagDistanceSize", ALL))
@@ -171,7 +173,9 @@ public final class SettingsPages {
                 .setting("thirdPersonDistance", CAMERA_DISTANCE)
                 .setting("scrollZoom", CAMERA_DISTANCE)
                 .setting("showOwnNameTag", OWN_NAME_TAG)
-                .setting("hideOtherPlayers", NONE)
+                .setting("hideOtherPlayersMode", NONE)
+                .visibleWhen(() -> ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.WITHIN, rows -> rows
+                        .setting("hideOtherPlayersDistance", NONE))
                 .header("overlays")
                 .setting("fireOverlayLower", FIRE_OVERLAY)
                 .setting("fireOverlayOpacity", FIRE_OVERLAY)

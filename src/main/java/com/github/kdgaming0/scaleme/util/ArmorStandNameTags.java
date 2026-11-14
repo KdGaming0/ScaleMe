@@ -42,8 +42,7 @@ public final class ArmorStandNameTags {
         boolean playerOverrides = PlayerOverrides.anyEnabled();
         boolean needsStackHeight = npcTagScale != 1.0F || standTagScale != 1.0F || playerOverrides;
         // Labels are linked to mobs to move with them, and for mob overrides that match by name.
-        boolean linkMobs = !EntityScales.isLimitedZone() && MobScales.configured()
-                && (ScaleMeConfig.moveNameTagWithScale || MobOverrides.anyNameEntry());
+        boolean linkMobs = linkMobs();
 
         if (!moveTagWithNpcScale && !needsStackHeight && !linkMobs) return null;
 
@@ -77,6 +76,18 @@ public final class ArmorStandNameTags {
         layout.tagYOffset = verticalOffset;
 
         return layout;
+    }
+
+    private static boolean linkMobs() {
+        return MobOverrides.anyHides() || !EntityScales.isLimitedZone() && MobScales.configured()
+                && (ScaleMeConfig.moveNameTagWithScale || MobOverrides.anyNameEntry());
+    }
+
+    public static boolean labelsHiddenOwner(ArmorStand stand) {
+        if (!PlayerOverrides.anyHides() && !MobOverrides.anyHides() || !stand.isInvisible()) return false;
+        StandLayoutHolder.Layout layout = refresh(stand, false, linkMobs(), PlayerOverrides.anyEnabled());
+        if (layout.npc != null) return EntityScales.isHidden(layout.npc);
+        return layout.mob != null && EntityScales.isHidden(layout.mob);
     }
 
     // Runs from the culling check, so a tag raised above its stand is found before the stand is ever drawn.

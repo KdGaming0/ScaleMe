@@ -33,13 +33,37 @@ public final class HandPresetCode {
     public static String encode(UserHandPreset preset) {
         JsonObject root = GSON.toJsonTree(preset).getAsJsonObject();
         root.addProperty(VERSION_KEY, VERSION);
+        return pack(PREFIX, root);
+    }
+
+    static String pack(String prefix, JsonObject root) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (GZIPOutputStream gzip = new GZIPOutputStream(bytes)) {
             gzip.write(GSON.toJson(root).getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new IllegalStateException("Writing to memory failed", e);
         }
-        return PREFIX + Base64.getEncoder().encodeToString(bytes.toByteArray());
+        return prefix + Base64.getEncoder().encodeToString(bytes.toByteArray());
+    }
+
+    /**
+     * Reads the JSON object out of a code that has already been checked to start with {@code prefix}.
+     *
+     * @throws InvalidCodeException with the {@code keyPrefix} reason "too_long" or "damaged"
+     */
+    static JsonObject unpack(String code, String prefix, String keyPrefix, int maxCodeLength, int maxJsonBytes) throws InvalidCodeException {
+        if (code.length() > maxCodeLength) throw new InvalidCodeException(keyPrefix + "too_long");
+        try {
+            byte[] bytes = Base64.getDecoder().decode(code.substring(prefix.length()));
+            return JsonParser.parseString(readLimited(new GZIPInputStream(new ByteArrayInputStream(bytes)), maxJsonBytes)).getAsJsonObject();
+        } catch (Exception e) {
+            throw new InvalidCodeException(keyPrefix + "damaged");
+        }
+    }
+
+    // Chat apps can wrap long lines, so whitespace anywhere is ignored.
+    static String clean(String text) {
+        return text == null ? "" : text.replaceAll("\\s+", "");
     }
 
     /**
@@ -49,58 +73,50 @@ public final class HandPresetCode {
      * @throws InvalidCodeException with a message that can be shown to the player
      */
     public static UserHandPreset decode(String text) throws InvalidCodeException {
-        // Chat apps can wrap long lines, so whitespace anywhere is ignored.
-        String code = text == null ? "" : text.replaceAll("\\s+", "");
+        String code = clean(text);
         if (!code.startsWith(PREFIX)) {
-            throw new InvalidCodeException(code.matches("SM\\d+:.*") ? "newer" : "not_a_code");
+            if (code.startsWith(OverrideCode.PREFIX)) throw new InvalidCodeException(KEY + "override_code");
+            throw new InvalidCodeException(KEY + (code.matches("SM\\d+:.*") ? "newer" : "not_a_code"));
         }
-        if (code.length() > MAX_CODE_LENGTH) throw new InvalidCodeException("too_long");
-
-        JsonObject root;
-        try {
-            byte[] bytes = Base64.getDecoder().decode(code.substring(PREFIX.length()));
-            root = JsonParser.parseString(readLimited(new GZIPInputStream(new ByteArrayInputStream(bytes)))).getAsJsonObject();
-        } catch (Exception e) {
-            throw new InvalidCodeException("damaged");
-        }
+        JsonObject root = unpack(code, PREFIX, KEY, MAX_CODE_LENGTH, MAX_JSON_BYTES);
         UserHandPreset preset;
         try {
-            if (root.has(VERSION_KEY) && root.get(VERSION_KEY).getAsInt() > VERSION) throw new InvalidCodeException("newer");
+            if (root.has(VERSION_KEY) && root.get(VERSION_KEY).getAsInt() > VERSION) throw new InvalidCodeException(KEY + "newer");
             preset = GSON.fromJson(root, UserHandPreset.class);
         } catch (InvalidCodeException e) {
             throw e;
         } catch (Exception e) {
-            throw new InvalidCodeException("damaged");
+            throw new InvalidCodeException(KEY + "damaged");
         }
-        if (preset == null) throw new InvalidCodeException("damaged");
+        if (preset == null) throw new InvalidCodeException(KEY + "damaged");
         preset.repair();
         if (preset.name.isEmpty()) preset.name = Component.translatable(KEY + "unnamed").getString();
         return preset;
     }
 
-    private static String readLimited(InputStream in) throws IOException {
+    private static String readLimited(InputStream in, int maxBytes) throws IOException {
         try (in) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
             int read;
             while ((read = in.read(buffer)) > 0) {
                 out.write(buffer, 0, read);
-                if (out.size() > MAX_JSON_BYTES) throw new IOException("Too large");
+                if (out.size() > maxBytes) throw new IOException("Too large");
             }
             return out.toString(StandardCharsets.UTF_8);
         }
     }
 
     public static final class InvalidCodeException extends Exception {
-        private final String reason;
+        private final String key;
 
-        InvalidCodeException(String reason) {
-            super(reason);
-            this.reason = reason;
+        InvalidCodeException(String key) {
+            super(key);
+            this.key = key;
         }
 
         public Component message() {
-            return Component.translatable(KEY + reason);
+            return Component.translatable(key);
         }
     }
 }

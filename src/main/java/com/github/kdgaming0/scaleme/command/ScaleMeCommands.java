@@ -3,11 +3,15 @@ package com.github.kdgaming0.scaleme.command;
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.config.HandPresetCode;
 import com.github.kdgaming0.scaleme.config.HandSettings;
+import com.github.kdgaming0.scaleme.config.OverrideCode;
+import com.github.kdgaming0.scaleme.config.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.OverrideList;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.UserHandPreset;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.HandPreset;
 import com.github.kdgaming0.scaleme.util.HandPresets;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -20,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 //? if >=1.21.10
@@ -35,6 +40,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 public final class ScaleMeCommands {
     public static final String HIDE_HYPIXEL_NOTICE = "/scaleme hidehypixelnotice";
     private static final String NAME = "name";
+    private static final String INDEX = "index";
 
     private ScaleMeCommands() {
     }
@@ -57,12 +63,18 @@ public final class ScaleMeCommands {
         preset.then(literal("export").executes(ScaleMeCommands::exportPreset));
         preset.then(literal("import").executes(ScaleMeCommands::importPreset));
 
+        LiteralArgumentBuilder<FabricClientCommandSource> overrides = literal("overrides");
+        overrides.then(overrideCommands("items", OverrideCode.Kind.ITEMS));
+        overrides.then(overrideCommands("entities", OverrideCode.Kind.MOBS));
+        overrides.then(overrideCommands("players", OverrideCode.Kind.PLAYERS));
+
         //noinspection unused
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
                 literal("scaleme")
                         .executes(ScaleMeCommands::openMenu)
                         .then(literal("config").executes(ScaleMeCommands::openConfig))
                         .then(preset)
+                        .then(overrides)
                         //? if >=1.21.9
                         .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
         ));
@@ -155,6 +167,47 @@ public final class ScaleMeCommands {
         ScaleMeConfig.write(ScaleMe.MOD_ID);
         context.getSource().sendFeedback(Component.translatable("scaleme.preset.imported", kept.name)
                 .withStyle(ChatFormatting.GRAY));
+        return 1;
+    }
+
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> LiteralArgumentBuilder<FabricClientCommandSource> overrideCommands(
+            String name, OverrideCode.Kind<T, E> kind) {
+        return literal(name)
+                .then(literal("export")
+                        .executes(context -> exportOverrides(context, kind, 0))
+                        .then(argument(INDEX, IntegerArgumentType.integer(1))
+                                .executes(context -> exportOverrides(context, kind, IntegerArgumentType.getInteger(context, INDEX)))))
+                .then(literal("import").executes(context -> importOverrides(context, kind)));
+    }
+
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int exportOverrides(
+            CommandContext<FabricClientCommandSource> context, OverrideCode.Kind<T, E> kind, int index) {
+        List<T> all = kind.list().all();
+        if (all.isEmpty() || index > all.size()) {
+            context.getSource().sendError(all.isEmpty() ? Component.translatable("scaleme.overrides.none")
+                    : Component.translatable("scaleme.overrides.unknown", index, all.size()));
+            return 0;
+        }
+        List<T> exported = index == 0 ? all : List.of(all.get(index - 1));
+        Minecraft.getInstance().keyboardHandler.setClipboard(OverrideCode.encode(kind, exported));
+        context.getSource().sendFeedback(Component.translatable("scaleme.overrides.exported", exported.size())
+                .withStyle(ChatFormatting.GREEN));
+        return 1;
+    }
+
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int importOverrides(
+            CommandContext<FabricClientCommandSource> context, OverrideCode.Kind<T, E> kind) {
+        List<T> added;
+        try {
+            added = OverrideCode.decode(kind, Minecraft.getInstance().keyboardHandler.getClipboard());
+        } catch (HandPresetCode.InvalidCodeException e) {
+            context.getSource().sendError(Component.translatable("scaleme.overrides.import_failed", e.message()));
+            return 0;
+        }
+        int dropped = kind.list().addAll(added);
+        kind.list().save();
+        context.getSource().sendFeedback((dropped == 0 ? Component.translatable("scaleme.overrides.imported", added.size())
+                : Component.translatable("scaleme.overrides.imported.dropped", added.size(), dropped)).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 

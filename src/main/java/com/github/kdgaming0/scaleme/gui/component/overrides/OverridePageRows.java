@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
+import com.github.kdgaming0.scaleme.config.OverrideCode;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
@@ -96,10 +97,12 @@ public final class OverridePageRows {
      */
     public void addBottom() {
         EmptyComponent row = row();
-        add(row, button(text("delete"), rowWidth, "delete.tooltip", () -> {
+        int width = (rowWidth - ScaleMeStyle.GAP) / 2;
+        add(row, Rows.copyOneButton(width, OverrideCode.Kind.ITEMS, override, screen::refresh), 0, enabled);
+        add(row, button(text("delete"), rowWidth - width - ScaleMeStyle.GAP, "delete.tooltip", () -> {
             OverrideActions.delete(override);
             screen.showOverrideList();
-        }), 0, enabled);
+        }), width + ScaleMeStyle.GAP, enabled);
         list.addComponent(row);
     }
 

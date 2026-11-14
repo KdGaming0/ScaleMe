@@ -17,6 +17,7 @@ public final class MobOverrides {
     private static int countedRevision = -1;
     private static boolean anyEnabled;
     private static boolean anyNameEntry;
+    private static boolean anyHides;
 
     private MobOverrides() {
     }
@@ -50,15 +51,22 @@ public final class MobOverrides {
         return anyNameEntry;
     }
 
+    public static boolean anyHides() {
+        count();
+        return anyHides;
+    }
+
     private static void count() {
         List<MobOverride> all = all();
         if (countedRevision == revision()) return;
         countedRevision = revision();
         anyEnabled = false;
         anyNameEntry = false;
+        anyHides = false;
         for (MobOverride override : all) {
             if (!override.enabled) continue;
             anyEnabled = true;
+            if (override.visibility == OverrideVisibility.HIDE) anyHides = true;
             for (MobOverride.Entry entry : override.entries) {
                 if (entry.type == MobOverride.Type.NAME) {
                     anyNameEntry = true;
@@ -83,6 +91,7 @@ public final class MobOverrides {
     // Leave fields missing from a hand-edited file null.
     private static void fillMissing(MobOverride override) {
         if (override.name == null) override.name = "";
+        if (override.visibility != OverrideVisibility.HIDE) override.visibility = OverrideVisibility.DEFAULT;
         if (override.entries == null) override.entries = new ArrayList<>();
         override.entries.removeIf(entry -> entry == null || entry.type == null);
         override.entries.forEach(entry -> {

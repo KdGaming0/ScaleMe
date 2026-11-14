@@ -30,6 +30,9 @@ public abstract class AvatarRendererMixin {
             at = @At("TAIL")
     )
     private void scaleme$applyScale(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+        // Before 26.1 the player's renderer sets the score line itself, after the name tag is decided.
+        //? if <26.1
+        //if (state.nameTag == null && EntityScales.isNameTagTooFar(entity)) state.scoreText = null;
         float scale = EntityScales.modelScale(entity);
         if (scale == 1.0f) return;
 

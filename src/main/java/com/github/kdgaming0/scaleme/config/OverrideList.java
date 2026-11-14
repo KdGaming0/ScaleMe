@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.config;
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -71,6 +72,34 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
     public void restore(String snapshot) {
         overrides = GSON.fromJson(snapshot, listType);
         changed();
+    }
+
+    public String kind() {
+        return kind;
+    }
+
+    JsonElement toJson(List<T> list) {
+        return GSON.toJsonTree(list, listType);
+    }
+
+    List<T> fromJson(JsonElement json) {
+        List<T> list = GSON.fromJson(json, listType);
+        if (list == null) return new ArrayList<>();
+        list.removeIf(Objects::isNull);
+        list.forEach(fillMissing);
+        return list;
+    }
+
+    public int addAll(List<T> added) {
+        int dropped = 0;
+        for (T override : added) {
+            int before = override.entries().size();
+            override.entries().removeIf(entry -> ownerOf(entry, override) != null);
+            dropped += before - override.entries().size();
+            all().add(override);
+        }
+        changed();
+        return dropped;
     }
 
     public void save() {

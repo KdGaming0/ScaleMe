@@ -5,6 +5,7 @@ import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
+import com.github.kdgaming0.scaleme.config.OverrideCode;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverride.Entry;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
@@ -85,6 +86,7 @@ public final class PlayerOverrideRows {
         create.setTooltip(Tooltip.create(text("new.tooltip")));
         add(row, create, 0);
         list.addComponent(row);
+        Rows.addCodeRow(list, rowWidth, OverrideCode.Kind.PLAYERS, changed, true);
     }
 
     public static void addPage(SettingsList list, ScaleMeScreen screen, int rowWidth, PlayerOverride override) {
@@ -111,11 +113,20 @@ public final class PlayerOverrideRows {
         addSlider(list, screen, rowWidth, Setting.ofObject(override, "nameTagScale", KEY + "name_tag_scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
         addSlider(list, screen, rowWidth, Setting.ofObject(override, "heldItemScale", KEY + "held_item_scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
 
+        EmptyComponent visibilityRow = Rows.row(rowWidth);
+        add(visibilityRow, Rows.visibilityButton(rowWidth, () -> override.visibility, value -> override.visibility = value, true, () -> {
+            PlayerOverrides.changed();
+            screen.refresh();
+        }), 0);
+        list.addComponent(visibilityRow);
+
         EmptyComponent deleteRow = Rows.row(rowWidth);
-        add(deleteRow, button(text("delete"), rowWidth, "delete.tooltip", () -> {
+        int width = (rowWidth - gap) / 2;
+        add(deleteRow, Rows.copyOneButton(width, OverrideCode.Kind.PLAYERS, override, screen::refresh), 0);
+        add(deleteRow, button(text("delete"), rowWidth - width - gap, "delete.tooltip", () -> {
             PlayerOverrideActions.delete(override);
             screen.showOverrideList();
-        }), 0);
+        }), width + gap);
         list.addComponent(deleteRow);
     }
 
