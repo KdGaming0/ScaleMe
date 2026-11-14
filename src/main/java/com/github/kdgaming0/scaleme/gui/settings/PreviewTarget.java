@@ -23,6 +23,7 @@ public enum PreviewTarget {
     OFF_HAND,
     BOTH_HANDS,
     EMPTY_HAND,
+    HELD_ITEMS,
     CAMERA_DISTANCE,
     THIRD_PERSON_CROSSHAIR,
     OWN_NAME_TAG,

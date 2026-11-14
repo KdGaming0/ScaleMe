@@ -73,6 +73,8 @@ public class ScaleMeScreen extends AbstractScreen {
     private static final Component PRESET_ITEMS = Component.translatable("scaleme.screen.items.preset");
     private static final Component OWN_ITEMS = Component.translatable("scaleme.screen.items.own");
     private static final Component GIVE_OVERRIDE = Component.translatable("scaleme.screen.override.give");
+    private static final Component FIRST_PERSON_VIEW = Component.translatable("scaleme.screen.camera.first_person");
+    private static final Component THIRD_PERSON_VIEW = Component.translatable("scaleme.screen.view.third_person");
     private static final int OVERRIDE_BUTTON_WIDTH = 200;
     private static final int MOB_OVERRIDE_LINEUP_SIZE = 4;
     private static final int PLAYER_OVERRIDE_LINEUP_SIZE = 3;
@@ -83,6 +85,8 @@ public class ScaleMeScreen extends AbstractScreen {
     private final ScaleMeState state = ScaleMeState.session();
     private final HandPreview handPreview = new HandPreview();
     private final Map<LineupGroup, List<LineupSlot>> lineup;
+    private @Nullable List<LineupSlot> heldItemLineup;
+    private boolean viewSwitchPending;
     private final CameraType openedCamera;
     private final boolean openedHudHidden;
     private @Nullable SettingsList list;
@@ -160,6 +164,7 @@ public class ScaleMeScreen extends AbstractScreen {
                 else addLineup(frame);
             }
             case FIRST_PERSON -> addHandPreview(frame);
+            case HELD_ITEMS -> addHeldItemPreview(frame);
             case CAMERA -> addCameraPreview(frame);
         }
 
@@ -202,7 +207,6 @@ public class ScaleMeScreen extends AbstractScreen {
 
     private int panelWidth() {
         int wanted = Math.max(ScaleMeStyle.panelWidth(width), SettingsPanelComponent.minWidth(pages));
-        //noinspection MathClampMigration
         return Math.min(wanted, Math.max(ScaleMeStyle.panelWidth(width), width / 2));
     }
 
@@ -262,30 +266,70 @@ public class ScaleMeScreen extends AbstractScreen {
         return minecraft.level != null && minecraft.level.getDifficulty() == Difficulty.PEACEFUL ? PEACEFUL_MOBS : null;
     }
 
+    private PreviewButtonsComponent viewButtons(int top, boolean hanging, int x, int width) {
+        return new PreviewButtonsComponent(x, width, top, hanging)
+                .add(FIRST_PERSON_VIEW, () -> !state.heldItemView, () -> showHeldItemView(false))
+                .add(THIRD_PERSON_VIEW, () -> state.heldItemView, () -> showHeldItemView(true));
+    }
+
+    private void showHeldItemView(boolean shown) {
+        if (state.heldItemView == shown) return;
+        state.heldItemView = shown;
+        rebuild();
+    }
+
+    // The item source, the item picker and the override button, shared by the first- and third-person Hand previews.
+    private int addItemControls(Frame frame, int top) {
+        PreviewButtonsComponent source = new PreviewButtonsComponent(frame.x(), frame.width(), top, false)
+                .add(() -> Component.translatable("options.generic_value", ITEMS, state.presetItems ? PRESET_ITEMS : OWN_ITEMS),
+                        () -> false, () -> PreviewHeldItem.show(state.presetItems = !state.presetItems));
+        ItemPickerComponent items = new ItemPickerComponent(frame.x(), frame.width(), source.bottom() + ScaleMeStyle.GAP);
+        itemPicker = items;
+        addComponent(source);
+        addComponent(items);
+        int bottom = items.bottom() + ScaleMeStyle.GAP;
+        if (state.openOverride == null && ScaleMeConfig.customHandEnabled && !state.heldItemView) {
+            PreviewButtonsComponent override = overrideButton(frame, bottom);
+            addComponent(override);
+            bottom = override.bottom() + ScaleMeStyle.GAP;
+        }
+        return bottom;
+    }
+
+    private void addHeldItemPreview(Frame frame) {
+        if (heldItemLineup == null) heldItemLineup = LineupSlot.heldItems(minecraft);
+        else PlayerScales.previewOwner((Player) heldItemLineup.get(0).entity());
+        List<LineupSlot> slots = heldItemLineup;
+        PreviewButtonsComponent views = viewButtons(frame.y(), false, frame.x(), frame.width());
+        addComponent(views);
+        int lineupY = addItemControls(frame, views.bottom() + ScaleMeStyle.GAP);
+        addComponent(new LineupPreviewComponent(frame.x(), lineupY, frame.width(), frame.y() + frame.height() - lineupY,
+                () -> {
+                    Player self = minecraft.player;
+                    if (self != null) {
+                        ItemStack main = PreviewHeldItem.mainHand(self, self.getMainHandItem());
+                        ItemStack off = PreviewHeldItem.offHand(self, self.getOffhandItem());
+                        for (LineupSlot slot : slots) slot.hold(main, off);
+                    }
+                    return slots;
+                }, state::target));
+        addComponent(new HintComponent(frame.x(), lineupY + ScaleMeStyle.FRAME_EDGE, frame.width(),
+                () -> state.notice != null ? state.notice : peacefulMobsHint()));
+    }
+
     private void addHandPreview(Frame frame) {
-        PreviewButtonsComponent swings = new PreviewButtonsComponent(frame.x(), frame.width(), frame.inner().y(), true)
+        PreviewButtonsComponent views = viewButtons(frame.inner().y(), true, frame.x(), frame.width());
+        PreviewButtonsComponent swings = new PreviewButtonsComponent(frame.x(), frame.width(), views.bottom() + ScaleMeStyle.GAP, false)
                 .add(() -> Component.translatable("options.generic_value", AUTO_SWING,
                                 state.autoSwing ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF),
                         () -> false, () -> state.autoSwing = !state.autoSwing)
                 .add(SWING_MAIN, () -> false, () -> HandPreview.swing(InteractionHand.MAIN_HAND))
                 .add(SWING_OFF, () -> false, () -> HandPreview.swing(InteractionHand.OFF_HAND));
-        PreviewButtonsComponent source = new PreviewButtonsComponent(frame.x(), frame.width(),
-                swings.bottom() + ScaleMeStyle.GAP, false)
-                .add(() -> Component.translatable("options.generic_value", ITEMS, state.presetItems ? PRESET_ITEMS : OWN_ITEMS),
-                        () -> false, () -> PreviewHeldItem.show(state.presetItems = !state.presetItems));
-        ItemPickerComponent items = new ItemPickerComponent(frame.x(), frame.width(), source.bottom() + ScaleMeStyle.GAP);
-        itemPicker = items;
 
         addComponent(new PreviewFrameComponent(frame.x(), frame.y(), frame.width(), frame.height()));
+        addComponent(views);
         addComponent(swings);
-        addComponent(source);
-        addComponent(items);
-        int hintY = items.bottom() + ScaleMeStyle.GAP;
-        if (state.openOverride == null && ScaleMeConfig.customHandEnabled) {
-            PreviewButtonsComponent override = overrideButton(frame, hintY);
-            addComponent(override);
-            hintY = override.bottom() + ScaleMeStyle.GAP;
-        }
+        int hintY = addItemControls(frame, swings.bottom() + ScaleMeStyle.GAP);
         addComponent(new HintComponent(frame.x(), hintY, frame.width(),
                 () -> state.notice != null ? state.notice : HandPreview.hint(state.target())));
     }
@@ -316,6 +360,10 @@ public class ScaleMeScreen extends AbstractScreen {
     private void showViewPreview(@Nullable PreviewTarget hovered) {
         boolean entered = hovered != null && hovered != lastHovered;
         lastHovered = hovered;
+        if (entered && handPageShown()) {
+            Boolean held = heldItemViewFor(hovered);
+            if (held != null && held != state.heldItemView) viewSwitchPending = true;
+        }
         PreviewTarget target = mode() == Page.PreviewMode.CAMERA ? state.target() : PreviewTarget.NONE;
         //? if >=26.1
         ScreenOverlays.setPreview(overlayFor(target));
@@ -326,6 +374,20 @@ public class ScaleMeScreen extends AbstractScreen {
 
         CameraType camera = viewFor(target);
         if (camera != null) setCamera(camera);
+    }
+
+    private boolean handPageShown() {
+        Page.PreviewMode mode = mode();
+        return mode == Page.PreviewMode.FIRST_PERSON || mode == Page.PreviewMode.HELD_ITEMS;
+    }
+
+    // Third-person item rows show the lineup and first-person hand rows the hands; other rows leave the view as it is.
+    private static @Nullable Boolean heldItemViewFor(PreviewTarget target) {
+        return switch (target) {
+            case HELD_ITEMS, OWN_PLAYER, OTHER_PLAYER, NPC, HOSTILE_MOB -> true;
+            case MAIN_HAND, OFF_HAND, BOTH_HANDS, EMPTY_HAND -> false;
+            default -> null;
+        };
     }
 
     private @Nullable CameraType viewFor(PreviewTarget target) {
@@ -362,6 +424,11 @@ public class ScaleMeScreen extends AbstractScreen {
     @Override
     public void tick() {
         super.tick();
+        if (viewSwitchPending) {
+            viewSwitchPending = false;
+            Boolean held = heldItemViewFor(state.target());
+            if (held != null) showHeldItemView(held);
+        }
         if (state.autoSwing && mode() == Page.PreviewMode.FIRST_PERSON) handPreview.tick(state.target());
         if (state.openOverride != null && HandPreview.shownItem().isEmpty() != shownItemEmpty) rebuild();
     }
@@ -381,7 +448,7 @@ public class ScaleMeScreen extends AbstractScreen {
         if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
         int panelWidth = panelWidth();
         boolean overPreview = state.panelOnRight ? mouseX < width - panelWidth : mouseX >= panelWidth;
-        if (mode() != Page.PreviewMode.FIRST_PERSON || !overPreview || scrollY == 0.0D) return false;
+        if (!handPageShown() || !overPreview || scrollY == 0.0D) return false;
         int step = scrollY < 0.0D ? 1 : -1;
         if (itemPicker != null && itemPicker.isOverOffHandLine(mouseX, mouseY))
             PreviewHeldItem.showNextOffHandItem(step);
@@ -450,23 +517,26 @@ public class ScaleMeScreen extends AbstractScreen {
 
     private Page.PreviewMode mode() {
         ScaleMeState.OverrideView view = shownOverrideView();
-        return view != null && view != ScaleMeState.OverrideView.ITEMS ? Page.PreviewMode.LINEUP : page().mode();
+        if (view != null && view != ScaleMeState.OverrideView.ITEMS) return Page.PreviewMode.LINEUP;
+        Page.PreviewMode mode = page().mode();
+        return mode == Page.PreviewMode.FIRST_PERSON && state.heldItemView ? Page.PreviewMode.HELD_ITEMS : mode;
     }
 
     private void applyGameView() {
         Page.PreviewMode mode = mode();
-        setHudHidden(mode == Page.PreviewMode.LINEUP || openedHudHidden);
-        if (mode == Page.PreviewMode.FIRST_PERSON) PreviewHeldItem.show(state.presetItems);
+        boolean lineupShown = mode == Page.PreviewMode.LINEUP || mode == Page.PreviewMode.HELD_ITEMS;
+        setHudHidden(lineupShown || openedHudHidden);
+        if (mode == Page.PreviewMode.FIRST_PERSON || mode == Page.PreviewMode.HELD_ITEMS) PreviewHeldItem.show(state.presetItems);
         else PreviewHeldItem.clear();
         HandOverrides.setEdited(shownOverrideView() == ScaleMeState.OverrideView.ITEMS ? state.openOverride : null);
-        if (mode == Page.PreviewMode.LINEUP) {
+        if (lineupShown) {
             PreviewViewport.clear();
         } else {
             Frame inner = previewFrame().inner();
             PreviewViewport.set(width, inner.x(), inner.width(), inner.y(), inner.height());
         }
         minecraft.options.setCameraType(switch (mode) {
-            case LINEUP -> openedCamera;
+            case LINEUP, HELD_ITEMS -> openedCamera;
             case FIRST_PERSON -> CameraType.FIRST_PERSON;
             case CAMERA -> state.viewCamera;
         });

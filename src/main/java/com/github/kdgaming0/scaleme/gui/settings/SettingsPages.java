@@ -114,7 +114,17 @@ public final class SettingsPages {
                 .visibleWhen(() -> !HandOverrides.editedSettings().offHandSamePosition, offHand -> offHand
                         .setting("offItemSize", OFF_HAND)
                         .group("position", OFF_HAND, "offItem", "X", "Y", "Z")
-                        .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"));
+                        .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"))
+
+                .header("third_person_items")
+                .setting("splitHeldItemSize", HELD_ITEMS)
+                .visibleWhen(() -> !HandOverrides.editedSettings().splitHeldItemSize, size -> size
+                        .setting("heldItemSize", HELD_ITEMS))
+                .visibleWhen(() -> HandOverrides.editedSettings().splitHeldItemSize, size -> size
+                        .setting("ownerHeldItemSize", OWN_PLAYER)
+                        .setting("othersHeldItemSize", OTHER_PLAYER)
+                        .setting("npcHeldItemSize", NPC)
+                        .setting("mobHeldItemSize", HOSTILE_MOB));
     }
 
     private static void animationRows(Page.Builder rows) {

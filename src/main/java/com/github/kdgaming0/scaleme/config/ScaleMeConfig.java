@@ -234,6 +234,38 @@ public class ScaleMeConfig extends MidnightConfig {
     public static float offItemRoll = 0.0f;
 
     @Comment(category = HAND, centered = true)
+    public static Comment thirdPersonItems;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean splitHeldItemSize = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float heldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float ownerHeldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float othersHeldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float npcHeldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float mobHeldItemSize = 1.0f;
+
+    @Comment(category = HAND, centered = true)
     public static Comment emptyHand;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)

@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.config;
 
 import com.google.gson.reflect.TypeToken;
+import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,6 +88,7 @@ public final class MobOverrides {
         override.entries.forEach(entry -> {
             if (entry.value == null) entry.value = "";
         });
-        override.scale = Float.isNaN(override.scale) ? 1.0f : Math.max(0.1f, Math.min(5.0f, override.scale));
+        override.scale = Float.isNaN(override.scale) ? 1.0f : Mth.clamp(override.scale, 0.1f, 5.0f);
+        override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
     }
 }

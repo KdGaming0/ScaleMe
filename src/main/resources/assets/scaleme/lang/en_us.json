@@ -20,6 +20,7 @@
   "scaleme.screen.section.main_hand": "Main Hand",
   "scaleme.screen.section.off_hand": "Off-Hand",
   "scaleme.screen.section.empty_hand": "Empty Hand",
+  "scaleme.screen.section.third_person_items": "Third-Person Items",
   "scaleme.screen.section.main_hand_animation": "Main Hand Animation",
   "scaleme.screen.section.off_hand_animation": "Off-Hand Animation",
   "scaleme.screen.section.camera": "View",
@@ -73,6 +74,7 @@
   "scaleme.screen.camera.first_person": "First Person",
   "scaleme.screen.camera.third_person_back": "Back View",
   "scaleme.screen.camera.third_person_front": "Front View",
+  "scaleme.screen.view.third_person": "Third Person",
   "scaleme.hypixel.limited": "Scale Me: Some of your settings have been limited here to keep things fair.",
   "scaleme.hypixel.hide": "[Don't show again]",
   "scaleme.hypixel.hidden": "Scale Me: This message won't show again. You can turn it back on in the mod settings.",
@@ -181,7 +183,7 @@
   "scaleme.midnightconfig.handGeneral": "§f§o────── General ──────",
 
   "scaleme.midnightconfig.customHandEnabled": "Custom Hand",
-  "scaleme.midnightconfig.customHandEnabled.tooltip": "Master switch for all first-person hand settings.",
+  "scaleme.midnightconfig.customHandEnabled.tooltip": "Master switch for all hand settings.",
 
   "scaleme.midnightconfig.hideOffHandItem": "Hide Off-Hand Item",
   "scaleme.midnightconfig.hideOffHandItem.tooltip": "Hides the item in your off hand in first person.\nIt still shows while you use it, such as when blocking with a shield or eating.\nWorks without Custom Hand.",
@@ -216,6 +218,26 @@
   "scaleme.midnightconfig.offItemPitch": "Off-Hand Pitch",
   "scaleme.midnightconfig.offItemYaw": "Off-Hand Yaw",
   "scaleme.midnightconfig.offItemRoll": "Off-Hand Roll",
+
+  "scaleme.midnightconfig.thirdPersonItems": "§f§o────── Third-Person Items ──────",
+
+  "scaleme.midnightconfig.splitHeldItemSize": "Separate Held Item Sizes",
+  "scaleme.midnightconfig.splitHeldItemSize.tooltip": "Gives your items, other players', NPCs' and mobs' their own slider.",
+
+  "scaleme.midnightconfig.heldItemSize": "Held Item Size",
+  "scaleme.midnightconfig.heldItemSize.tooltip": "How big items in hands appear in third person, compared to the hand. First person is not changed.\nOther players', NPCs' and mobs' items are not changed in Hypixel minigames and dungeons.",
+
+  "scaleme.midnightconfig.ownerHeldItemSize": "Your Held Item Size",
+  "scaleme.midnightconfig.ownerHeldItemSize.tooltip": "How big the items in your hands appear in third person.",
+
+  "scaleme.midnightconfig.othersHeldItemSize": "Other Players' Held Item Size",
+  "scaleme.midnightconfig.othersHeldItemSize.tooltip": "How big the items in other players' hands appear.",
+
+  "scaleme.midnightconfig.npcHeldItemSize": "NPCs' Held Item Size",
+  "scaleme.midnightconfig.npcHeldItemSize.tooltip": "How big the items in NPCs' hands appear.",
+
+  "scaleme.midnightconfig.mobHeldItemSize": "Mobs' Held Item Size",
+  "scaleme.midnightconfig.mobHeldItemSize.tooltip": "How big the items in mobs' hands appear.",
 
   "scaleme.midnightconfig.emptyHand": "§f§o────── Empty Hand ──────",
 
@@ -438,7 +460,9 @@
   "scaleme.screen.mob_override.entry.regex.tooltip": "Matches mobs whose name or floating text fits this regular expression. Capital letters and colours don't matter.",
   "scaleme.screen.mob_override.size": "Size",
   "scaleme.screen.mob_override.scale": "Mob Scale",
-  "scaleme.screen.mob_override.scale.tooltip": "How big the mobs this override applies to appear. Not used in Hypixel minigames and dungeons.",
+  "scaleme.screen.mob_override.scale.tooltip": "How big the mobs this override applies to appear.",
+  "scaleme.screen.mob_override.held_item_scale": "Held Item Size",
+  "scaleme.screen.mob_override.held_item_scale.tooltip": "How big the items in their hands appear, in place of the Held Item Size on the Hand page. Needs Custom Hand.",
   "scaleme.screen.mob_override.delete": "Delete Override",
   "scaleme.screen.mob_override.summary": "Applies to:",
   "scaleme.screen.mob_override.summary.empty": "Doesn't apply to any mob yet.",
@@ -470,6 +494,8 @@
   "scaleme.screen.player_override.scale.tooltip": "How big the players this override applies to appear. Follows the same Hypixel limits as Other Players' Scale and NPC Scale.",
   "scaleme.screen.player_override.name_tag_scale": "Name Tag Scale",
   "scaleme.screen.player_override.name_tag_scale.tooltip": "How big their name tags are. Not used in Hypixel minigames, or for NPCs in dungeons.",
+  "scaleme.screen.player_override.held_item_scale": "Held Item Size",
+  "scaleme.screen.player_override.held_item_scale.tooltip": "How big the items in their hands appear in third person, in place of the Held Item Size on the Hand page. Needs Custom Hand, and follows the same Hypixel limits.",
   "scaleme.screen.player_override.delete": "Delete Override",
   "scaleme.screen.player_override.summary": "Applies to:",
   "scaleme.screen.player_override.summary.empty": "Doesn't apply to anyone yet.",

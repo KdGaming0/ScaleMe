@@ -3,11 +3,13 @@ package com.github.kdgaming0.scaleme.util;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
+import com.github.kdgaming0.scaleme.duck.HeldItemFactsHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
@@ -62,6 +64,21 @@ public final class HandOverrides {
 
     public static ItemOverride overrideFor(ItemStack stack) {
         return stack.isEmpty() ? null : facts(stack).enabled;
+    }
+
+    public static ItemOverride heldOverride(LivingEntity holder, int slot, ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        if (edited != null) return edited;
+        if (ItemOverrides.all().isEmpty()) return null;
+        HeldItemFactsHolder.Facts facts = ((HeldItemFactsHolder) holder).scaleme$heldItemFacts(slot);
+        int bucket = (holder.tickCount + holder.getId()) >> 2;
+        if (facts.stack != stack || facts.bucket != bucket || facts.revision != ItemOverrides.revision()) {
+            facts.stack = stack;
+            facts.bucket = bucket;
+            facts.revision = ItemOverrides.revision();
+            facts.override = new ItemFacts(stack, 0L).enabled;
+        }
+        return facts.override;
     }
 
     public static ItemOverride anyOverrideFor(ItemStack stack) {

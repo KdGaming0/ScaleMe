@@ -27,7 +27,12 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
         /**
          * The real camera, switchable between first and third person.
          */
-        CAMERA
+        CAMERA,
+        /**
+         * Players and a mob holding the preview items in third person. A page never declares it: the menu shows it in
+         * place of FIRST_PERSON while the third-person view is chosen.
+         */
+        HELD_ITEMS
     }
 
     /**

@@ -17,6 +17,8 @@ public final class PlayerOverride implements OverrideList.Listed<PlayerOverride.
     public float scale = 1.0f;
     @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 5.0f)
     public float nameTagScale = 1.0f;
+    @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 3.0f)
+    public float heldItemScale = 1.0f;
 
     public PlayerOverride() {
     }

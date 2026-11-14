@@ -6,6 +6,7 @@ import com.github.kdgaming0.scaleme.duck.MobFactsHolder;
 import com.github.kdgaming0.scaleme.duck.PlayerFactsHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 
@@ -24,6 +25,7 @@ import java.util.regex.Pattern;
 public final class PlayerScales {
     private static final int LABEL_EXPIRY_TICKS = 20;
     private static final Map<Player, Preview> PREVIEW = new IdentityHashMap<>();
+    private static Player ownerPreview;
 
     private PlayerScales() {
     }
@@ -69,6 +71,15 @@ public final class PlayerScales {
 
     public static void clearPreview() {
         PREVIEW.clear();
+        ownerPreview = null;
+    }
+
+    public static void previewOwner(Player player) {
+        ownerPreview = player;
+    }
+
+    public static boolean isOwnerPreview(Entity entity) {
+        return entity == ownerPreview;
     }
 
     private static PlayerOverride first(Player player, PlayerFactsHolder.Facts facts) {

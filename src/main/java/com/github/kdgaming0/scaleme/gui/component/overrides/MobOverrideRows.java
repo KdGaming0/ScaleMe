@@ -135,6 +135,12 @@ public final class MobOverrideRows {
         add(scaleRow, new ResetWidget(List.of(scale), true, screen::commit), contentWidth + gap, true);
         list.addComponent(scaleRow);
 
+        Setting heldItemScale = Setting.ofObject(override, "heldItemScale", KEY + "held_item_scale", 1.0F, PreviewTarget.MOB_OVERRIDE);
+        EmptyComponent heldItemRow = Rows.row(rowWidth);
+        add(heldItemRow, new SliderWidget(contentWidth, heldItemScale, null, screen::commit), 0, true);
+        add(heldItemRow, new ResetWidget(List.of(heldItemScale), true, screen::commit), contentWidth + gap, true);
+        list.addComponent(heldItemRow);
+
         EmptyComponent deleteRow = Rows.row(rowWidth);
         add(deleteRow, button(text("delete"), rowWidth, "delete.tooltip", () -> {
             MobOverrideActions.delete(override);

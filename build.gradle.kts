@@ -15,7 +15,7 @@ val requiredJava: JavaVersion = when {
 }
 
 val excludedMixins = buildList {
-    if (sc.current.parsed < "1.21.2") addAll(listOf("ArmorStandRendererMixin", "EntityRenderStateMixin"))
+    if (sc.current.parsed < "1.21.2") addAll(listOf("ArmedEntityRenderStateMixin", "ArmorStandRendererMixin", "EntityRenderStateMixin"))
     if (sc.current.parsed < "26.1") add("ProjectionMixin")
     if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1") add("CachedPerspectiveProjectionMatrixBufferMixin")
     if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "WindowMixin"))

@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.PlayerScales;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -11,6 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 // The entity type constants moved to EntityTypes in 26.2.
 //? if >=26.2
@@ -84,6 +87,32 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
                 item(level, Items.IRON_SWORD, nextId),
                 item(level, Items.GRASS_BLOCK, nextId)));
         return groups;
+    }
+
+    public static List<LineupSlot> heldItems(Minecraft minecraft) {
+        ClientLevel level = Objects.requireNonNull(minecraft.level);
+        Player self = Objects.requireNonNull(minecraft.player);
+        int[] nextId = {FIRST_ID - 3000};
+        RemotePlayer you = withId(new RemotePlayer(level, self.getGameProfile()), nextId);
+        RemotePlayer other = withId(new RemotePlayer(level, new GameProfile(uuidWithVersion(4), "Steve")), nextId);
+        RemotePlayer npc = withId(new RemotePlayer(level, new GameProfile(uuidWithVersion(NPC_UUID_VERSION), "NPC")), nextId);
+        PlayerScales.previewOwner(you);
+
+        List<LineupSlot> slots = new ArrayList<>();
+        slots.add(new LineupSlot(you, label("you"), self.getDisplayName(), PreviewTarget.OWN_PLAYER));
+        slots.add(new LineupSlot(other, label("other_player"), other.getDisplayName(), PreviewTarget.OTHER_PLAYER));
+        slots.add(new LineupSlot(npc, label("npc"), npc.getDisplayName(), PreviewTarget.NPC));
+        //? if >=26.2 {
+        mob(slots, level, EntityTypes.ZOMBIE, "mob", PreviewTarget.HOSTILE_MOB, nextId);
+        //?} else
+        //mob(slots, level, EntityType.ZOMBIE, "mob", PreviewTarget.HOSTILE_MOB, nextId);
+        return List.copyOf(slots);
+    }
+
+    public void hold(ItemStack mainHand, ItemStack offHand) {
+        if (!(entity instanceof LivingEntity living)) return;
+        if (living.getMainHandItem() != mainHand) living.setItemSlot(EquipmentSlot.MAINHAND, mainHand);
+        if (living.getOffhandItem() != offHand) living.setItemSlot(EquipmentSlot.OFFHAND, offHand);
     }
 
     public static List<LineupSlot> forTypes(Minecraft minecraft, List<EntityType<?>> types, int limit) {

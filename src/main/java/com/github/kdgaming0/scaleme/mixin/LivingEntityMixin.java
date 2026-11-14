@@ -1,11 +1,13 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.duck.HeldItemFactsHolder;
 import com.github.kdgaming0.scaleme.util.HandAnimations;
 import com.github.kdgaming0.scaleme.util.SwingTiming;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=26.3 {
@@ -21,7 +23,17 @@ import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 *///?}
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin {
+public abstract class LivingEntityMixin implements HeldItemFactsHolder {
+    @Unique
+    private HeldItemFactsHolder.Facts[] scaleme$heldItemFacts;
+
+    @Override
+    public HeldItemFactsHolder.Facts scaleme$heldItemFacts(int slot) {
+        if (scaleme$heldItemFacts == null) {
+            scaleme$heldItemFacts = new HeldItemFactsHolder.Facts[]{new HeldItemFactsHolder.Facts(), new HeldItemFactsHolder.Facts()};
+        }
+        return scaleme$heldItemFacts[slot];
+    }
 
     //? if >=26.3 {
     @WrapOperation(

@@ -21,6 +21,7 @@ public final class ScaleMeState {
     public LineupGroup lineupGroup = LineupGroup.PLAYERS;
     public boolean autoSwing = true;
     public boolean presetItems = true;
+    public boolean heldItemView;
     public ItemOverride openOverride;
     public OverrideView overrideView = OverrideView.ITEMS;
     public MobOverride openMobOverride;

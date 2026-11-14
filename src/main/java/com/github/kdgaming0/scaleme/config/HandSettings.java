@@ -29,6 +29,13 @@ public final class HandSettings {
     public float offItemYaw = 0.0f;
     public float offItemRoll = 0.0f;
 
+    public boolean splitHeldItemSize = false;
+    public float heldItemSize = 1.0f;
+    public float ownerHeldItemSize = 1.0f;
+    public float othersHeldItemSize = 1.0f;
+    public float npcHeldItemSize = 1.0f;
+    public float mobHeldItemSize = 1.0f;
+
     public int mainEquipAnimation = 100;
     public boolean lowerOnAttackCooldown = true;
     public boolean mainLowerAfterUse = true;

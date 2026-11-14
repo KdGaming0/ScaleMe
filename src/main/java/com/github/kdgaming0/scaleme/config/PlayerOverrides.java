@@ -72,6 +72,7 @@ public final class PlayerOverrides {
         });
         override.scale = clamp(override.scale);
         override.nameTagScale = clamp(override.nameTagScale);
+        override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
     }
 
     private static float clamp(float scale) {

@@ -1,15 +1,23 @@
 package com.github.kdgaming0.scaleme.util;
 
+import com.github.kdgaming0.scaleme.config.HandSettings;
+import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.MobOverride;
+import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,6 +33,11 @@ public final class EntityScales {
     private EntityScales() {
     }
 
+    // Your player, or the menu's stand-in for you.
+    private static boolean isOwner(Entity entity) {
+        return entity == Minecraft.getInstance().player || PlayerScales.isOwnerPreview(entity);
+    }
+
     public static boolean isNpc(Player player) {
         return player.getUUID().version() != 4;
     }
@@ -36,7 +49,7 @@ public final class EntityScales {
     }
 
     public static float modelScale(Entity entity) {
-        if (entity == Minecraft.getInstance().player) return ScaleMeConfig.ownerScale;
+        if (isOwner(entity)) return ScaleMeConfig.ownerScale;
         if (entity instanceof Player player) {
             if (isResizableNpc(player)) return npcScale(player);
             return isNpc(player) ? 1.0F : othersScale(PlayerScales.modelScale(player, ScaleMeConfig.othersScale));
@@ -81,6 +94,87 @@ public final class EntityScales {
             case DUNGEON -> Math.min(configured, 1.0F);
             default -> configured;
         };
+    }
+
+    /**
+     * How big an item held in third person is drawn, relative to the hand. A player or mob override's size wins, then
+     * the item override for that item, then the main Hand settings.
+     */
+    public static float heldItemScale(LivingEntity holder, int slot, ItemStack stack) {
+        if (!ScaleMeConfig.customHandEnabled || stack.isEmpty() || holder instanceof ArmorStand) return 1.0F;
+        if (isOwner(holder)) return heldItemSize(holder, slot, stack, Holder.OWNER);
+
+        if (holder instanceof Player player) {
+            if (isResizableNpc(player)) {
+                if (HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON) return 1.0F;
+                PlayerOverride override = PlayerScales.overrideFor(player);
+                return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.NPC);
+            }
+            if (isNpc(player)) return 1.0F;
+            PlayerOverride override = PlayerScales.overrideFor(player);
+            return othersScale(override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.OTHERS));
+        }
+
+        if (holder instanceof Mob mob) {
+            if (isLimitedZone()) return 1.0F;
+            MobOverride override = MobScales.overrideFor(mob);
+            return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.MOB);
+        }
+        return 1.0F;
+    }
+
+    private enum Holder { OWNER, OTHERS, NPC, MOB }
+
+    private static final double HELD_ITEM_REACH = 0.75D;
+
+    public static double heldItemReach(LivingEntity holder) {
+        return HELD_ITEM_REACH * modelScale(holder) * Math.max(0.0D, largestHeldItemScale(holder) - 1.0D);
+    }
+
+    private static float largestHeldItemScale(LivingEntity holder) {
+        if (!ScaleMeConfig.customHandEnabled) return 1.0F;
+        boolean rightHanded = holder.getMainArm() == HumanoidArm.RIGHT;
+        ItemStack right = rightHanded ? holder.getMainHandItem() : holder.getOffhandItem();
+        ItemStack left = rightHanded ? holder.getOffhandItem() : holder.getMainHandItem();
+        return Math.max(heldItemScale(holder, 0, right), heldItemScale(holder, 1, left));
+    }
+
+    private static float heldItemSize(LivingEntity holder, int slot, ItemStack stack, Holder kind) {
+        ItemOverride override = HandOverrides.heldOverride(holder, slot, stack);
+        if (override != null) {
+            HandSettings settings = override.settings;
+            if (!settings.splitHeldItemSize) return settings.heldItemSize;
+            return switch (kind) {
+                case OWNER -> settings.ownerHeldItemSize;
+                case OTHERS -> settings.othersHeldItemSize;
+                case NPC -> settings.npcHeldItemSize;
+                case MOB -> settings.mobHeldItemSize;
+            };
+        }
+        if (!ScaleMeConfig.splitHeldItemSize) return ScaleMeConfig.heldItemSize;
+        return switch (kind) {
+            case OWNER -> ScaleMeConfig.ownerHeldItemSize;
+            case OTHERS -> ScaleMeConfig.othersHeldItemSize;
+            case NPC -> ScaleMeConfig.npcHeldItemSize;
+            case MOB -> ScaleMeConfig.mobHeldItemSize;
+        };
+    }
+
+    // Whether a held item size other than your own is set, before Hypixel limits.
+    private static boolean changesOthersHeldItems() {
+        if (!ScaleMeConfig.customHandEnabled) return false;
+        if (changesOthersHeldItems(ScaleMeConfig.splitHeldItemSize, ScaleMeConfig.heldItemSize,
+                ScaleMeConfig.othersHeldItemSize, ScaleMeConfig.npcHeldItemSize, ScaleMeConfig.mobHeldItemSize)) return true;
+        for (ItemOverride override : ItemOverrides.all()) {
+            HandSettings settings = override.settings;
+            if (override.enabled && changesOthersHeldItems(settings.splitHeldItemSize, settings.heldItemSize,
+                    settings.othersHeldItemSize, settings.npcHeldItemSize, settings.mobHeldItemSize)) return true;
+        }
+        return false;
+    }
+
+    private static boolean changesOthersHeldItems(boolean split, float all, float others, float npc, float mob) {
+        return split ? others != 1.0F || npc != 1.0F || mob != 1.0F : all != 1.0F;
     }
 
     public static float npcScale() {
@@ -172,6 +266,7 @@ public final class EntityScales {
                 || isLimitedZone() && PlayerOverrides.anyEnabled()
                 || droppedItemScale() != ScaleMeConfig.droppedItemScale
                 || isLimitedZone() && MobScales.configured()
+                || isLimitedZone() && changesOthersHeldItems()
                 || ThirdPersonCamera.isLimited()
                 || ScreenOverlays.isLimited()
                 || hasLimitedNameTags();
@@ -244,7 +339,9 @@ public final class EntityScales {
 
         if (entity instanceof Player || entity instanceof Mob) {
             double extra = Math.max(0.0D, modelScale(entity) - 1.0D);
-            return grow(box, Math.max(entity.getBbWidth() * 0.5D * extra, tagHalfWidth), entity.getBbHeight() * extra + tagScale);
+            double heldReach = heldItemReach((LivingEntity) entity);
+            return grow(box, Math.max(Math.max(entity.getBbWidth() * 0.5D * extra, heldReach), tagHalfWidth),
+                    Math.max(entity.getBbHeight() * extra, heldReach) + tagScale);
         }
 
         return grow(box, tagHalfWidth, tagScale);

@@ -27,6 +27,7 @@ import net.minecraft.util.Util;
 //import net.minecraft.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -167,7 +168,7 @@ public class LineupPreviewComponent extends AbstractComponent {
     private static float heightOf(LineupSlot slot, EntityRenderState state) {
         Entity entity = slot.entity();
         Float scale = slot.modelScale();
-        float body = normalHeight(slot, state) * (scale == null ? 1.0F : scale);
+        float body = normalHeight(slot, state) * (scale == null ? 1.0F : scale) + heldItemReach(entity);
         Vec3 tag = state.nameTagAttachment;
         if (tag == null) return body;
         return Math.max(body, (float) tag.y + TAG_REACH * EntityScales.nameTagScale(entity));
@@ -175,7 +176,12 @@ public class LineupPreviewComponent extends AbstractComponent {
 
     private static float widthOf(LineupSlot slot) {
         Float scale = slot.modelScale();
-        return slot.entity().getBbWidth() * (scale == null ? 1.0F : scale);
+        return slot.entity().getBbWidth() * (scale == null ? 1.0F : scale) + 2.0F * heldItemReach(slot.entity());
+    }
+
+    // Large held items stick out past the body, so the lineup zooms out to keep them in their frame.
+    private static float heldItemReach(Entity entity) {
+        return entity instanceof LivingEntity living ? (float) EntityScales.heldItemReach(living) : 0.0F;
     }
 
     // Reference line for the size of the entity at scale 1

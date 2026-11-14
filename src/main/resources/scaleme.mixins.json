@@ -11,6 +11,7 @@
     "defaultRequire": 1
   },
   "client": [
+    "ArmedEntityRenderStateMixin",
     "ArmorStandRendererMixin",
     "AvatarRendererMixin",
     "CachedPerspectiveProjectionMatrixBufferMixin",
@@ -26,12 +27,14 @@
     "GameRendererMixin",
     "GuiGraphicsExtractorMixin",
     "HudMixin",
+    "ItemInHandLayerMixin",
     "ItemEntityRendererMixin",
     "LeashRendererMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
     "MidnightConfigAccessor",
     "MidnightConfigScreenMixin",
+    "PlayerItemInHandLayerMixin",
     "ProjectionMixin",
     "ScreenEffectRendererMixin",
     "SubmitNodeCollectionMixin",

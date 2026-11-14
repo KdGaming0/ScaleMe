@@ -109,6 +109,7 @@ public final class PlayerOverrideRows {
         list.addComponent(new SectionHeaderComponent(rowWidth, text("size"), true));
         addSlider(list, screen, rowWidth, Setting.ofObject(override, "scale", KEY + "scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
         addSlider(list, screen, rowWidth, Setting.ofObject(override, "nameTagScale", KEY + "name_tag_scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
+        addSlider(list, screen, rowWidth, Setting.ofObject(override, "heldItemScale", KEY + "held_item_scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
 
         EmptyComponent deleteRow = Rows.row(rowWidth);
         add(deleteRow, button(text("delete"), rowWidth, "delete.tooltip", () -> {
