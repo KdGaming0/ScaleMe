@@ -19,6 +19,8 @@ public enum PreviewTarget {
     PLAYER_OVERRIDE,
     ARMOR_STAND,
     ITEM,
+    ITEM_BOBBING,
+    OTHER_ENTITY,
     MAIN_HAND,
     OFF_HAND,
     BOTH_HANDS,
@@ -36,7 +38,7 @@ public enum PreviewTarget {
     TOTEM_ANIMATION;
 
     public boolean highlights(PreviewTarget slot) {
-        return this == slot || this == ALL;
+        return this == slot || this == ALL || this == ITEM_BOBBING && slot == ITEM;
     }
 }
 //?}

@@ -47,15 +47,12 @@ public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         extractDefaultSprite(graphics);
         Component value;
-        int color = ScaleMeStyle.ACCENT;
         if (setting.value() instanceof Enum<?> choice) {
             value = setting.enumText(choice);
-        } else if ((boolean) setting.value()) {
-            value = CommonComponents.OPTION_ON;
         } else {
-            value = CommonComponents.OPTION_OFF;
-            color = ScaleMeStyle.VALUE_OFF;
+            value = (boolean) setting.value() ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
         }
+        int color = setting.isDefault() ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
         SettingWidget.drawLabelAndValue(graphics, this, getMessage().getString(), value.getString(), color);
     }
 }

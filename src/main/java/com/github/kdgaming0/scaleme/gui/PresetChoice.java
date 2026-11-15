@@ -9,27 +9,54 @@ import com.github.kdgaming0.scaleme.config.UserHandPreset;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HandPreset;
+import com.github.kdgaming0.scaleme.util.HandPresets;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class PresetChoice {
     private static final String KEY = "scaleme.screen.preset.";
+    private static final Gson GSON = new Gson();
 
     public boolean open;
     public Action action = Action.NONE;
     public String draftName = "";
     public @Nullable AbstractWidget nameBox;
     private boolean focusNameBox;
+    private boolean captionShown;
+    private int nameCursor = -1;
     private @Nullable HandPreset loaded;
     private @Nullable Saved before;
-    private @Nullable Component actionHint;
 
     public @Nullable HandPreset loaded() {
         if (loaded instanceof UserHandPreset own && !UserHandPresets.all().contains(own))
             loaded = UserHandPresets.find(own.name);
         return loaded;
+    }
+
+    /**
+     * The preset the settings being edited are the same as: the one just loaded, or else the first preset, ready-made
+     * before your own, that they happen to match. Null when they match none.
+     */
+    public @Nullable HandPreset matching() {
+        HandPreset loaded = loaded();
+        if (loaded != null) return loaded;
+        ItemOverride override = HandOverrides.edited();
+        JsonElement current = GSON.toJsonTree(override != null ? override.settings : new HandSettings().loadFromConfig());
+        List<HandPreset> presets = new ArrayList<>(List.of(HandPresets.values()));
+        presets.addAll(UserHandPresets.all());
+        for (HandPreset preset : presets) {
+            // An override's page loads only the hand settings, so the hand view only counts for the main settings.
+            if ((override != null || preset.viewMatchesConfig()) && current.equals(GSON.toJsonTree(preset.build()))) return preset;
+        }
+        return null;
     }
 
     public void load(HandPreset preset) {
@@ -56,6 +83,37 @@ public final class PresetChoice {
         return wanted;
     }
 
+    /**
+     * Records whether the name row was built with room for {@link #actionHint()}.
+     */
+    public void captionBuilt(boolean shown) {
+        captionShown = shown;
+    }
+
+    /**
+     * True when the hint came or went while typing, so the name row needs rebuilding to give it room or take it back.
+     */
+    public boolean captionOutdated() {
+        return nameBox != null && (actionHint() != null) != captionShown;
+    }
+
+    /**
+     * Keeps the name box focused, with its cursor where it is, through the next rebuild.
+     */
+    public void keepTyping() {
+        focusNameBox = true;
+        if (nameBox instanceof EditBox box) nameCursor = box.getCursorPosition();
+    }
+
+    /**
+     * The cursor position {@link #keepTyping()} kept, or -1.
+     */
+    public int takeCursor() {
+        int cursor = nameCursor;
+        nameCursor = -1;
+        return cursor;
+    }
+
     public void close() {
         open = false;
         startAction(Action.NONE);
@@ -65,19 +123,23 @@ public final class PresetChoice {
     public void startAction(Action next) {
         action = next;
         focusNameBox = next == Action.SAVE || next == Action.EXPORT;
-        draftName = next == Action.EXPORT && loaded() instanceof UserHandPreset own ? own.name : "";
-        nameTaken(draftName);
+        draftName = next == Action.EXPORT && matching() instanceof UserHandPreset own ? own.name : "";
     }
 
-    public boolean nameTaken(String name) {
-        UserHandPreset existing = action == Action.SAVE ? UserHandPresets.find(name) : null;
-        Component hint = existing != null ? Component.translatable(KEY + "name_taken", existing.name)
-                : action == Action.EXPORT ? Component.translatable(KEY + "export_hint") : null;
-        ScaleMeState state = ScaleMeState.session();
-        if (state.notice == actionHint) state.notice = null;
-        actionHint = hint;
-        if (hint != null) state.notice = hint;
-        return existing != null;
+    /**
+     * The own preset that saving under the draft name would replace; null when it replaces none.
+     */
+    public @Nullable UserHandPreset replaced() {
+        return action == Action.SAVE ? UserHandPresets.find(draftName) : null;
+    }
+
+    /**
+     * The line shown above the name box; null when there is none.
+     */
+    public @Nullable Component actionHint() {
+        UserHandPreset replaced = replaced();
+        if (replaced != null) return Component.translatable(KEY + "name_taken", replaced.name);
+        return action == Action.EXPORT ? Component.translatable(KEY + "export_hint") : null;
     }
 
     public void saveCurrent() {

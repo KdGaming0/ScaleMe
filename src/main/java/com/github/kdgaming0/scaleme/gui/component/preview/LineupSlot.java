@@ -36,9 +36,10 @@ import java.util.UUID;
 /**
  * One entity of the Scale page's lineup.
  */
-public record LineupSlot(Entity entity, Component label, Component nameTag, PreviewTarget target) {
+public record LineupSlot(Entity entity, Component label, @Nullable Component nameTag, PreviewTarget target) {
     private static final int FIRST_ID = -1_000_000;
     private static final int NPC_UUID_VERSION = 2;
+    private static final float OTHER_YAW = 115.0F;
 
     public static Map<LineupGroup, List<LineupSlot>> create(Minecraft minecraft) {
         ClientLevel level = Objects.requireNonNull(minecraft.level);
@@ -86,6 +87,18 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
                 item(level, Items.APPLE, nextId),
                 item(level, Items.IRON_SWORD, nextId),
                 item(level, Items.GRASS_BLOCK, nextId)));
+
+        List<LineupSlot> others = new ArrayList<>();
+        //? if >=26.2 {
+        other(others, level, EntityTypes.OAK_BOAT, nextId);
+        other(others, level, EntityTypes.MINECART, nextId);
+        other(others, level, EntityTypes.ARROW, nextId);
+        //?} else {
+        /*other(others, level, EntityType.OAK_BOAT, nextId);
+        other(others, level, EntityType.MINECART, nextId);
+        other(others, level, EntityType.ARROW, nextId);
+        *///?}
+        groups.put(LineupGroup.OTHER, List.copyOf(others));
         return groups;
     }
 
@@ -122,8 +135,12 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
         for (EntityType<?> type : types) {
             if (slots.size() >= limit) break;
             Entity entity = create(level, type, nextId);
-            if (entity instanceof Mob)
-                slots.add(new LineupSlot(entity, entity.getDisplayName(), entity.getDisplayName(), PreviewTarget.MOB_OVERRIDE));
+            if (entity instanceof Mob || isOther(entity)) {
+                // Other entities show no name tag in game.
+                boolean living = entity instanceof LivingEntity;
+                if (!living) face(entity);
+                slots.add(new LineupSlot(entity, entity.getDisplayName(), living ? entity.getDisplayName() : null, PreviewTarget.MOB_OVERRIDE));
+            }
         }
         return List.copyOf(slots);
     }
@@ -148,12 +165,31 @@ public record LineupSlot(Entity entity, Component label, Component nameTag, Prev
     public @Nullable Float modelScale() {
         if (entity instanceof Player || entity instanceof Mob) return EntityScales.modelScale(entity);
         if (entity instanceof ItemEntity) return EntityScales.droppedItemScale();
+        if (isOther(entity)) return EntityScales.otherEntityScale(entity);
         return null;
     }
 
     private static void mob(List<LineupSlot> slots, ClientLevel level, EntityType<?> type, String key, PreviewTarget target, int[] nextId) {
         Entity entity = create(level, type, nextId);
         if (entity != null) slots.add(new LineupSlot(entity, label(key), entity.getDisplayName(), target));
+    }
+
+    private static void other(List<LineupSlot> slots, ClientLevel level, EntityType<?> type, int[] nextId) {
+        Entity entity = create(level, type, nextId);
+        if (entity == null) return;
+        face(entity);
+        slots.add(new LineupSlot(entity, entity.getDisplayName(), null, PreviewTarget.OTHER_ENTITY));
+    }
+
+    // What the Other Entities slider sizes: anything that isn't living or a dropped item.
+    private static boolean isOther(@Nullable Entity entity) {
+        return entity != null && !(entity instanceof LivingEntity) && !(entity instanceof ItemEntity);
+    }
+
+    // Turned side-on, as the lineup turns its mobs, so a boat or arrow doesn't point straight at the viewer.
+    private static void face(Entity entity) {
+        entity.setYRot(OTHER_YAW);
+        entity.yRotO = OTHER_YAW;
     }
 
     private static @Nullable Entity create(ClientLevel level, EntityType<?> type, int[] nextId) {

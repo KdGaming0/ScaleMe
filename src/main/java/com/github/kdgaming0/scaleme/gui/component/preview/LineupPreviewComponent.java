@@ -36,6 +36,8 @@ import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -55,15 +57,29 @@ public class LineupPreviewComponent extends AbstractComponent {
     private static final int DASH = 4;
     private static final int FRAME_GAP = 4;
     private static final float ZOOM_SPEED = 0.2F;
+    private static final Component HIDDEN = Component.translatable("scaleme.screen.preview.hidden");
 
     private final Supplier<List<LineupSlot>> group;
     private final Supplier<PreviewTarget> target;
+    private final Predicate<LineupSlot> hidden;
+    private final BooleanSupplier bobbing;
     private float displaySize = -1.0F;
 
     public LineupPreviewComponent(int x, int y, int width, int height, Supplier<List<LineupSlot>> group, Supplier<PreviewTarget> target) {
+        this(x, y, width, height, group, target, slot -> false, () -> false);
+    }
+
+    /**
+     * @param hidden  which entities are hidden in game, marked under their label
+     * @param bobbing whether dropped items bob, as they do in game; otherwise they rest on the floor line
+     */
+    public LineupPreviewComponent(int x, int y, int width, int height, Supplier<List<LineupSlot>> group, Supplier<PreviewTarget> target,
+                                  Predicate<LineupSlot> hidden, BooleanSupplier bobbing) {
         super(x, y, width, height);
         this.group = group;
         this.target = target;
+        this.hidden = hidden;
+        this.bobbing = bobbing;
     }
 
     @Override
@@ -78,9 +94,12 @@ public class LineupPreviewComponent extends AbstractComponent {
         EntityRenderState[] states = new EntityRenderState[slots.size()];
         float tallest = MIN_FRAME_HEIGHT;
         float widest = MIN_FRAME_WIDTH;
+        boolean bob = bobbing.getAsBoolean();
         for (int i = 0; i < slots.size(); i++) {
-            states[i] = prepare(slots.get(i));
-            tallest = Math.max(tallest, heightOf(slots.get(i), states[i]));
+            states[i] = prepare(slots.get(i), bob ? Bob.BOBBING : Bob.RESTING);
+            // A bobbing item is measured at the top of its bob, so the zoom holds still while it moves.
+            EntityRenderState measured = bob && states[i] instanceof ItemEntityRenderState ? prepare(slots.get(i), Bob.TOP) : states[i];
+            tallest = Math.max(tallest, heightOf(slots.get(i), measured));
             widest = Math.max(widest, widthOf(slots.get(i)));
         }
 
@@ -102,7 +121,7 @@ public class LineupPreviewComponent extends AbstractComponent {
             float slotCenter = left + (i + 0.5F) * slotWidth;
             Vector3f offset = new Vector3f((slotCenter - centerX) / size, (feetY - centerY) / size, 0.0F);
             graphics.entity(states[i], size, offset, MODEL_ROTATION, CAMERA_ANGLE, left, top, right, top + getHeight());
-            drawLabel(graphics, slots.get(i), Math.round(slotCenter), feetY + 4, highlighted.highlights(slots.get(i).target()));
+            drawLabel(graphics, slots.get(i), Math.round(slotCenter), feetY + 4, hidden.test(slots.get(i)));
         }
 
         for (int i = 0; i < slots.size(); i++) {
@@ -126,7 +145,7 @@ public class LineupPreviewComponent extends AbstractComponent {
         return Math.round(left + (index + 1) * slotWidth) - (index == count - 1 ? 0 : FRAME_GAP - FRAME_GAP / 2);
     }
 
-    private static EntityRenderState prepare(LineupSlot slot) {
+    private static EntityRenderState prepare(LineupSlot slot, Bob bob) {
         Entity entity = slot.entity();
         EntityRenderer<? super Entity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
         EntityRenderState state = renderer.createRenderState(entity, 1.0F);
@@ -144,10 +163,16 @@ public class LineupPreviewComponent extends AbstractComponent {
 
         // Vanilla only shows tags near the camera and with the HUD on, so the lineup sets them itself.
         state.nameTag = slot.nameTag();
-        state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot());
+        state.nameTagAttachment = slot.nameTag() == null ? null
+                : entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot());
         if (state instanceof ItemEntityRenderState item) {
             item.ageInTicks = Util.getMillis() / 50.0F;
-            item.bobOffset = -item.ageInTicks / 10.0F - (float) (Math.PI / 2.0D);
+            // Held at the bottom of its bob, resting on the floor line; with bobbing on it rises from there as in game.
+            item.bobOffset = switch (bob) {
+                case BOBBING -> -(float) (Math.PI / 2.0D);
+                case RESTING -> -item.ageInTicks / 10.0F - (float) (Math.PI / 2.0D);
+                case TOP -> -item.ageInTicks / 10.0F + (float) (Math.PI / 2.0D);
+            };
             // The preview item isn't in a level, so it counts as lying on the ground.
             RenderExtrasHolder.Extras.of(item).onGround = true;
             DroppedItemTags.raise(item);
@@ -157,10 +182,10 @@ public class LineupPreviewComponent extends AbstractComponent {
         return state;
     }
 
-    // How tall the entity is at scale 1, where its normal-size line is drawn.
+    // How tall the entity is at scale 1, where its normal-size line is drawn; a dropped item at the bottom of its bob.
     private static float normalHeight(LineupSlot slot, EntityRenderState state) {
         if (state instanceof ItemEntityRenderState item) {
-            return item.item.isEmpty() ? 0.0F : DroppedItemPhysics.itemTop(item);
+            return item.item.isEmpty() ? 0.0F : DroppedItemPhysics.itemTop(item, -1.0F);
         }
         return slot.entity().isInvisible() ? 0.0F : slot.entity().getBbHeight();
     }
@@ -168,7 +193,9 @@ public class LineupPreviewComponent extends AbstractComponent {
     private static float heightOf(LineupSlot slot, EntityRenderState state) {
         Entity entity = slot.entity();
         Float scale = slot.modelScale();
-        float body = normalHeight(slot, state) * (scale == null ? 1.0F : scale) + heldItemReach(entity);
+        float height = state instanceof ItemEntityRenderState item && !item.item.isEmpty()
+                ? DroppedItemPhysics.itemTop(item) : normalHeight(slot, state);
+        float body = height * (scale == null ? 1.0F : scale) + heldItemReach(entity);
         Vec3 tag = state.nameTagAttachment;
         if (tag == null) return body;
         return Math.max(body, (float) tag.y + TAG_REACH * EntityScales.nameTagScale(entity));
@@ -197,15 +224,26 @@ public class LineupPreviewComponent extends AbstractComponent {
                 ScaleMeStyle.SECONDARY_TEXT, true);
     }
 
-    private static void drawLabel(GuiGraphicsExtractor graphics, LineupSlot slot, int centerX, int y, boolean highlighted) {
+    private static void drawLabel(GuiGraphicsExtractor graphics, LineupSlot slot, int centerX, int y, boolean hidden) {
         Font font = Minecraft.getInstance().font;
-        graphics.centeredText(font, slot.label(), centerX, y, highlighted ? ScaleMeStyle.ACCENT : ScaleMeStyle.TEXT);
+        graphics.centeredText(font, slot.label(), centerX, y, ScaleMeStyle.TEXT);
+        // A hidden entity's size doesn't matter in game, so the mark takes the size's place.
+        if (hidden) {
+            graphics.centeredText(font, HIDDEN, centerX, y + font.lineHeight + 1, ScaleMeStyle.ACCENT);
+            return;
+        }
 
         Float scale = slot.modelScale();
         if (scale != null && scale != 1.0F) {
             String text = String.format(Locale.ROOT, "×%.2f", scale);
             graphics.centeredText(font, text, centerX, y + font.lineHeight + 1, ScaleMeStyle.SECONDARY_TEXT);
         }
+    }
+
+    private enum Bob {
+        RESTING,
+        BOBBING,
+        TOP
     }
 }
 //?}

@@ -8,6 +8,11 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+//? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.util.LookedAt;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//?}
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -29,4 +34,11 @@ public abstract class MinecraftMixin {
         if (shown.isFirstPerson()) ThirdPersonCamera.resetZoom();
         return shown;
     }
+
+    //? if >=1.21.10 {
+    @Inject(method = "tick()V", at = @At("TAIL"))
+    private void scaleme$rememberLookedAt(CallbackInfo ci) {
+        LookedAt.tick((Minecraft) (Object) this);
+    }
+    //?}
 }

@@ -45,7 +45,22 @@ public final class PlayerScales {
     }
 
     public static void preview(Player player, DoubleSupplier model, DoubleSupplier tag) {
-        PREVIEW.put(player, new Preview(model, tag));
+        PREVIEW.put(player, new Preview(model, tag, null));
+    }
+
+    /**
+     * Also gives the preview player a held item size, as an open override's page does.
+     */
+    public static void preview(Player player, DoubleSupplier model, DoubleSupplier tag, DoubleSupplier heldItem) {
+        PREVIEW.put(player, new Preview(model, tag, heldItem));
+    }
+
+    /**
+     * The held item size a menu preview player was given, or null for any other player.
+     */
+    public static Float previewHeldItemScale(Player player) {
+        Preview preview = PREVIEW.isEmpty() ? null : PREVIEW.get(player);
+        return preview == null || preview.heldItem == null ? null : (float) preview.heldItem.getAsDouble();
     }
 
     public static void clearPreview() {
@@ -86,6 +101,6 @@ public final class PlayerScales {
         return text.trim().toLowerCase(Locale.ROOT).equals(entry.value.trim().toLowerCase(Locale.ROOT));
     }
 
-    private record Preview(DoubleSupplier model, DoubleSupplier tag) {
+    private record Preview(DoubleSupplier model, DoubleSupplier tag, DoubleSupplier heldItem) {
     }
 }

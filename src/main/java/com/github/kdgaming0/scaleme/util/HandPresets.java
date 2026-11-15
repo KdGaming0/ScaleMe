@@ -81,6 +81,12 @@ public enum HandPresets implements HandPreset {
         ScaleMeConfig.customHandEnabled = true;
     }
 
+    @Override
+    public boolean viewMatchesConfig() {
+        return ScaleMeConfig.handFov == VANILLA_HAND_FOV && ScaleMeConfig.handSway == handSway
+                && ScaleMeConfig.handBobbing == handBobbing;
+    }
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

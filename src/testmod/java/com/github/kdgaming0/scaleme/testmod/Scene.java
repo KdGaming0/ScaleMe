@@ -70,7 +70,7 @@ public final class Scene {
         return this;
     }
 
-    // Opens the live settings menu on this page (0 Scale, 1 Hand, 2 Overrides, 3 View) once the scene is set up.
+    // Opens the live settings menu on this tab (0 Size, 1 Name Tags, 2 Hand, 3 View) once the scene is set up.
     public Scene menu(int page) {
         this.menuPage = page;
         return this;

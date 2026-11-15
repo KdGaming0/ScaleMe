@@ -12,8 +12,8 @@ import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.settings.SectionHeaderComponent;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.Setting;
+import com.github.kdgaming0.scaleme.util.LookedAt;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
@@ -43,13 +43,11 @@ public final class MobOverrideRows {
     private static void addEntryButtons(OverrideRows<MobOverride, Entry> rows, MobOverride override) {
         int gap = ScaleMeStyle.GAP;
         int width = (rows.rowWidth - gap * 2) / 3;
-        Entity targeted = MobOverrideActions.targetedEntity();
+        EntityType<?> targeted = LookedAt.entityType();
         EmptyComponent row = rows.row();
         rows.place(row, button(text("add_targeted"), width, targeted == null ? text("add_targeted.none")
-                : Component.translatable(KEY + "add_targeted.tooltip", targeted.getType().getDescription()), () -> {
-            Entity entity = MobOverrideActions.targetedEntity();
-            if (entity == null) return;
-            rows.notice(MobOverrides.list().addEntry(override, MobOverrideActions.typeEntry(entity.getType())), entity.getType().getDescription());
+                : Component.translatable(KEY + "add_targeted.tooltip", targeted.getDescription()), () -> {
+            rows.notice(MobOverrides.list().addEntry(override, MobOverrideActions.typeEntry(targeted)), targeted.getDescription());
             rows.screen.refresh();
         }), 0, targeted != null);
         rows.place(row, button(text("add_type"), width, text("add_type.tooltip"), () -> {

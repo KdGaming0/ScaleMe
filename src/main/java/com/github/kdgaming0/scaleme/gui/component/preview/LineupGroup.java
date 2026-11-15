@@ -9,7 +9,8 @@ public enum LineupGroup {
     PLAYERS("players"),
     LABELS("labels"),
     MOBS("mobs"),
-    ITEMS("items");
+    ITEMS("items"),
+    OTHER("other");
 
     private final Component title;
 
@@ -26,7 +27,8 @@ public enum LineupGroup {
             case OWN_PLAYER, OTHER_PLAYER, NPC -> PLAYERS;
             case MOB, ARMOR_STAND -> LABELS;
             case HOSTILE_MOB, NEUTRAL_MOB, PASSIVE_MOB, BOSS_MOB -> MOBS;
-            case ITEM -> ITEMS;
+            case ITEM, ITEM_BOBBING -> ITEMS;
+            case OTHER_ENTITY -> OTHER;
             default -> null;
         };
     }

@@ -10,6 +10,8 @@ import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.gui.component.overrides.NoteComponent;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
 import com.github.kdgaming0.scaleme.gui.component.overrides.MobOverrideRows;
@@ -28,6 +30,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -39,13 +42,18 @@ import java.util.function.Consumer;
 public class SettingsPanelComponent extends AbstractComponent {
     private static final int SWAP_BUTTON_WIDTH = 20;
     private static final int SWAP_ICON_SIZE = 16;
-    private static final int GROUP_CAPTION_HEIGHT = 11;
+    static final int GROUP_CAPTION_HEIGHT = 11;
     // The swap button stands this far above the tabs' bottom, clear of the separator.
     private static final int SEPARATOR_GAP = 2;
     private static final int TAB_PADDING = 10;
     private static final Component SWAP_TOOLTIP = Component.translatable("scaleme.screen.swap_side");
     private static final Component RESET_PAGE = Component.translatable("scaleme.screen.reset_page");
     private static final Component RESET_PAGE_TOOLTIP = Component.translatable("scaleme.screen.reset_page.tooltip");
+    private static final Component DONE_TOOLTIP = Component.translatable("scaleme.screen.done.tooltip");
+    private static final Component PRESET_TIP = Component.translatable("scaleme.screen.preset.tip");
+    private static final Component CUSTOM_HAND_OFF = Component.translatable("scaleme.screen.override.custom_hand_off");
+    private static final int DONE_TEXT_ROOM = 8;
+    private static final int FOOTER_TEXT_ROOM = 16;
 
     private final SettingsList list;
     private final int tabsY;
@@ -72,7 +80,7 @@ public class SettingsPanelComponent extends AbstractComponent {
             tabLefts[i] = tabX;
             tabX += tabWidths[i] + gap;
             addWidget((IWidget) new TabWidget(tabLefts[i], tabsY, tabWidths[i], pages.get(i).title(),
-                    () -> page == selectedPage, () -> screen.selectPage(page)));
+                    screen.changed(pages.get(i)), () -> page == selectedPage, () -> screen.selectPage(page)));
         }
         // Sits on the separator under the tabs, like the unselected tabs do.
         int swapY = tabsY + TabWidget.HEIGHT - SEPARATOR_GAP - rowHeight;
@@ -80,28 +88,38 @@ public class SettingsPanelComponent extends AbstractComponent {
                 SWAP_TOOLTIP, ScaleMeStyle.ICON_SWAP, SWAP_ICON_SIZE, false, screen::swapSide));
 
         int footerY = height - inset - rowHeight;
-        int buttonWidth = (innerWidth - gap * 2) / 3;
+        // Reset Page and Cancel are as wide as their text, so Done has room for the number of changes it saves.
+        Font font = Minecraft.getInstance().font;
+        int resetWidth = font.width(RESET_PAGE) + FOOTER_TEXT_ROOM;
+        int cancelWidth = font.width(CommonComponents.GUI_CANCEL) + FOOTER_TEXT_ROOM;
         Page page = pages.get(selectedPage);
         ScaleMeState state = ScaleMeState.session();
-        ItemOverride openOverride = page.hasOverrideList() && state.overrideView == ScaleMeState.OverrideView.ITEMS ? state.openOverride : null;
-        ButtonWidget resetPage = new ButtonWidget(inset, footerY, buttonWidth, rowHeight, RESET_PAGE, button -> {
+        OverrideKind<?, ?> openList = screen.openList();
+        ItemOverride openOverride = openList == OverrideKind.ITEMS ? state.openOverride : null;
+        ButtonWidget resetPage = new ButtonWidget(inset, footerY, resetWidth, rowHeight, RESET_PAGE, button -> {
             (openOverride != null ? SettingsPages.overridePage() : page).reset();
             screen.commit(PreviewTarget.NONE);
         });
         resetPage.setTooltip(Tooltip.create(RESET_PAGE_TOOLTIP));
-        // The list of overrides has no defaults to go back to.
-        resetPage.active = !page.hasOverrideList() || openOverride != null;
+        // A list of overrides has no defaults to go back to.
+        resetPage.active = openList == null || openOverride != null;
         addWidget(resetPage);
-        addWidget(new ButtonWidget(inset + buttonWidth + gap, footerY, buttonWidth, rowHeight, CommonComponents.GUI_CANCEL,
-                button -> screen.cancel()));
-        addWidget(new ButtonWidget(inset + (buttonWidth + gap) * 2, footerY, innerWidth - (buttonWidth + gap) * 2, rowHeight,
-                CommonComponents.GUI_DONE, button -> screen.done()));
+        addWidget(new ButtonWidget(inset + resetWidth + gap, footerY, cancelWidth, rowHeight, CommonComponents.GUI_CANCEL,
+                button -> screen.onClose()));
+        int doneX = resetWidth + cancelWidth + gap * 2;
+        int doneWidth = innerWidth - doneX;
+        int changes = screen.changeCount();
+        ButtonWidget done = new ButtonWidget(inset + doneX, footerY, doneWidth, rowHeight,
+                doneLabel(changes, doneWidth), button -> screen.done());
+        done.setTooltip(Tooltip.create(changes == 0 ? DONE_TOOLTIP : Component.translatable("scaleme.screen.done.tooltip.changes", changes)));
+        addWidget(done);
 
         int listY = tabsY + TabWidget.HEIGHT + gap;
         list = new SettingsList(innerWidth, footerY - gap - listY);
         list.setX(inset);
         list.setY(listY);
-        addRows(page.rows(), screen);
+        if (openList != null) addOverrideList(openList, screen);
+        else addRows(page.rows(), screen);
         list.setScrollAmount(scroll);
         addWidget(list);
     }
@@ -110,7 +128,7 @@ public class SettingsPanelComponent extends AbstractComponent {
     public static int minWidth(List<Page> pages) {
         Font font = Minecraft.getInstance().font;
         int tabs = 0;
-        for (Page page : pages) tabs += font.width(page.title()) + TAB_PADDING + ScaleMeStyle.GAP;
+        for (Page page : pages) tabs += font.width(page.title()) + TAB_PADDING + TabWidget.DOT_ROOM + ScaleMeStyle.GAP;
         return tabs + SWAP_BUTTON_WIDTH + (ScaleMeStyle.MARGIN + ScaleMeStyle.PADDING) * 2;
     }
 
@@ -131,6 +149,14 @@ public class SettingsPanelComponent extends AbstractComponent {
         }
         widths[widths.length - 1] += available - used;
         return widths;
+    }
+
+    // Done shows how many changes it saves, shortened to the number when the button is narrow.
+    private static Component doneLabel(int changes, int width) {
+        if (changes == 0) return CommonComponents.GUI_DONE;
+        Component full = Component.translatable("scaleme.screen.done.changes", changes);
+        if (Minecraft.getInstance().font.width(full) <= width - DONE_TEXT_ROOM) return full;
+        return Component.translatable("scaleme.screen.done.count", changes);
     }
 
     public SettingsList getList() {
@@ -154,40 +180,50 @@ public class SettingsPanelComponent extends AbstractComponent {
                 case SettingRow.Group group ->
                         list.addComponent(groupRow(rowWidth, contentWidth, group, enabled, commit));
                 case SettingRow.Preset preset -> {
+                    if (enabled && ScaleMeState.session().presetTip) list.addComponent(new NoteComponent(rowWidth, PRESET_TIP));
                     list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
                     PresetDropdownComponent.addActions(list, rowWidth, enabled, screen::refresh);
                 }
-                case SettingRow.OverrideList overrides -> {
-                    ScaleMeState state = ScaleMeState.session();
-                    switch (state.overrideView) {
-                        case PLAYERS -> {
-                            // Only item overrides are greyed out while Custom Hand is off.
-                            var players = new OverrideRows<>(list, screen, rowWidth, OverrideKind.PLAYERS, true);
-                            if (state.openPlayerOverride == null) players.addList();
-                            else PlayerOverrideRows.addPage(players, state.openPlayerOverride);
-                        }
-                        case MOBS -> {
-                            var mobs = new OverrideRows<>(list, screen, rowWidth, OverrideKind.MOBS, true);
-                            if (state.openMobOverride == null) mobs.addList();
-                            else MobOverrideRows.addPage(mobs, state.openMobOverride);
-                        }
-                        case ITEMS -> {
-                            var items = new OverrideRows<>(list, screen, rowWidth, OverrideKind.ITEMS, enabled);
-                            ItemOverride open = state.openOverride;
-                            if (open == null) {
-                                items.addList();
-                            } else {
-                                OverridePageRows.addTop(items, open);
-                                addRows(SettingsPages.overridePage().rows(), screen);
-                                items.addBottom(open);
-                            }
-                        }
-                    }
-                }
+                case SettingRow.OverrideLink link -> list.addComponent(linkRow(screen, rowWidth, link.kind(), enabled));
                 default -> {
                 }
             }
         }
+    }
+
+    private void addOverrideList(OverrideKind<?, ?> kind, ScaleMeScreen screen) {
+        ScaleMeState state = ScaleMeState.session();
+        int rowWidth = list.rowWidth();
+        if (kind == OverrideKind.PLAYERS) {
+            var players = new OverrideRows<>(list, screen, rowWidth, OverrideKind.PLAYERS, true);
+            if (state.openPlayerOverride == null) players.addList();
+            else PlayerOverrideRows.addPage(players, state.openPlayerOverride);
+        } else if (kind == OverrideKind.MOBS) {
+            var mobs = new OverrideRows<>(list, screen, rowWidth, OverrideKind.MOBS, true);
+            if (state.openMobOverride == null) mobs.addList();
+            else MobOverrideRows.addPage(mobs, state.openMobOverride);
+        } else {
+            // Only item overrides are greyed out while Custom Hand is off.
+            var items = new OverrideRows<>(list, screen, rowWidth, OverrideKind.ITEMS, ScaleMeConfig.customHandEnabled);
+            ItemOverride open = state.openOverride;
+            if (open == null) {
+                items.addList();
+            } else {
+                OverridePageRows.addTop(items, open);
+                addRows(SettingsPages.overridePage().rows(), screen);
+                items.addBottom(open);
+            }
+        }
+    }
+
+    private static EmptyComponent linkRow(ScaleMeScreen screen, int rowWidth, OverrideKind<?, ?> kind, boolean enabled) {
+        MutableComponent label = Component.translatable(kind.key + "link", kind.list().all().size());
+        if (screen.changed(kind.code)) label.append(Component.literal(" •").withColor(ScaleMeStyle.ACCENT));
+        ButtonWidget button = new ButtonWidget(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT, label, pressed -> screen.openList(kind));
+        button.setTooltip(Tooltip.create(enabled ? kind.text("intro") : CUSTOM_HAND_OFF));
+        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
+        add(row, button, 0, 0, enabled);
+        return row;
     }
 
     private static EmptyComponent singleRow(int rowWidth, int contentWidth, SettingRow.Single single, boolean enabled,

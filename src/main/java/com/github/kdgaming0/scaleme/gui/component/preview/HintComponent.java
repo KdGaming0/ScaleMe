@@ -7,8 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public class HintComponent extends AbstractComponent {
@@ -27,11 +29,21 @@ public class HintComponent extends AbstractComponent {
         if (text == null) return;
 
         Font font = Minecraft.getInstance().font;
-        int textWidth = Math.min(font.width(text), getWidth() - PADDING * 2);
+        List<FormattedCharSequence> lines = font.split(text, getWidth() - PADDING * 2);
+        int textWidth = 0;
+        for (FormattedCharSequence line : lines) textWidth = Math.max(textWidth, font.width(line));
         int centerX = getTotalX() + getWidth() / 2;
         int x0 = centerX - textWidth / 2 - PADDING;
-        graphics.fill(x0, getTotalY(), x0 + textWidth + PADDING * 2, getTotalY() + getHeight(), ScaleMeStyle.PANEL_BACKGROUND);
-        graphics.centeredText(font, text, centerX, getTotalY() + PADDING, ScaleMeStyle.ACCENT);
+        int height = lines.size() * font.lineHeight + PADDING * 2;
+        int width = textWidth + PADDING * 2;
+        int edge = ScaleMeStyle.FRAME_EDGE;
+        graphics.fill(x0 + edge, getTotalY() + edge, x0 + width - edge, getTotalY() + height - edge, ScaleMeStyle.TRAY_FILL);
+        ScaleMeStyle.sprite(graphics, ScaleMeStyle.FRAME, x0, getTotalY(), width, height);
+        int y = getTotalY() + PADDING;
+        for (FormattedCharSequence line : lines) {
+            graphics.centeredText(font, line, centerX, y, ScaleMeStyle.TEXT);
+            y += font.lineHeight;
+        }
     }
 }
 //?}

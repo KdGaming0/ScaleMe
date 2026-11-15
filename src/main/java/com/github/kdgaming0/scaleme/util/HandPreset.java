@@ -8,6 +8,11 @@ public interface HandPreset {
 
     void applyToMain();
 
+    /**
+     * Whether the hand view settings applyToMain writes (hand FOV, sway and bobbing) are what the config has now.
+     */
+    boolean viewMatchesConfig();
+
     Component label();
 
     Component tooltip();

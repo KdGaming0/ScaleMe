@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
- * A section title on a header strip across the row.
+ * A section title with a divider line under it.
  */
 public class SectionHeaderComponent extends AbstractComponent {
     public static final int HEIGHT = 14;
@@ -29,10 +29,9 @@ public class SectionHeaderComponent extends AbstractComponent {
         Font font = Minecraft.getInstance().font;
         int x = getTotalX();
         int y = getTotalY();
-        ScaleMeStyle.sprite(graphics, ScaleMeStyle.SECTION_HEADER, x, y, getWidth(), HEIGHT);
-        // The strip's last row is its shadow, so the text is centred on the rows above it.
         int textY = y + (HEIGHT - 1 - font.lineHeight) / 2 + 1;
-        graphics.text(font, title, x + TEXT_INSET, textY, enabled ? ScaleMeStyle.ACCENT : ScaleMeStyle.TEXT_DISABLED, true);
+        graphics.text(font, title, x + TEXT_INSET, textY, enabled ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED, true);
+        graphics.fill(x, y + HEIGHT - 1, x + getWidth(), y + HEIGHT, ScaleMeStyle.TRAY_DIVIDER);
     }
 }
 //?}

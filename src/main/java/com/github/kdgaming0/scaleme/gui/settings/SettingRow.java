@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -31,9 +32,9 @@ public sealed interface SettingRow {
     }
 
     /**
-     * The Overrides page's list of item overrides, built from the overrides each time the menu is rebuilt.
+     * A button that opens a kind of override's list in place of the page's rows.
      */
-    record OverrideList(BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
+    record OverrideLink(OverrideKind<?, ?> kind, BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
     }
 
     /**

@@ -3,7 +3,7 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 //? if >=1.21.10 {
 import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.EmptyComponent;
-import com.daqem.uilib.gui.widget.ButtonWidget;
+import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
 import com.github.kdgaming0.scaleme.config.OverrideEntry;
 import com.github.kdgaming0.scaleme.config.OverrideList;
@@ -18,7 +18,6 @@ import com.github.kdgaming0.scaleme.gui.component.settings.SectionHeaderComponen
 import com.github.kdgaming0.scaleme.gui.component.settings.SettingsList;
 import com.github.kdgaming0.scaleme.gui.component.settings.SliderWidget;
 import com.github.kdgaming0.scaleme.gui.settings.Setting;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -66,8 +65,8 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         OverrideList<T, E> overrides = kind.list();
         List<T> all = overrides.all();
 
-        addViewSwitch();
-        list.addComponent(new NoteComponent(rowWidth, kind.text(all.isEmpty() ? "intro.empty" : "intro")));
+        addTitleRow();
+        list.addComponent(new NoteComponent(rowWidth, kind.text("intro")));
 
         int deleteX = rowWidth - ARROW_WIDTH;
         int arrowsX = deleteX - (ARROW_WIDTH + gap) * 2;
@@ -110,22 +109,13 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         list.addComponent(codeRow);
     }
 
-    private void addViewSwitch() {
-        int gap = ScaleMeStyle.GAP;
-        ScaleMeState.OverrideView[] views = ScaleMeState.OverrideView.values();
-        int width = (rowWidth - gap * (views.length - 1)) / views.length;
-        ScaleMeState.OverrideView shown = ScaleMeState.session().overrideView;
+    // Going back is the same small arrow as on an override's own page, beside the list's name.
+    private void addTitleRow() {
         EmptyComponent row = row();
-        for (int i = 0; i < views.length; i++) {
-            ScaleMeState.OverrideView view = views[i];
-            int x = (width + gap) * i;
-            ButtonWidget button = new ButtonWidget(0, 0, i == views.length - 1 ? rowWidth - x : width, ScaleMeStyle.ROW_HEIGHT,
-                    OverrideKind.MOBS.text("view." + view.name().toLowerCase(Locale.ROOT)), pressed -> screen.showOverrideView(view));
-            // The view being shown can't be picked again, whether or not its rows are greyed out.
-            button.setX(x);
-            button.active = view != shown;
-            row.addWidget((IWidget) button);
-        }
+        place(row, new IconButton(0, 0, SMALL_BUTTON, SMALL_BUTTON, kind.text("back_to_page"), ScaleMeStyle.ICON_ARROW, ARROW_SIZE, true,
+                screen::closeList), 0, true);
+        int textY = (ScaleMeStyle.ROW_HEIGHT - Minecraft.getInstance().font.lineHeight) / 2 + 1;
+        row.addComponent(new TextComponent(SMALL_BUTTON + ScaleMeStyle.GAP * 2, textY, kind.text("title"), ScaleMeStyle.ACCENT));
         list.addComponent(row);
     }
 
@@ -166,7 +156,7 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
                 showTooltip(box, entry);
             });
             place(row, box, 0, enabled);
-            Component regexLabel = Component.literal(".*").withStyle(entry.regex ? ChatFormatting.YELLOW : ChatFormatting.WHITE);
+            Component regexLabel = Component.literal(".*").withColor(entry.regex ? ScaleMeStyle.ACCENT : ScaleMeStyle.VALUE_OFF);
             place(row, button(regexLabel, REGEX_BUTTON_WIDTH, entry.regex ? "regex.on.tooltip" : "regex.off.tooltip", () -> {
                 entry.regex = !entry.regex;
                 kind.list().changed();

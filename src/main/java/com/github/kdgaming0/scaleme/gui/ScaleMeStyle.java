@@ -24,8 +24,12 @@ public final class ScaleMeStyle {
      * Vanilla's text colour for inactive buttons and unselected tabs.
      */
     public static final int VANILLA_INACTIVE_TEXT = 0xFFA0A0A0;
-    public static final int SECONDARY_TEXT = 0xFFAAAAAA;
+    public static final int SECONDARY_TEXT = VANILLA_INACTIVE_TEXT;
+    /**
+     * Only for what differs from the default or is being edited right now, so a menu left at defaults shows almost none.
+     */
     public static final int ACCENT = 0xFFF5C842;
+    public static final int WARNING = 0xFFE8735A;
     /**
      * The fill colour of a dropdown's list.
      */
@@ -54,7 +58,6 @@ public final class ScaleMeStyle {
     public static final int FRAME_EDGE = 2;
 
     public static final Identifier PANEL = sprite("panel/panel");
-    public static final Identifier SECTION_HEADER = sprite("panel/section_header");
     public static final Identifier FRAME = sprite("preview/frame");
     public static final Identifier FRAME_ACTIVE = sprite("preview/frame_active");
     public static final Identifier SLOT = sprite("slot/slot");

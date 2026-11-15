@@ -120,11 +120,15 @@ public final class DroppedItemPhysics {
     }
 
     public static float itemTop(ItemEntityRenderState state) {
+        return itemTop(state, Mth.sin(state.ageInTicks / 10.0F + state.bobOffset));
+    }
+
+    // At a point of the bob: vanillaWave -1 is its bottom, 1 its top.
+    public static float itemTop(ItemEntityRenderState state, float vanillaWave) {
         AABB bounds = state.item.getModelBoundingBox();
         if (liesFlat(state)) return lyingTop(bounds, state.count);
 
-        float wave = bobWave(state, Mth.sin(state.ageInTicks / 10.0F + state.bobOffset));
-        return wave * 0.1F + 0.1F + HOVER + (float) bounds.getYsize();
+        return bobWave(state, vanillaWave) * 0.1F + 0.1F + HOVER + (float) bounds.getYsize();
     }
     //?} else {
     

@@ -24,6 +24,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,8 +50,6 @@ public class PresetDropdownComponent extends AbstractComponent {
     private static final int TRAY_PADDING = ScaleMeStyle.FRAME_EDGE + 1;
     private static final int ICON_SIZE = 8;
     private static final int BUTTON_PADDING = 16;
-    // A name that would replace one of the player's presets.
-    private static final int REPLACE_TEXT = 0xFFFFDD55;
     private static final float QUARTER_TURN = (float) (Math.PI / 2);
 
     private final boolean open;
@@ -64,8 +63,10 @@ public class PresetDropdownComponent extends AbstractComponent {
         super(0, 0, width, ScaleMeStyle.ROW_HEIGHT);
         PresetChoice presets = ScaleMeState.session().presets;
         open = presets.open && enabled;
+        // The menu rebuilds after every change, so the match is found once here rather than every frame.
+        HandPreset matching = presets.matching();
 
-        Header header = new Header(width, open, this::getHeight, () -> {
+        Header header = new Header(width, open, matching, this::getHeight, () -> {
             presets.open = !presets.open;
             rebuild.run();
         });
@@ -81,7 +82,7 @@ public class PresetDropdownComponent extends AbstractComponent {
                 });
         y = divider(y + OPTION_HEIGHT);
         for (HandPresets preset : HandPresets.values()) {
-            addOption(y, preset.label(), preset.tooltip(), presets.loaded() == preset, () -> {
+            addOption(y, preset.label(), preset.tooltip(), matching == preset, () -> {
                 presets.load(preset);
                 rebuild.run();
             });
@@ -92,7 +93,7 @@ public class PresetDropdownComponent extends AbstractComponent {
         int optionWidth = getWidth() - TRAY_PADDING * 2;
         for (UserHandPreset preset : own) {
             addWidget((IWidget) new Option(TRAY_PADDING, y, optionWidth - OPTION_HEIGHT, preset.label(), preset.tooltip(),
-                    presets.loaded() == preset, () -> {
+                    matching == preset, () -> {
                 presets.load(preset);
                 rebuild.run();
             }));
@@ -111,8 +112,11 @@ public class PresetDropdownComponent extends AbstractComponent {
         PresetChoice presets = ScaleMeState.session().presets;
         int gap = ScaleMeStyle.GAP;
         int cancelX = rowWidth - ScaleMeStyle.ROW_HEIGHT;
-        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
         Action action = enabled ? presets.action : Action.NONE;
+        boolean captioned = (action == Action.SAVE || action == Action.EXPORT) && presets.actionHint() != null;
+        presets.captionBuilt(captioned);
+        int rowY = captioned ? SettingsPanelComponent.GROUP_CAPTION_HEIGHT : 0;
+        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, rowY + ScaleMeStyle.ROW_HEIGHT);
         switch (action) {
             case NONE -> {
                 int width = (rowWidth - gap) / 2;
@@ -142,6 +146,8 @@ public class PresetDropdownComponent extends AbstractComponent {
                         Component.translatable(KEY + ".name"));
                 name.setMaxLength(UserHandPreset.MAX_NAME_LENGTH);
                 name.setValue(presets.draftName);
+                int cursor = presets.takeCursor();
+                if (cursor >= 0) name.moveCursorTo(cursor, false);
                 name.setHint(Component.translatable(KEY + (saving ? ".name" : ".export_name")));
                 ButtonWidget confirm = actionButton(Component.empty(), confirmWidth, "", () -> {
                     if (saving) presets.saveCurrent();
@@ -150,23 +156,24 @@ public class PresetDropdownComponent extends AbstractComponent {
                 });
                 Consumer<String> update = value -> {
                     presets.draftName = value;
-                    boolean replaces = presets.nameTaken(value);
+                    boolean replaces = presets.replaced() != null;
                     String key = saving ? replaces ? ".replace" : ".save" : ".copy";
                     confirm.setMessage(Component.translatable(KEY + key));
                     confirm.setTooltip(Tooltip.create(Component.translatable(KEY + key + ".tooltip")));
                     confirm.active = !UserHandPreset.cleanName(value).isEmpty();
-                    name.setTextColor(replaces ? REPLACE_TEXT : ScaleMeStyle.TEXT);
+                    name.setTextColor(replaces ? ScaleMeStyle.WARNING : ScaleMeStyle.TEXT);
                 };
                 update.accept(presets.draftName);
                 name.setResponder(update);
                 presets.nameBox = name;
-                place(row, name, 0, true);
-                place(row, confirm, confirmX, confirm.active);
+                if (captioned) row.addComponent(new ActionCaption(rowWidth, presets));
+                place(row, name, 0, rowY, true);
+                place(row, confirm, confirmX, rowY, confirm.active);
             }
         }
         if (action != Action.NONE) {
             place(row, actionButton(Component.literal("✕"), ScaleMeStyle.ROW_HEIGHT, "cancel.tooltip",
-                    () -> start(presets, Action.NONE, rebuild)), cancelX, true);
+                    () -> start(presets, Action.NONE, rebuild)), cancelX, rowY, true);
         }
         list.addComponent(row);
     }
@@ -183,8 +190,12 @@ public class PresetDropdownComponent extends AbstractComponent {
     }
 
     private static void place(EmptyComponent row, AbstractWidget widget, int x, boolean active) {
+        place(row, widget, x, 0, active);
+    }
+
+    private static void place(EmptyComponent row, AbstractWidget widget, int x, int y, boolean active) {
         widget.setX(x);
-        widget.setY(0);
+        widget.setY(y);
         widget.active = active;
         // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
         row.addWidget((IWidget) widget);
@@ -223,12 +234,14 @@ public class PresetDropdownComponent extends AbstractComponent {
     // The label, the applied choice and an arrow: down while closed, up while open.
     private static class Header extends ScaleMeButton {
         private final boolean open;
+        private final @Nullable HandPreset matching;
         private final IntSupplier dropdownHeight;
         private final Runnable onPress;
 
-        Header(int width, boolean open, IntSupplier dropdownHeight, Runnable onPress) {
+        Header(int width, boolean open, @Nullable HandPreset matching, IntSupplier dropdownHeight, Runnable onPress) {
             super(0, 0, width, ScaleMeStyle.ROW_HEIGHT, Component.translatable(KEY));
             this.open = open;
+            this.matching = matching;
             this.dropdownHeight = dropdownHeight;
             this.onPress = onPress;
             setTooltip(Tooltip.create(Component.translatable(KEY + ".tooltip")));
@@ -249,10 +262,9 @@ public class PresetDropdownComponent extends AbstractComponent {
             Font font = Minecraft.getInstance().font;
             int textY = ScaleMeStyle.textY(font, getY(), getHeight());
             int arrowX = getX() + getWidth() - SettingWidget.TEXT_INSET - ICON_SIZE;
-            HandPreset loaded = ScaleMeState.session().presets.loaded();
-            // Until a preset is loaded there is no choice to show, only an invitation to make one.
-            Component value = loaded == null ? Component.translatable(KEY + ".choose") : loaded.label();
-            int valueColor = !active ? ScaleMeStyle.TEXT_DISABLED : loaded == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT;
+            // Settings that match no preset have no choice to show, only an invitation to make one.
+            Component value = matching == null ? Component.translatable(KEY + ".choose") : matching.label();
+            int valueColor = !active ? ScaleMeStyle.TEXT_DISABLED : matching == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT;
             graphics.text(font, getMessage(), getX() + SettingWidget.TEXT_INSET, textY, active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED, true);
             graphics.text(font, value, arrowX - SettingWidget.VALUE_GAP - font.width(value), textY, valueColor, true);
             ScaleMeStyle.icon(graphics, ScaleMeStyle.ICON_ARROW, arrowX, getY() + (getHeight() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE,
@@ -289,6 +301,24 @@ public class PresetDropdownComponent extends AbstractComponent {
                 ScaleMeStyle.icon(graphics, ScaleMeStyle.ICON_CHECKMARK, getX() + getWidth() - inset - ICON_SIZE,
                         getY() + (getHeight() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE, ScaleMeStyle.ACCENT, false);
             }
+        }
+    }
+
+    private static class ActionCaption extends AbstractComponent {
+        private final PresetChoice presets;
+
+        ActionCaption(int width, PresetChoice presets) {
+            super(0, 0, width, SettingsPanelComponent.GROUP_CAPTION_HEIGHT);
+            this.presets = presets;
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+            Component hint = presets.actionHint();
+            if (hint == null) return;
+            Font font = Minecraft.getInstance().font;
+            int color = presets.replaced() != null ? ScaleMeStyle.WARNING : ScaleMeStyle.SECONDARY_TEXT;
+            graphics.text(font, ScaleMeStyle.fit(font, hint.getString(), getWidth() - 2), getTotalX() + 2, getTotalY() + 1, color, true);
         }
     }
 }

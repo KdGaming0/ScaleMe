@@ -32,12 +32,20 @@ public class TabWidget extends ScaleMeButton {
 
     private static final int SEPARATOR_HEIGHT = 2;
     private static final int TEXT_ROOM = 6;
+    private static final int DOT_SIZE = 3;
+    private static final int DOT_GAP = 3;
+    public static final int DOT_ROOM = DOT_SIZE + DOT_GAP;
 
     private final BooleanSupplier selected;
+    private final boolean changed;
     private final Runnable onPress;
 
-    public TabWidget(int x, int y, int width, Component label, BooleanSupplier selected, Runnable onPress) {
+    /**
+     * @param changed the tab holds settings changed since the menu opened, shown as a small dot after the title
+     */
+    public TabWidget(int x, int y, int width, Component label, boolean changed, BooleanSupplier selected, Runnable onPress) {
         super(x, y, width, HEIGHT, label);
+        this.changed = changed;
         this.selected = selected;
         this.onPress = onPress;
     }
@@ -55,8 +63,14 @@ public class TabWidget extends ScaleMeButton {
         var font = Minecraft.getInstance().font;
         int color = selected || isHoveredOrFocused() ? ScaleMeStyle.TEXT : ScaleMeStyle.VANILLA_INACTIVE_TEXT;
         int textY = getY() + (getHeight() - font.lineHeight) / 2 + (selected ? 0 : UNSELECTED_DROP) - 1;
-        String label = ScaleMeStyle.fit(font, getMessage().getString(), getWidth() - TEXT_ROOM);
-        graphics.centeredText(font, label, getX() + getWidth() / 2, textY, color);
+        int dotRoom = changed ? DOT_ROOM : 0;
+        String label = ScaleMeStyle.fit(font, getMessage().getString(), getWidth() - TEXT_ROOM - dotRoom);
+        int centerX = getX() + (getWidth() - dotRoom) / 2;
+        graphics.centeredText(font, label, centerX, textY, color);
+        if (changed) {
+            int dotX = centerX + (font.width(label) + 1) / 2 + DOT_GAP;
+            graphics.fill(dotX, textY + 2, dotX + DOT_SIZE, textY + 2 + DOT_SIZE, ScaleMeStyle.ACCENT);
+        }
     }
 
     /**

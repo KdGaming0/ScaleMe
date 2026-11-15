@@ -11,8 +11,8 @@ import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.settings.SectionHeaderComponent;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.Setting;
+import com.github.kdgaming0.scaleme.util.LookedAt;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
 
@@ -41,15 +41,12 @@ public final class PlayerOverrideRows {
     private static void addEntryButtons(OverrideRows<PlayerOverride, Entry> rows, PlayerOverride override) {
         int gap = ScaleMeStyle.GAP;
         int width = (rows.rowWidth - gap) / 2;
-        Player targeted = PlayerOverrideActions.targetedPlayer();
+        String targeted = LookedAt.playerName();
         EmptyComponent row = rows.row();
         rows.place(row, button(text("add_targeted"), width, targeted == null ? text("add_targeted.none")
-                : Component.translatable(KEY + "add_targeted.tooltip", PlayerOverrideActions.nameOf(targeted)), () -> {
-            Player player = PlayerOverrideActions.targetedPlayer();
-            if (player == null) return;
-            String name = PlayerOverrideActions.nameOf(player);
-            ScaleMeState.session().notice = PlayerOverrideActions.addName(override, name) ? null
-                    : Component.translatable(KEY + "add_targeted.already", name);
+                : Component.translatable(KEY + "add_targeted.tooltip", targeted), () -> {
+            ScaleMeState.session().notice = PlayerOverrideActions.addName(override, targeted) ? null
+                    : Component.translatable(KEY + "add_targeted.already", targeted);
             rows.screen.refresh();
         }), 0, targeted != null);
         rows.place(row, button(text("add_name"), rows.rowWidth - width - gap, text("add_name.tooltip"), () -> {

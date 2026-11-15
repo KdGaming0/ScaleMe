@@ -5,6 +5,10 @@ import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
+import com.github.kdgaming0.scaleme.gui.component.settings.SettingsList;
+import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.util.LookedAt;
+import net.minecraft.world.entity.EntityType;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -13,6 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 import eu.midnightdust.lib.config.MidnightConfig;
 import eu.midnightdust.lib.config.MidnightConfigScreen;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 
 // Opens the menu for "Menu" scenes. The menu hides the HUD, so the scene label is drawn over it instead, at the
@@ -61,8 +66,39 @@ final class TestMenu {
         ScaleMeState.session().presetItems = true;
         ScaleMeState.session().heldItemView = false;
         ScaleMeState.session().closeOverride();
-        ScaleMeState.session().overrideView = ScaleMeState.OverrideView.ITEMS;
+        ScaleMeState.session().openList = null;
+        ScaleMeState.session().presetTip = false;
         ScaleMeState.session().leavePage();
+    }
+
+    // Rebuilds the open menu, as a change made in it does, for scenes that change settings after the menu opened.
+    static void rebuild() {
+        if (screen(Minecraft.getInstance()) instanceof ScaleMeScreen menu) menu.commit(PreviewTarget.NONE);
+    }
+
+    // The menu keeps its settings list private, so it is reached by reflection.
+    static void scrollToBottom() {
+        if (!(screen(Minecraft.getInstance()) instanceof ScaleMeScreen menu)) return;
+        try {
+            Field field = ScaleMeScreen.class.getDeclaredField("list");
+            field.setAccessible(true);
+            if (field.get(menu) instanceof SettingsList list) list.setScrollAmount(Double.MAX_VALUE);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // The remembered + Looked At targets are private, so scenes set them by reflection. Null forgets one.
+    static void setLookedAt(String playerName, EntityType<?> entityType) {
+        try {
+            for (String name : new String[]{"playerName", "entityType"}) {
+                Field field = LookedAt.class.getDeclaredField(name);
+                field.setAccessible(true);
+                field.set(null, name.equals("playerName") ? playerName : entityType);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     // Screens moved to Gui in 26.2.

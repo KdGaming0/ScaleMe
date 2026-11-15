@@ -1,7 +1,10 @@
 package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.gui.OverrideKind;
+import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,9 +14,10 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
- * One tab of the menu: its rows and how its preview shows them.
+ * One tab of the menu: its rows and how its preview shows them. A lineup page lists its groups and the one it opens on.
  */
-public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
+public record Page(Component title, PreviewMode mode, @Nullable LineupGroup lineupGroup, List<LineupGroup> lineupGroups,
+                   List<SettingRow> rows) {
 
     public enum PreviewMode {
         /**
@@ -42,8 +46,11 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
         return rows.stream().flatMap(row -> row.settings().stream());
     }
 
-    public boolean hasOverrideList() {
-        return rows.stream().anyMatch(row -> row instanceof SettingRow.OverrideList);
+    /**
+     * Whether this page has a link to that kind's list, so the list opens on this page.
+     */
+    public boolean links(OverrideKind<?, ?> kind) {
+        return rows.stream().anyMatch(row -> row instanceof SettingRow.OverrideLink link && link.kind() == kind);
     }
 
     /**
@@ -65,6 +72,8 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
         private final List<SettingRow> rows = new ArrayList<>();
         private BooleanSupplier visible = ALWAYS;
         private BooleanSupplier enabled = ALWAYS;
+        private @Nullable LineupGroup lineupGroup;
+        private List<LineupGroup> lineupGroups = List.of();
 
         private Builder(Component title, PreviewMode mode) {
             this.title = title;
@@ -81,9 +90,14 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
             return this;
         }
 
-        @SuppressWarnings("UnusedReturnValue")
-        Builder overrideList() {
-            rows.add(new SettingRow.OverrideList(visible, enabled));
+        Builder overrideLink(OverrideKind<?, ?> kind) {
+            rows.add(new SettingRow.OverrideLink(kind, visible, enabled));
+            return this;
+        }
+
+        Builder lineup(LineupGroup opensOn, LineupGroup... groups) {
+            lineupGroup = opensOn;
+            lineupGroups = List.of(groups);
             return this;
         }
 
@@ -135,7 +149,7 @@ public record Page(Component title, PreviewMode mode, List<SettingRow> rows) {
         }
 
         Page build() {
-            return new Page(title, mode, List.copyOf(rows));
+            return new Page(title, mode, lineupGroup, lineupGroups, List.copyOf(rows));
         }
     }
 }

@@ -8,6 +8,7 @@ import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import net.minecraft.client.CameraType;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What the menu remembers between rebuilds, and between openings in the same session.
@@ -23,7 +24,14 @@ public final class ScaleMeState {
     public boolean presetItems = true;
     public boolean heldItemView;
     public ItemOverride openOverride;
-    public OverrideView overrideView = OverrideView.ITEMS;
+    /**
+     * The override list shown in place of the page's own rows, or null for the page itself.
+     */
+    public @Nullable OverrideKind<?, ?> openList;
+    // Where the page was scrolled to when a list was opened, so going back returns there.
+    public double pageScroll;
+    // Custom Hand was turned on in this menu, so the Presets row suggests starting from a preset.
+    public boolean presetTip;
     public MobOverride openMobOverride;
     public PlayerOverride openPlayerOverride;
     public boolean groupPickerOpen;
@@ -59,15 +67,6 @@ public final class ScaleMeState {
         presets.close();
         groupPickerOpen = false;
         notice = null;
-    }
-
-    /**
-     * Which overrides the Overrides page lists.
-     */
-    public enum OverrideView {
-        ITEMS,
-        MOBS,
-        PLAYERS
     }
 
     public PreviewTarget target() {

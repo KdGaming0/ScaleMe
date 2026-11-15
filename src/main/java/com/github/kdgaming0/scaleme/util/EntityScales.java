@@ -144,19 +144,25 @@ public final class EntityScales {
         if (!ScaleMeConfig.customHandEnabled || stack.isEmpty() || holder instanceof ArmorStand) return 1.0F;
         if (isOwner(holder)) return heldItemSize(holder, slot, stack, Holder.OWNER);
 
+        // A menu preview's size stands in for the override's, under the same limits.
         if (holder instanceof Player player) {
+            Float preview = PlayerScales.previewHeldItemScale(player);
             if (isResizableNpc(player)) {
                 if (HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON) return 1.0F;
+                if (preview != null) return preview;
                 PlayerOverride override = PlayerScales.overrideFor(player);
                 return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.NPC);
             }
             if (isNpc(player)) return 1.0F;
+            if (preview != null) return othersScale(preview);
             PlayerOverride override = PlayerScales.overrideFor(player);
             return othersScale(override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.OTHERS));
         }
 
         if (holder instanceof Mob mob) {
             if (isLimitedZone()) return 1.0F;
+            Float preview = MobScales.previewHeldItemScale(mob);
+            if (preview != null) return preview;
             MobOverride override = MobScales.overrideFor(mob);
             return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.MOB);
         }

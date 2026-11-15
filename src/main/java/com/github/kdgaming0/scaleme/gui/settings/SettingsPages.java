@@ -2,6 +2,8 @@ package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.gui.OverrideKind;
+import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.settings.Page.PreviewMode;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 
@@ -13,10 +15,11 @@ import static com.github.kdgaming0.scaleme.gui.settings.PreviewTarget.*;
  * Every page of the menu, in order. A new config field shows up in the menu once it is added here.
  */
 public final class SettingsPages {
-    private static final List<Page> PAGES = List.of(scale(), hand(), overrides(), view());
-    private static final Page OVERRIDE = Page.builder("scaleme.screen.page.overrides", PreviewMode.FIRST_PERSON)
+    private static final List<Page> PAGES = List.of(size(), nameTags(), hand(), view());
+    private static final Page OVERRIDE = Page.builder("scaleme.screen.page.hand", PreviewMode.FIRST_PERSON)
             .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
-                heldItemRows(rows);
+                handItemRows(rows);
+                thirdPersonRows(rows);
                 animationRows(rows);
             })
             .build();
@@ -32,8 +35,10 @@ public final class SettingsPages {
         return OVERRIDE;
     }
 
-    private static Page scale() {
-        return Page.builder("scaleme.screen.page.scale", PreviewMode.LINEUP)
+    private static Page size() {
+        return Page.builder("scaleme.screen.page.size", PreviewMode.LINEUP)
+                .lineup(LineupGroup.PLAYERS, LineupGroup.PLAYERS, LineupGroup.LABELS, LineupGroup.MOBS, LineupGroup.ITEMS,
+                        LineupGroup.OTHER)
                 .header("player_size")
                 .setting("ownerScale", OWN_PLAYER)
                 .setting("othersScale", OTHER_PLAYER)
@@ -43,8 +48,24 @@ public final class SettingsPages {
                 .setting("neutralMobScale", NEUTRAL_MOB)
                 .setting("passiveMobScale", PASSIVE_MOB)
                 .setting("bossMobScale", BOSS_MOB)
-                .setting("otherEntityScale", NONE)
-                .header("name_tags")
+                .setting("otherEntityScale", OTHER_ENTITY)
+                .header("dropped_items")
+                .setting("droppedItemScale", ITEM)
+                .setting("droppedItemSpin", ITEM)
+                .visibleWhen(() -> ScaleMeConfig.droppedItemSpin, rows -> rows
+                        .setting("droppedItemSpinSpeed", ITEM))
+                .setting("droppedItemBobbing", ITEM_BOBBING)
+                .setting("droppedItemsLieFlat", ITEM)
+                .header("overrides")
+                .overrideLink(OverrideKind.PLAYERS)
+                .overrideLink(OverrideKind.MOBS)
+                .build();
+    }
+
+    private static Page nameTags() {
+        return Page.builder("scaleme.screen.page.name_tags", PreviewMode.LINEUP)
+                .lineup(LineupGroup.LABELS, LineupGroup.PLAYERS, LineupGroup.LABELS, LineupGroup.MOBS, LineupGroup.ITEMS)
+                .header("name_tag_size")
                 .setting("moveNameTagWithScale", ALL)
                 .setting("splitNameTagScale", ALL)
                 .visibleWhen(() -> !ScaleMeConfig.splitNameTagScale, rows -> rows
@@ -60,6 +81,7 @@ public final class SettingsPages {
                 .setting("nameTagBackground", ALL)
                 .setting("nameTagShadow", ALL)
                 .setting("nameTagsThroughWalls", ALL)
+                .header("name_tag_distance")
                 .setting("nameTagMaxDistance", ALL)
                 .setting("splitNameTagDistanceSize", ALL)
                 .visibleWhen(() -> !ScaleMeConfig.splitNameTagDistanceSize, rows -> rows
@@ -71,13 +93,6 @@ public final class SettingsPages {
                         .setting("otherTagDistanceSize", MOB)
                         .setting("armorStandTagDistanceSize", ARMOR_STAND)
                         .setting("itemTagDistanceSize", ITEM))
-                .header("dropped_items")
-                .setting("droppedItemScale", ITEM)
-                .setting("droppedItemSpin", ITEM)
-                .visibleWhen(() -> ScaleMeConfig.droppedItemSpin, rows -> rows
-                        .setting("droppedItemSpinSpeed", ITEM))
-                .setting("droppedItemBobbing", ITEM)
-                .setting("droppedItemsLieFlat", ITEM)
                 .build();
     }
 
@@ -87,13 +102,14 @@ public final class SettingsPages {
                 .setting("customHandEnabled", BOTH_HANDS)
                 .setting("hideOffHandItem", OFF_HAND)
                 .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
-                    rows.preset()
-
-                            .header("hand_view")
+                    rows.overrideLink(OverrideKind.ITEMS)
+                            .preset();
+                    handItemRows(rows);
+                    rows.header("hand_view")
                             .setting("handFov", BOTH_HANDS)
                             .setting("handSway", BOTH_HANDS)
                             .setting("handBobbing", BOTH_HANDS);
-                    heldItemRows(rows);
+                    thirdPersonRows(rows);
                     rows.header("empty_hand")
                             .setting("hideEmptyHand", EMPTY_HAND)
                             .setting("emptyHandSize", EMPTY_HAND)
@@ -104,7 +120,7 @@ public final class SettingsPages {
     }
 
     // Shared by the Hand page and an item override's page, which edit the same settings in different places.
-    private static void heldItemRows(Page.Builder rows) {
+    private static void handItemRows(Page.Builder rows) {
         rows.header("main_hand")
                 .setting("mainItemSize", MAIN_HAND)
                 .group("position", MAIN_HAND, "mainItem", "X", "Y", "Z")
@@ -116,9 +132,11 @@ public final class SettingsPages {
                 .visibleWhen(() -> !HandOverrides.editedSettings().offHandSamePosition, offHand -> offHand
                         .setting("offItemSize", OFF_HAND)
                         .group("position", OFF_HAND, "offItem", "X", "Y", "Z")
-                        .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"))
+                        .group("rotation", OFF_HAND, "offItem", "Pitch", "Yaw", "Roll"));
+    }
 
-                .header("third_person_items")
+    private static void thirdPersonRows(Page.Builder rows) {
+        rows.header("third_person_items")
                 .setting("splitHeldItemSize", HELD_ITEMS)
                 .visibleWhen(() -> !HandOverrides.editedSettings().splitHeldItemSize, size -> size
                         .setting("heldItemSize", HELD_ITEMS))
@@ -129,40 +147,35 @@ public final class SettingsPages {
                         .setting("mobHeldItemSize", HOSTILE_MOB));
     }
 
+    // The settings most people change come first in each section.
     private static void animationRows(Page.Builder rows) {
         rows.header("main_hand_animation")
+                .setting("mainSwingStyle", MAIN_HAND)
+                .setting("mainSwingSpeed", MAIN_HAND)
+                .setting("mainSwingStrength", MAIN_HAND)
                 .setting("mainEquipAnimation", MAIN_HAND)
                 .setting("lowerOnAttackCooldown", MAIN_HAND)
                 .setting("mainLowerAfterUse", MAIN_HAND)
-                .setting("mainSwingStyle", MAIN_HAND)
-                .setting("mainSwingSpeed", MAIN_HAND)
-                .setting("mainIgnoreHaste", MAIN_HAND)
-                .setting("mainIgnoreMiningFatigue", MAIN_HAND)
-                .setting("mainSwingStrength", MAIN_HAND)
                 .setting("mainSwingFollowsSize", MAIN_HAND)
                 .visibleWhen(() -> !HandOverrides.editedSettings().mainSwingFollowsSize,
                         movement -> movement.setting("mainSwingMovement", MAIN_HAND))
+                .setting("mainIgnoreHaste", MAIN_HAND)
+                .setting("mainIgnoreMiningFatigue", MAIN_HAND)
                 .setting("finishSwingBeforeRestart", BOTH_HANDS)
 
                 .header("off_hand_animation")
                 .setting("offHandSameAnimation", OFF_HAND)
                 .visibleWhen(() -> !HandOverrides.editedSettings().offHandSameAnimation, offHand -> offHand
-                        .setting("offEquipAnimation", OFF_HAND)
-                        .setting("offLowerAfterUse", OFF_HAND)
                         .setting("offSwingStyle", OFF_HAND)
                         .setting("offSwingSpeed", OFF_HAND)
-                        .setting("offIgnoreHaste", OFF_HAND)
-                        .setting("offIgnoreMiningFatigue", OFF_HAND)
                         .setting("offSwingStrength", OFF_HAND)
+                        .setting("offEquipAnimation", OFF_HAND)
+                        .setting("offLowerAfterUse", OFF_HAND)
                         .setting("offSwingFollowsSize", OFF_HAND)
                         .visibleWhen(() -> !HandOverrides.editedSettings().offSwingFollowsSize,
-                                movement -> movement.setting("offSwingMovement", OFF_HAND)));
-    }
-
-    private static Page overrides() {
-        return Page.builder("scaleme.screen.page.overrides", PreviewMode.FIRST_PERSON)
-                .enabledWhen(() -> ScaleMeConfig.customHandEnabled, Page.Builder::overrideList)
-                .build();
+                                movement -> movement.setting("offSwingMovement", OFF_HAND))
+                        .setting("offIgnoreHaste", OFF_HAND)
+                        .setting("offIgnoreMiningFatigue", OFF_HAND));
     }
 
     private static Page view() {
@@ -173,6 +186,7 @@ public final class SettingsPages {
                 .setting("thirdPersonDistance", CAMERA_DISTANCE)
                 .setting("scrollZoom", CAMERA_DISTANCE)
                 .setting("showOwnNameTag", OWN_NAME_TAG)
+                .header("other_players")
                 .setting("hideOtherPlayersMode", NONE)
                 .visibleWhen(() -> ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.WITHIN, rows -> rows
                         .setting("hideOtherPlayersDistance", NONE))
@@ -184,10 +198,11 @@ public final class SettingsPages {
                 .setting("portalOverlayOpacity", PORTAL_OVERLAY)
                 .setting("underwaterOverlayOpacity", UNDERWATER_OVERLAY)
                 .setting("spyglassOverlayOpacity", SPYGLASS_OVERLAY)
+                .header("totem_animation")
                 .setting("totemAnimationSize", TOTEM_ANIMATION)
                 .setting("totemAnimationDuration", TOTEM_ANIMATION)
                 .setting("totemAnimationHeight", TOTEM_ANIMATION)
-                .header("other")
+                .header("hypixel")
                 .setting("showHypixelNotice", NONE)
                 .build();
     }

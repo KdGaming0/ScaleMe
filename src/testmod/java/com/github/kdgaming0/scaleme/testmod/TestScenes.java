@@ -21,6 +21,7 @@ import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HandPresets;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.PresetChoice;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
@@ -520,95 +521,185 @@ public final class TestScenes {
     // The live settings menu (/scaleme), opened on one page. Settings changed in the menu are not saved by these scenes.
     //? if >=1.21.10 {
     private static void addMenuScenes(List<Scene> s) {
-        s.add(new Scene("Menu", "Scale: players", PLAYERS,
-                "Settings on the left. Group buttons Players / Labels / Mobs / Items on top, Players selected. "
+        s.add(new Scene("Menu", "Size: players", PLAYERS,
+                "Settings on the left under the tabs Size / Name Tags / Hand / View, no tab marked with a dot. Reset Page and "
+                        + "Cancel fit their text and Done takes the rest of the footer. Click Name Tags: the Labels group "
+                        + "shows; click Size: Players again. Group buttons Players / Labels / Mobs / Items on top, Players selected. "
                         + "You, Player and NPC stand on one floor line with their name tags and reach the dashed Normal size line. "
                         + "Every ↺ button is greyed out.",
                 () -> {}).menu(0));
-        s.add(new Scene("Menu", "Scale: players changed", PLAYERS,
+        s.add(new Scene("Menu", "Size: players changed", PLAYERS,
                 "You are twice as tall, Player is half size, the NPC three times as tall. The lineup zooms out so the NPC "
                         + "and its tag fit, ×2.00, ×0.50 and ×3.00 show under the labels, and the three scale ↺ buttons are active.", () -> {
                     ScaleMeConfig.ownerScale = 2.0F;
                     ScaleMeConfig.othersScale = 0.5F;
                     ScaleMeConfig.npcScale = 3.0F;
                 }).menu(0));
-        s.add(new Scene("Menu", "Scale: labels and mobs", PLAYERS,
-                "Labels selected: NPC, Floating Text and Pig. The pig's tag is twice as large, the floating text three times. "
+        s.add(new Scene("Menu", "Name Tags: labels and mobs", PLAYERS,
+                "Name Tags tab, Labels selected: NPC, Floating Text and Pig. The pig's tag is twice as large, the floating text three times. "
                         + "Passive Mob Scale is 3, but the pig itself stays normal size here.", () -> {
                     ScaleMeConfig.passiveMobScale = 3.0F;
                     ScaleMeConfig.splitNameTagScale = true;
                     ScaleMeConfig.otherNameTagScale = 2.0F;
                     ScaleMeConfig.armorStandNameTagScale = 3.0F;
                     ScaleMeState.session().lineupGroup = LineupGroup.LABELS;
-                }).menu(0));
-        s.add(new Scene("Menu", "Scale: items", PLAYERS,
+                }).menu(1));
+        s.add(new Scene("Menu", "Size: items", PLAYERS,
                 "Items selected: an apple, an iron sword and a grass block, twice as large and resting still on the floor, "
                         + "with ×2.00 under each and a dashed Normal size line at half their height.", () -> {
                     ScaleMeConfig.droppedItemScale = 2.0F;
                     ScaleMeState.session().lineupGroup = LineupGroup.ITEMS;
                 }).menu(0));
-        s.add(new Scene("Mobs", "Menu: scale page", MOBS,
+        s.add(new Scene("Menu", "Size: override links", PLAYERS,
+                "Size tab scrolled to the bottom: an Overrides section with Player Overrides (1) › and Entity Overrides (0) ›, "
+                        + "neither with a dot. Hovering one shows a one-line tooltip. Click Player Overrides: its list opens in "
+                        + "the Size tab. Press the back arrow: the Size tab again, still scrolled to the bottom.",
+                () -> addPlayer("Techno", 2.0F, 1.5F, new PlayerOverride.Entry("Technoblade")))
+                .menu(0).menuOpened(TestMenu::scrollToBottom));
+        s.add(new Scene("Menu", "Size: changes marked", PLAYERS,
+                "Your Scale was set to 2 and a player override added after the menu opened: the Size tab has a small gold "
+                        + "dot after its title and the other tabs none, Done is the widest footer button and reads "
+                        + "Done (2 changed), or Done (2) when it is narrow, with a tooltip saying it saves 2 changes, and at the bottom Player Overrides (1) has a gold dot.",
+                () -> {}).menu(0).menuOpened(() -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    addPlayer("Techno", 2.0F, 1.5F, new PlayerOverride.Entry("Technoblade"));
+                    TestMenu.rebuild();
+                    TestMenu.scrollToBottom();
+                }));
+        s.add(new Scene("Menu", "Size: other entities", PLAYERS,
+                "Group buttons Players / Labels / Mobs / Items / Other, Other selected: an oak boat, a minecart and an arrow, "
+                        + "turned side-on, each twice as large with ×2.00 under it. Hover Other Entities Scale: the Other frames "
+                        + "light up. The Name Tags tab has no Other button.", () -> {
+                    ScaleMeConfig.otherEntityScale = 2.0F;
+                    ScaleMeState.session().lineupGroup = LineupGroup.OTHER;
+                }).menu(0));
+        s.add(new Scene("Menu", "Size: bobbing on hover", PLAYERS,
+                "Items selected: the apple, iron sword and grass block rest still on the floor line, spinning in place. Hover "
+                        + "Bob Dropped Items: they bob up from the floor and back; move off it and they rest again. Turn it off "
+                        + "and hover it: they stay still.",
+                () -> ScaleMeState.session().lineupGroup = LineupGroup.ITEMS).menu(0));
+        s.add(new Scene("Menu", "Cancel asks first", PLAYERS,
+                "Your Scale was changed after the menu opened, so Done counts 1. Click Cancel: a prompt asks to discard the "
+                        + "changes, with Discard Changes and Keep Editing. Keep Editing returns to the menu with the change kept.",
+                () -> {}).menu(0).menuOpened(() -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    TestMenu.rebuild();
+                }));
+        s.add(new Scene("Mobs", "Menu: size tab", MOBS,
                 "Group buttons Players / Labels / Mobs / Items, Mobs selected: Hostile, Neutral, Passive and Boss. The zombie is "
-                        + "twice as tall with ×2.00 under it, the Wither half size with ×0.50. The Mob Size section has four sliders.", () -> {
+                        + "twice as tall with ×2.00 under it, the Wither half size with ×0.50. The Mobs and Entities section has five sliders.", () -> {
                     ScaleMeConfig.hostileMobScale = 2.0F;
                     ScaleMeConfig.bossMobScale = 0.5F;
                     ScaleMeState.session().lineupGroup = LineupGroup.MOBS;
                 }).menu(0));
         s.add(new Scene("Players", "Menu: player override list", PLAYER_OVERRIDES,
-                "Overrides page. Items / Mobs / Players on top, Players greyed as the one shown. A Techno row with a player "
-                        + "head and ON, a Banker row with ON, and New Player Override. The preview shows Steve and the NPC.", () -> {
+                "Size tab with Player Overrides open: a back arrow and the title Player Overrides, a one-line note, a Techno row "
+                        + "with a player head and ON, a Banker row with ON, and New Player Override. The Size tab has no dot. "
+                        + "The preview shows Steve and the NPC. Press the back arrow: the Size tab's settings again.", () -> {
                     addPlayer("Techno", 2.0F, 1.5F, new PlayerOverride.Entry("Technoblade"));
                     addPlayer("Banker", 2.5F, 1.0F, new PlayerOverride.Entry("Banker"));
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.PLAYERS;
-                }).menu(2));
+                    ScaleMeState.session().openList = OverrideKind.PLAYERS;
+                }).menu(0));
         s.add(new Scene("Players", "Menu: player override page", PLAYER_OVERRIDES,
                 "The Techno override is open: back arrow, name box and ON; Applies To has a box reading Technoblade and a box "
                         + "reading ^gri with a yellow .*; + Looked At / + Name; Size with Player Scale 2.00 and Name Tag Scale 1.50; "
                         + "Delete Override. The preview shows one player named Technoblade, ×2.00, with a large tag.", () -> {
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.PLAYERS;
+                    ScaleMeState.session().openList = OverrideKind.PLAYERS;
                     ScaleMeState.session().openPlayerOverride = addPlayer("Techno", 2.0F, 1.5F,
                             new PlayerOverride.Entry("Technoblade"), PlayerOverride.Entry.regex("^gri"));
-                }).menu(2));
+                }).menu(0));
+        s.add(new Scene("Players", "Menu: player override held items", PLAYER_OVERRIDES,
+                "The Techno override is open with Held Item Size 2.00: the Technoblade preview holds an iron sword and a "
+                        + "shield, both twice their normal size.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().openList = OverrideKind.PLAYERS;
+                    PlayerOverride techno = addPlayer("Techno", 1.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                    techno.heldItemScale = 2.0F;
+                    ScaleMeState.session().openPlayerOverride = techno;
+                }).menu(0));
+        s.add(new Scene("Players", "Menu: hidden player override", PLAYER_OVERRIDES,
+                "The Techno override is open with Visibility: Hide. Under the Technoblade preview the label reads Hidden in game "
+                        + "in gold, in place of its size.", () -> {
+                    ScaleMeState.session().openList = OverrideKind.PLAYERS;
+                    PlayerOverride techno = addPlayer("Techno", 2.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                    techno.visibility = OverrideVisibility.HIDE;
+                    ScaleMeState.session().openPlayerOverride = techno;
+                }).menu(0));
+        s.add(new Scene("Players", "Menu: looked at remembered", PLAYER_OVERRIDES,
+                "The Techno override is open and nobody needs to be in view: + Looked At is clickable and its tooltip says it "
+                        + "adds Grian, the last player you looked at. Clicking it adds a Grian box.", () -> {
+                    ScaleMeState.session().openList = OverrideKind.PLAYERS;
+                    ScaleMeState.session().openPlayerOverride = addPlayer("Techno", 2.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                }).menu(0).menuOpened(() -> {
+                    TestMenu.setLookedAt("Grian", null);
+                    TestMenu.rebuild();
+                }));
         s.add(new Scene("Mobs", "Menu: mob override list", MOBS,
-                "Overrides page, Custom Hand off. Items / Mobs / Players buttons on top, Mobs greyed as the one "
-                        + "shown. A Zombies row with a zombie egg and ON, and New Mob Override. Nothing else is greyed out. "
+                "Size tab with Entity Overrides open, Custom Hand off: a back arrow and the title Entity Overrides, a "
+                        + "Zombies row with a zombie egg and ON, and New Entity Override. Nothing is greyed out. "
                         + "The preview shows the four lineup mobs, the zombie three times as tall.", () -> {
                     addMob("Zombies", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"));
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.MOBS;
-                }).menu(2));
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
+                }).menu(0));
         s.add(new Scene("Mobs", "Menu: mob override page", MOBS,
                 "The Big override is open: back arrow, name box and ON; Applies To lists Zombie and Pig with egg icons and a "
                         + "name box reading zealot; + Looked At / + Type / + Name; Size with Mob Scale 2.50; Delete Override. "
                         + "The preview shows a zombie and a pig, both ×2.50.", () -> {
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.MOBS;
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
                     ScaleMeState.session().openMobOverride = addMob("Big", 2.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"),
                             new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:pig"), new MobOverride.Entry(MobOverride.Type.NAME, "zealot"));
-                }).menu(2));
+                }).menu(0));
         s.add(new Scene("Mobs", "Menu: mob override off", MOBS,
                 "The Big override is open and OFF, and a Zombies override (×0.5) is on. The preview still shows the zombie "
                         + "×2.50, the open override's size.", () -> {
                     addMob("Zombies", 0.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"));
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.MOBS;
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
                     MobOverride big = addMob("Big", 2.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"));
                     big.enabled = false;
                     ScaleMeState.session().openMobOverride = big;
-                }).menu(2));
+                }).menu(0));
         s.add(new Scene("Mobs", "Menu: name-only override", MOBS,
                 "The Named override is open with only a name entry. The preview shows the four lineup mobs, all ×2.50.", () -> {
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.MOBS;
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
                     ScaleMeState.session().openMobOverride = addMob("Named", 2.5F, new MobOverride.Entry(MobOverride.Type.NAME, "zealot"));
-                }).menu(2));
+                }).menu(0));
+        s.add(new Scene("Mobs", "Menu: mob override held items", MOBS,
+                "Custom Hand is off and the Big override has Held Item Size 2.00: the zombie holds an iron sword and a shield at "
+                        + "their normal size, the pig holds nothing, and the hint says Held Item Size needs Custom Hand.", () -> {
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
+                    MobOverride big = addMob("Big", 1.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"),
+                            new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:pig"));
+                    big.heldItemScale = 2.0F;
+                    ScaleMeState.session().openMobOverride = big;
+                }).menu(0));
+        s.add(new Scene("Mobs", "Menu: boat override", MOBS,
+                "The Boats override is open: the preview shows an oak boat and a minecart, side-on, both ×2.50.", () -> {
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
+                    ScaleMeState.session().openMobOverride = addMob("Boats", 2.5F,
+                            new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:oak_boat"),
+                            new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:minecart"));
+                }).menu(0));
+        s.add(new Scene("Mobs", "Menu: nothing looked at", MOBS,
+                "The Big override is open and nothing has been looked at: + Looked At is greyed out and its tooltip says to look "
+                        + "at a mob or entity in the world first.", () -> {
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
+                    ScaleMeState.session().openMobOverride = addMob("Big", 2.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"));
+                }).menu(0).menuOpened(() -> {
+                    TestMenu.setLookedAt(null, null);
+                    TestMenu.rebuild();
+                }));
         s.add(new Scene("Mobs", "Menu: type picker", MOBS,
                 "The Big override is open with the type picker showing: a tray of spawn eggs in rows of six. The zombie egg has "
                         + "a gold check mark.", () -> {
-                    ScaleMeState.session().overrideView = ScaleMeState.OverrideView.MOBS;
+                    ScaleMeState.session().openList = OverrideKind.MOBS;
                     ScaleMeState.session().openMobOverride = addMob("Big", 2.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"));
                     ScaleMeState.session().groupPickerOpen = true;
-                }).menu(2));
+                }).menu(0));
         s.add(new Scene("Menu", "Hand: custom hand off", PLAYERS,
-                "Auto Swing / Swing Main Hand / Swing Off-Hand on top, a hint below asks to turn on Custom Hand. "
+                "Auto Swing / Swing Main / Swing Off on top, none cut short. The hint below asks to turn on Custom Hand, wrapped "
+                        + "onto a second line if it doesn't fit; the panel starts at General with no note above it. "
                         + "The view is centred on the area right of the panel: sword and shield both fully visible, crosshair in its middle.",
-                () -> {}).hands("iron_sword", "shield").menu(1));
+                () -> {}).hands("iron_sword", "shield").menu(2));
         s.add(new Scene("Menu", "Hand: changed", PLAYERS,
                 "The sword is larger and moved outward, the shield smaller and lower; both are fully visible beside the panel.",
                 () -> {
@@ -618,7 +709,7 @@ public final class TestScenes {
                     ScaleMeConfig.offHandSamePosition = false;
                     ScaleMeConfig.offItemSize = 0.7F;
                     ScaleMeConfig.offItemY = -0.2F;
-                }).hands("iron_sword", "shield").menu(1));
+                }).hands("iron_sword", "shield").menu(2));
         s.add(new Scene("Menu", "Hand: third-person items", PLAYERS,
                 "Third Person is selected above the item rows, with no Create Override button. Below them, You, Player, NPC and Mob each hold the preset "
                         + "Diamond Pickaxe and Shield: yours half size, the player's twice, the NPC's three times, the "
@@ -631,29 +722,29 @@ public final class TestScenes {
                     ScaleMeConfig.mobHeldItemSize = 1.5F;
                     ScaleMeState.session().heldItemView = true;
                     PreviewHeldItem.setSlot(1);
-                }).hands("iron_sword", "shield").menu(1).menuOpened(() -> ScaleMeState.session().setTarget(PreviewTarget.HOSTILE_MOB)));
+                }).hands("iron_sword", "shield").menu(2).menuOpened(() -> ScaleMeState.session().setTarget(PreviewTarget.HOSTILE_MOB)));
         s.add(new Scene("Menu", "Hand: next item", PLAYERS,
                 "Items: Your Hotbar. The Main row shows Empty Hand, your hand is empty, and the hotbar highlight is on "
                         + "slot 2, while the real slot 1 still holds the sword. The HUD is centred beside the panel.",
                 () -> {
                     ScaleMeState.session().presetItems = false;
                     PreviewHeldItem.setSlot(1);
-                }).hands("iron_sword", "shield").menu(1));
+                }).hands("iron_sword", "shield").menu(2));
         s.add(new Scene("Menu", "Hand: preset items", PLAYERS,
                 "Items: Preset. The hotbar shows sword, pickaxe, bow, crossbow, trident, spear, grass block, apple and "
                         + "an empty slot, with slot 2 highlighted. Main row and hand: Diamond Pickaxe; Off row and off-hand: "
                         + "Shield. No vignette in the preview.",
-                () -> PreviewHeldItem.setSlot(1)).hands("iron_sword", "shield").menu(1));
+                () -> PreviewHeldItem.setSlot(1)).hands("iron_sword", "shield").menu(2));
         s.add(new Scene("Menu", "Hand: off-hand picked", PLAYERS,
                 "Items: Preset. The Off row, the off-hand and the hotbar's off-hand slot show a Grass Block; the main "
                         + "hand shows the Iron Sword from preset slot 1.",
                 () -> {
                     PreviewHeldItem.setSlot(0);
                     PreviewHeldItem.setOffHandSlot(6);
-                }).hands("iron_sword", "shield").menu(1));
+                }).hands("iron_sword", "shield").menu(2));
         s.add(new Scene("Menu", "Hand: panel on the right", PLAYERS,
                 "Same as the baseline hands, but the panel is on the right and the view is centred in the area left of it.",
-                () -> ScaleMeState.session().panelOnRight = true).hands("iron_sword", "shield").menu(1));
+                () -> ScaleMeState.session().panelOnRight = true).hands("iron_sword", "shield").menu(2));
         // MidnightLib reloads the config file when its menu opens, so these scenes only show the defaults.
         s.add(new Scene("Menu", "Classic menu: hand tab", PLAYERS,
                 "/scaleme config on the Hand tab with defaults: every row below Custom Hand is greyed out, and the "
@@ -1137,18 +1228,31 @@ public final class TestScenes {
                 () -> sharedCopy(HandPresets.SMALL).applyToMain()).hands(sword, shield));
         //? if >=1.21.10 {
         s.add(new Scene("Overrides", "Menu: preset closed", PLAYERS,
-                "Hand & Items page. Under Custom Hand is a dark Presets field reading Choose… in grey, with a down arrow.",
-                () -> ScaleMeConfig.customHandEnabled = true).hands(sword, shield).menu(1));
+                "Hand tab. Under Custom Hand, Hide Off-Hand Item and Item Overrides (0) › is a dark Presets field reading Vanilla in gold, "
+                        + "since the settings are the defaults, with a down arrow.",
+                () -> ScaleMeConfig.customHandEnabled = true).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: preset tip", PLAYERS,
+                "Hand tab, as just after turning on Custom Hand: above the Presets field a grey line reads Start from a "
+                        + "preset, or adjust the settings below. Load a preset from the field: the line goes away. Turn Custom "
+                        + "Hand off and on again: it comes back.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().presetTip = true;
+                }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: preset matched", PLAYERS,
+                "Hand tab. The settings were set to the Tiny preset's without loading it: the Presets field reads Tiny in "
+                        + "gold. Move any hand slider: it reads Choose… in grey.", () -> {
+                    HandPresets.TINY.applyToMain();
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: preset open", PLAYERS,
-                "Hand & Items page. The Presets field reads Small with an up arrow, and a gold frame runs around it and the dark "
+                "Hand tab. The Presets field reads Small with an up arrow, and a gold frame runs around it and the dark "
                         + "tray below: Your Settings, a thin line, then the six presets. Small has a gold check mark at "
                         + "its right end. The hands in the preview are smaller and lower.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeState.session().presets.load(HandPresets.SMALL);
                     ScaleMeState.session().presets.open = true;
-                }).hands(sword, shield).menu(1));
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: own presets", PLAYERS,
-                "Hand & Items page. The open tray lists Your Settings, a line, the six presets, another line, then Big Sword "
+                "Hand tab. The open tray lists Your Settings, a line, the six presets, another line, then Big Sword "
                         + "and Small Hands, each with a ✕ at its right end. Under the field: Save as Preset and Share.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     HandSettings big = new HandSettings();
@@ -1156,62 +1260,81 @@ public final class TestScenes {
                     UserHandPresets.put(UserHandPreset.of("Big Sword", big));
                     UserHandPresets.put(UserHandPreset.of("Small Hands", HandPresets.SMALL.build()));
                     ScaleMeState.session().presets.open = true;
-                }).hands(sword, shield).menu(1));
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: naming a preset", PLAYERS,
-                "Hand & Items page. Under the Presets field a focused name box reads My Hands, then Save and a ✕. "
-                        + "Typing works without clicking the box.", () -> {
+                "Hand tab. Right under the Presets field, with no line above it, a focused name box reads Big Swor, "
+                        + "then Save and a ✕. Type a d without clicking the box: a warning line appears above it, the "
+                        + "box moves down and keeps the focus. Delete the d: the line goes and the box moves back up.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
+                    UserHandPresets.put(UserHandPreset.of("Big Sword", new HandSettings()));
                     ScaleMeState.session().presets.startAction(PresetChoice.Action.SAVE);
-                    ScaleMeState.session().presets.draftName = "My Hands";
-                }).hands(sword, shield).menu(1));
+                    ScaleMeState.session().presets.draftName = "Big Swor";
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: name taken", PLAYERS,
-                "Hand & Items page. The name box reads Big Sword in yellow, the button reads Replace, and the preview's hint "
-                        + "says saving replaces your preset Big Sword.", () -> {
+                "Hand tab. The name box reads Big Sword in orange-red, the button reads Replace, and a line in the "
+                        + "same colour above the box reads Replaces your preset Big Sword. The preview shows no such hint.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     UserHandPresets.put(UserHandPreset.of("Big Sword", new HandSettings()));
                     ScaleMeState.session().presets.startAction(PresetChoice.Action.SAVE);
                     ScaleMeState.session().presets.draftName = "Big Sword";
-                }).hands(sword, shield).menu(1));
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: share", PLAYERS,
-                "Hand & Items page. Under the Presets field: Export Code, Import Code and a ✕.", () -> {
+                "Hand tab. Under the Presets field: Export Code, Import Code and a ✕.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeState.session().presets.startAction(PresetChoice.Action.SHARE);
-                }).hands(sword, shield).menu(1));
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: export", PLAYERS,
-                "Hand & Items page. A focused, empty name box, a greyed-out Copy Code button and a ✕. The preview's hint "
-                        + "reads Name the preset your friends will get.", () -> {
+                "Hand tab. A focused, empty name box, a greyed-out Copy Code button and a ✕. A grey line above the "
+                        + "box reads Name the preset your friends will get; the preview shows no such hint.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeState.session().presets.startAction(PresetChoice.Action.EXPORT);
-                }).hands(sword, shield).menu(1));
+                }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Menu: export own preset", PLAYERS,
+                "Hand tab. The settings equal your saved preset Big Sword, which was never loaded. Export's name box "
+                        + "already reads Big Sword and Copy Code is active.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    HandSettings big = new HandSettings().loadFromConfig();
+                    big.mainItemSize = 1.8F;
+                    UserHandPresets.put(UserHandPreset.of("Big Sword", big));
+                    big.writeToConfig();
+                    ScaleMeState.session().presets.startAction(PresetChoice.Action.EXPORT);
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: create button", PLAYERS,
-                "Hand & Items page. Under the item picker a button reads Create Override for This Item; the picker says Uses: Main Settings.",
+                "Hand tab. Under the item picker a button reads Create Override for Held Item; the picker says Uses: Main Settings.",
                 () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     PreviewHeldItem.setSlot(0);
-                }).hands(sword, shield).menu(1));
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: empty list", PLAYERS,
-                "Overrides page: a note explaining item overrides and a New Override button. Reset Page is greyed out.",
-                () -> ScaleMeConfig.customHandEnabled = true).hands(sword, shield).menu(2));
+                "Hand tab with Item Overrides open: a back arrow and the title Item Overrides, a one-line note and a New Override button. Reset Page is greyed out.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: list", PLAYERS,
-                "Overrides page: Items / Mobs / Players on top, Items greyed as the one shown. Swords (sword icon, ON), Iron sword (sword icon, OFF, greyed name) and Staffs (name tag icon, ON), "
+                "Hand tab with Item Overrides open: Swords (sword icon, ON), Iron sword (sword icon, OFF, greyed name) and Staffs (name tag icon, ON), "
                         + "each with up and down arrows and a ✕; the first up and last down are greyed out. The preview's button "
                         + "reads Open Override: Swords and the sword in the preview is large.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
                     add("Iron sword", 0.5F, new Entry(Type.ITEM, "minecraft:iron_sword")).enabled = false;
                     add("Staffs", 0.6F, new Entry(Type.NAME, "staff"));
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
                     PreviewHeldItem.setSlot(0);
                 }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: Custom Hand off", PLAYERS,
-                "Overrides page with Custom Hand off: Items / Mobs / Players stay clickable, the Swords row and New Override are greyed out, and hovering one says to "
+                "Item Overrides with Custom Hand off: the back arrow stays clickable, the Swords row and New Override are greyed out, and hovering one says to "
                         + "turn on Custom Hand. The preview has no override button under the item picker.",
-                () -> add("Swords", 1.6F, new Entry(Type.GROUP, "swords"))).hands(sword, shield).menu(2));
+                () -> {
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
+                }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: override page", PLAYERS,
-                "Overrides page with the Swords override open: a small back arrow, the name box and an ON button in one row, Applies To "
+                "Hand tab with the Swords override open: a small back arrow, the name box and an ON button in one row, Applies To "
                         + "with a Swords row and a name box reading staff, + Held / + Group / + Name, then Hand Settings "
-                        + "with the Presets field and Copy From Hand & Items, then the Main Hand sliders with Size 1.60. The preview "
+                        + "with the Presets field and Copy From Hand Tab, then the Main Hand sliders with Size 1.60. The preview "
                         + "holds a large Iron Sword and has no override button.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
                     ScaleMeState.session().openOverride = add("Swords", 1.6F, new Entry(Type.GROUP, "swords"), new Entry(Type.NAME, "staff"));
                     PreviewHeldItem.setSlot(0);
                 }).hands(sword, shield).menu(2));
@@ -1221,6 +1344,7 @@ public final class TestScenes {
                         + "sword says it is used by Swords.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
                     ScaleMeState.session().openOverride = add("Tools", 0.8F, new Entry(Type.GROUP, "pickaxes"));
                     ScaleMeState.session().groupPickerOpen = true;
                     PreviewHeldItem.setSlot(1);
@@ -1229,6 +1353,7 @@ public final class TestScenes {
                 "The Staffs override is open with two name boxes, both with a yellow .* button: ^mage (staff|wand)$ in white "
                         + "and staff( in red. The hint under the preview says the item doesn't use this override in game.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
                     ScaleMeState.session().openOverride = add("Staffs", 0.6F, Entry.regex("^mage (staff|wand)$"), Entry.regex("staff("));
                     PreviewHeldItem.setSlot(0);
                 }).hands(sword, shield).menu(2));
@@ -1242,6 +1367,7 @@ public final class TestScenes {
                     ItemOverride shields = new ItemOverride("Shields", true, settings, new Entry(Type.GROUP, "shields"));
                     ItemOverrides.all().add(shields);
                     ItemOverrides.changed();
+                    ScaleMeState.session().openList = OverrideKind.ITEMS;
                     ScaleMeState.session().openOverride = shields;
                     PreviewHeldItem.setSlot(0);
                 }).hands(sword, shield).menu(2));

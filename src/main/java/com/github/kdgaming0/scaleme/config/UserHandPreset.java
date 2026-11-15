@@ -53,6 +53,11 @@ public final class UserHandPreset implements HandPreset {
     }
 
     @Override
+    public boolean viewMatchesConfig() {
+        return ScaleMeConfig.handFov == handFov && ScaleMeConfig.handSway == handSway && ScaleMeConfig.handBobbing == handBobbing;
+    }
+
+    @Override
     public Component label() {
         return Component.literal(name);
     }
