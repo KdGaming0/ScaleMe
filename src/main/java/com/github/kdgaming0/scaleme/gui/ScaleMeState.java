@@ -49,6 +49,12 @@ public final class ScaleMeState {
         this.target = PreviewTarget.NONE;
     }
 
+    public void closeOverride() {
+        openOverride = null;
+        openMobOverride = null;
+        openPlayerOverride = null;
+    }
+
     public void leavePage() {
         presets.close();
         groupPickerOpen = false;

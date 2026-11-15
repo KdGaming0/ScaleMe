@@ -405,13 +405,19 @@ public final class EntityScales {
         if (tagScale <= 1.0F) return 0.0D;
 
         TagWidthHolder holder = (TagWidthHolder) entity;
-        int refreshBucket = (entity.tickCount + entity.getId()) >> 2;
+        int refreshBucket = refreshBucket(entity);
 
         if (holder.scaleme$tagWidthBucket() != refreshBucket) {
             holder.scaleme$setTagWidth(Minecraft.getInstance().font.width(entity.getDisplayName()), refreshBucket);
         }
 
         return holder.scaleme$tagWidth() * TAG_BLOCKS_PER_PIXEL * 0.5D * tagScale;
+    }
+
+    // Changes every 4 ticks, on a different tick for each entity, so what is cached per entity isn't all looked up again
+    // in the same frame.
+    public static int refreshBucket(Entity entity) {
+        return (entity.tickCount + entity.getId()) >> 2;
     }
 
     private static AABB grow(AABB box, double horizontal, double vertical) {

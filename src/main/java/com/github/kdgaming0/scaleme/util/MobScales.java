@@ -3,19 +3,16 @@ package com.github.kdgaming0.scaleme.util;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.duck.MobFactsHolder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 
 import java.util.*;
@@ -28,7 +25,6 @@ import java.util.regex.Pattern;
  * Entities slider.
  */
 public final class MobScales {
-    private static final int LABEL_EXPIRY_TICKS = 20;
     // The menu's preview mobs, which show a set scale whatever the rules say. Empty outside the menu.
     private static final Map<Mob, DoubleSupplier> PREVIEW = new IdentityHashMap<>();
 
@@ -99,34 +95,17 @@ public final class MobScales {
     }
 
     public static MobOverride overrideFor(Entity entity) {
-        if (!MobOverrides.anyEnabled()) return null;
-        MobFactsHolder.Facts facts = ((MobFactsHolder) entity).scaleme$mobFacts();
-        int bucket = (entity.tickCount + entity.getId()) >> 2;
-        if (facts.bucket != bucket || facts.revision != MobOverrides.revision()) {
-            facts.bucket = bucket;
-            facts.revision = MobOverrides.revision();
-            facts.override = best(entity, facts);
-        }
+        if (!MobOverrides.anyEnabled() || entity instanceof Player) return null;
+        OverrideFacts<MobOverride> facts = OverrideFacts.of(entity);
+        if (facts.stale(entity, MobOverrides.revision())) facts.override = best(entity, facts);
         return facts.override;
-    }
-
-    public static boolean matches(MobOverride override, Entity entity) {
-        return rank(override, entity, ((MobFactsHolder) entity).scaleme$mobFacts()) >= 0;
-    }
-
-    /**
-     * Remembers a floating label found above the mob, so name entries can match it.
-     */
-    public static void recordLabel(Entity mob, ArmorStand stand) {
-        Map<Integer, MobFactsHolder.Label> labels = ((MobFactsHolder) mob).scaleme$mobFacts().labels;
-        labels.put(stand.getId(), new MobFactsHolder.Label(plain(stand.getDisplayName()), mob.tickCount));
     }
 
     public static String typeId(Entity entity) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }
 
-    private static MobOverride best(Entity mob, MobFactsHolder.Facts facts) {
+    private static MobOverride best(Entity mob, OverrideFacts<MobOverride> facts) {
         MobOverride best = null;
         int bestRank = -1;
         for (MobOverride override : MobOverrides.all()) {
@@ -140,7 +119,7 @@ public final class MobScales {
         return best;
     }
 
-    private static int rank(MobOverride override, Entity mob, MobFactsHolder.Facts facts) {
+    private static int rank(MobOverride override, Entity mob, OverrideFacts<MobOverride> facts) {
         int rank = -1;
         for (MobOverride.Entry entry : override.entries) {
             if (entry.type.ordinal() > rank && matches(entry, mob, facts)) rank = entry.type.ordinal();
@@ -148,7 +127,7 @@ public final class MobScales {
         return rank;
     }
 
-    private static boolean matches(MobOverride.Entry entry, Entity mob, MobFactsHolder.Facts facts) {
+    private static boolean matches(MobOverride.Entry entry, Entity mob, OverrideFacts<MobOverride> facts) {
         String wanted = entry.value.trim();
         if (wanted.isEmpty()) return false;
         if (entry.type == MobOverride.Type.TYPE) {
@@ -156,18 +135,9 @@ public final class MobScales {
             return typeId(mob).equals(full.toLowerCase(Locale.ROOT));
         }
 
-        if (mob.hasCustomName() && nameMatches(entry, wanted, plain(Objects.requireNonNull(mob.getCustomName()))))
+        if (mob.hasCustomName() && nameMatches(entry, wanted, OverrideFacts.plain(Objects.requireNonNull(mob.getCustomName()))))
             return true;
-        Iterator<MobFactsHolder.Label> labels = facts.labels.values().iterator();
-        while (labels.hasNext()) {
-            MobFactsHolder.Label label = labels.next();
-            if (mob.tickCount - label.seenAt() > LABEL_EXPIRY_TICKS || label.seenAt() > mob.tickCount) {
-                labels.remove();
-            } else if (nameMatches(entry, wanted, label.text())) {
-                return true;
-            }
-        }
-        return false;
+        return facts.anyLabel(mob, label -> nameMatches(entry, wanted, label));
     }
 
     private static boolean nameMatches(MobOverride.Entry entry, String wanted, String name) {
@@ -176,9 +146,5 @@ public final class MobScales {
             return pattern != null && pattern.matcher(name).find();
         }
         return name.toLowerCase(Locale.ROOT).contains(wanted.toLowerCase(Locale.ROOT));
-    }
-
-    private static String plain(Component text) {
-        return ChatFormatting.stripFormatting(text.getString());
     }
 }

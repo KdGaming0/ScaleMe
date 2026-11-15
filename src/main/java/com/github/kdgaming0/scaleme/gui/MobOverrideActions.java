@@ -7,9 +7,7 @@ import com.github.kdgaming0.scaleme.config.MobOverride.Type;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,7 +31,7 @@ public final class MobOverrideActions {
 
     public static MobOverride create() {
         MobOverride override = new MobOverride();
-        override.name = uniqueName(Component.translatable(KEY + "new_name").getString());
+        override.name = MobOverrides.list().uniqueName(Component.translatable(KEY + "new_name").getString());
         MobOverrides.all().add(override);
         MobOverrides.changed();
         return override;
@@ -43,38 +41,9 @@ public final class MobOverrideActions {
         return new Entry(Type.TYPE, BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
     }
 
-    public static boolean has(MobOverride override, Entry entry) {
-        return MobOverrides.list().has(override, entry);
-    }
-
-    public static @Nullable MobOverride ownerOf(Entry entry, MobOverride except) {
-        return MobOverrides.list().ownerOf(entry, except);
-    }
-
-    /**
-     * Adds the entry, taking a type away from the override that had it.
-     *
-     * @return the override it was taken from, or null
-     */
-    public static @Nullable MobOverride addEntry(MobOverride override, Entry entry) {
-        return MobOverrides.list().addEntry(override, entry);
-    }
-
-    public static void delete(MobOverride override) {
-        MobOverrides.list().delete(override);
-    }
-
-    public static void move(MobOverride override, int direction) {
-        MobOverrides.list().move(override, direction);
-    }
-
     public static @Nullable Entity targetedEntity() {
         Entity entity = Minecraft.getInstance().crosshairPickEntity;
         return entity == null || entity instanceof Player || entity instanceof ItemEntity || entity instanceof ArmorStand ? null : entity;
-    }
-
-    public static Component displayName(MobOverride override) {
-        return override.name.isBlank() ? Component.translatable(KEY + "unnamed") : Component.literal(override.name);
     }
 
     public static @Nullable EntityType<?> type(Entry entry) {
@@ -148,17 +117,6 @@ public final class MobOverrideActions {
             return type == null ? Component.literal(entry.value) : type.getDescription();
         }
         return Component.translatable(KEY + (entry.regex ? "entry.regex" : "entry.name"), entry.value);
-    }
-
-    public static Component summary(MobOverride override) {
-        if (override.entries.isEmpty()) return Component.translatable(KEY + "summary.empty");
-        MutableComponent text = Component.translatable(KEY + "summary");
-        for (Entry entry : override.entries) text.append(CommonComponents.NEW_LINE).append(describe(entry));
-        return text;
-    }
-
-    private static String uniqueName(String base) {
-        return MobOverrides.list().uniqueName(base);
     }
 }
 //?}

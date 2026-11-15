@@ -5,7 +5,6 @@ import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * The player overrides, saved to their own file. Call {@link #changed()} after editing entries, order or the on/off switch.
@@ -65,27 +64,11 @@ public final class PlayerOverrides {
         }
     }
 
-    public static String snapshot() {
-        return LIST.snapshot();
-    }
-
-    public static void restore(String snapshot) {
-        LIST.restore(snapshot);
-    }
-
-    public static void save() {
-        LIST.save();
-    }
-
     // Leave fields missing from a hand-edited file null.
     private static void fillMissing(PlayerOverride override) {
         if (override.name == null) override.name = "";
         if (override.visibility == null) override.visibility = OverrideVisibility.DEFAULT;
         if (override.entries == null) override.entries = new ArrayList<>();
-        override.entries.removeIf(Objects::isNull);
-        override.entries.forEach(entry -> {
-            if (entry.value == null) entry.value = "";
-        });
         override.scale = clamp(override.scale);
         override.nameTagScale = clamp(override.nameTagScale);
         override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);

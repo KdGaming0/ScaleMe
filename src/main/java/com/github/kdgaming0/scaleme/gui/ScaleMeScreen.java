@@ -206,8 +206,8 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     private int panelWidth() {
-        int wanted = Math.max(ScaleMeStyle.panelWidth(width), SettingsPanelComponent.minWidth(pages));
-        return Math.min(wanted, Math.max(ScaleMeStyle.panelWidth(width), width / 2));
+        int usual = ScaleMeStyle.panelWidth(width);
+        return Mth.clamp(SettingsPanelComponent.minWidth(pages), usual, Math.max(usual, width / 2));
     }
 
     // The lineup has no single frame to hang its buttons from, so they get a box of their own at the top.
@@ -298,7 +298,7 @@ public class ScaleMeScreen extends AbstractScreen {
 
     private void addHeldItemPreview(Frame frame) {
         if (heldItemLineup == null) heldItemLineup = LineupSlot.heldItems(minecraft);
-        else PlayerScales.previewOwner((Player) heldItemLineup.get(0).entity());
+        else PlayerScales.previewOwner((Player) heldItemLineup.getFirst().entity());
         List<LineupSlot> slots = heldItemLineup;
         PreviewButtonsComponent views = viewButtons(frame.y(), false, frame.x(), frame.width());
         addComponent(views);
@@ -339,7 +339,7 @@ public class ScaleMeScreen extends AbstractScreen {
                 .add(() -> {
                     ItemOverride override = HandOverrides.anyOverrideFor(HandPreview.shownItem());
                     return override == null ? GIVE_OVERRIDE
-                            : Component.translatable("scaleme.screen.override.open", OverrideActions.displayName(override));
+                            : Component.translatable("scaleme.screen.override.open", OverrideKind.ITEMS.displayName(override));
                 }, () -> HandPreview.shownItem().isEmpty(), () -> {
                     ItemStack item = HandPreview.shownItem();
                     ItemOverride override = HandOverrides.anyOverrideFor(item);
@@ -581,9 +581,7 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     public void selectPage(int page) {
-        state.openOverride = null;
-        state.openMobOverride = null;
-        state.openPlayerOverride = null;
+        state.closeOverride();
         showPage(page);
     }
 
@@ -607,9 +605,7 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     public void showOverrideList() {
-        state.openOverride = null;
-        state.openMobOverride = null;
-        state.openPlayerOverride = null;
+        state.closeOverride();
         showPage(state.page());
     }
 

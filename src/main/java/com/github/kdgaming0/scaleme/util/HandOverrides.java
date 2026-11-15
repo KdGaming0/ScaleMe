@@ -71,7 +71,7 @@ public final class HandOverrides {
         if (edited != null) return edited;
         if (ItemOverrides.all().isEmpty()) return null;
         HeldItemFactsHolder.Facts facts = ((HeldItemFactsHolder) holder).scaleme$heldItemFacts(slot);
-        int bucket = (holder.tickCount + holder.getId()) >> 2;
+        int bucket = EntityScales.refreshBucket(holder);
         if (facts.stack != stack || facts.bucket != bucket || facts.revision != ItemOverrides.revision()) {
             facts.stack = stack;
             facts.bucket = bucket;

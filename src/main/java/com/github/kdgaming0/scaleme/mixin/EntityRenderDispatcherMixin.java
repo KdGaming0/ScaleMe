@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=1.21.2 {
-import com.github.kdgaming0.scaleme.duck.OtherScaleHolder;
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,7 +46,7 @@ public abstract class EntityRenderDispatcherMixin {
     )
     private void scaleme$scaleOtherEntity(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
                                           SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
-        float scale = ((OtherScaleHolder) state).scaleme$getOtherScale();
+        float scale = RenderExtrasHolder.Extras.of(state).otherScale;
         if (scale == 1.0F) {
             original.call(renderer, state, poseStack, submitNodeCollector, camera);
             return;

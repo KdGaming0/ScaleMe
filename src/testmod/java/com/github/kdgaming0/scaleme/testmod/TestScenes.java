@@ -17,23 +17,40 @@ import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.UserHandPreset;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HandPresets;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.PresetChoice;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
+import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 //?}
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import eu.midnightdust.lib.config.MidnightConfig;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import static com.github.kdgaming0.scaleme.testmod.TestStations.*;
 
@@ -305,7 +322,7 @@ public final class TestScenes {
                     String code = OverrideCode.encode(OverrideCode.Kind.MOBS, List.of(arrows));
                     addMob("Small arrows", 0.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
                     int dropped = pasteCode(OverrideCode.Kind.MOBS, code);
-                    if (dropped != 1) LOGGER.error("SMOKE PROBLEM share code: {} entries dropped, expected 1", dropped);
+                    if (dropped != 1) TestSmoke.problem("share code: {} entries dropped, expected 1", dropped);
                 }));
         s.add(new Scene("Mobs", "Dragon, baseline", DRAGON,
                 "The Ender Dragon hangs still, ten blocks back, at normal size. In front: a husk on a horse, a pig tied to a fence, "
@@ -1023,6 +1040,63 @@ public final class TestScenes {
                     ScaleMeConfig.customHandEnabled = true;
                     add("Staffs", 0.6F, Entry.regex("staff("));
                 }).hands(staff, shield));
+        s.add(new Scene("Overrides", "Unknown entry type", PLAYERS,
+                "A pasted code holds an entry of a type this version doesn't know. It is dropped and nothing crashes: "
+                        + "the sword is much larger, from the code's other entry.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ItemOverride swords = add("Swords", 1.6F, new Entry(Type.GROUP, "swords"), new Entry(Type.ITEM, "minecraft:stick"));
+                    String code = withUnknownEntryType(OverrideCode.encode(OverrideCode.Kind.ITEMS, List.of(swords)), "ITEM");
+                    ItemOverrides.all().clear();
+                    pasteCode(OverrideCode.Kind.ITEMS, code);
+                    expectNoUnknownEntries();
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "Hand-edited file", PLAYERS,
+                "The item overrides file was edited by hand: an empty slot, no name, an entry of an unknown type and one with "
+                        + "no text. It is read anyway: the sword is much larger.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    readFromFile(ItemOverrides.list(), HAND_EDITED_ITEM_OVERRIDES, () -> {});
+                    List<ItemOverride> read = ItemOverrides.all();
+                    if (read.size() != 1) {
+                        TestSmoke.problem("the hand-edited file gave {} item overrides, expected 1", read.size());
+                        return;
+                    }
+                    ItemOverride override = read.get(0);
+                    boolean repaired = "".equals(override.name) && override.entries.size() == 2
+                            && override.entries.get(0).type == Type.GROUP && "swords".equals(override.entries.get(0).value)
+                            && override.entries.get(1).type == Type.NAME && "".equals(override.entries.get(1).value)
+                            && override.settings.mainItemSize == 1.6F && override.settings.offItemSize == 1.0F;
+                    if (!repaired) TestSmoke.problem("the hand-edited item override was read as {}", ItemOverrides.list().snapshot());
+                    expectNoUnknownEntries();
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "Unreadable files", PLAYERS,
+                "Every overrides file and the presets file held broken JSON. Each was kept as .broken and its list starts "
+                        + "empty: the sword is normal size and nothing crashes.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    for (OverrideCode.Kind<?, ?> kind : OverrideCode.Kind.ALL) expectKeptAsBroken(kind.list());
+                    Path presets = configFile("hand-presets");
+                    withFile(presets, BROKEN_JSON, () -> {
+                        forget(UserHandPresets.class, null, "presets");
+                        if (!UserHandPresets.all().isEmpty()) TestSmoke.problem("an unreadable presets file gave presets");
+                        expectBrokenCopy(presets);
+                    });
+                }).hands(sword, shield));
+        s.add(new Scene("Overrides", "Hand-edited presets", PLAYERS,
+                "The presets file was edited by hand: an empty slot, a size far too large, a second preset with the same name "
+                        + "and one with no name. Only Mine is kept, with its size at the slider's maximum, and it is loaded: "
+                        + "the sword is very large.", () -> {
+                    withFile(configFile("hand-presets"), HAND_EDITED_PRESETS, () -> {
+                        forget(UserHandPresets.class, null, "presets");
+                        UserHandPresets.all();
+                    });
+                    List<UserHandPreset> read = UserHandPresets.all();
+                    float max = sliderMax("mainItemSize");
+                    if (read.size() != 1 || !"Mine".equals(read.get(0).name) || read.get(0).settings.mainItemSize != max) {
+                        TestSmoke.problem("the hand-edited presets file gave {} presets, expected only Mine at size {}", read.size(), max);
+                        return;
+                    }
+                    read.get(0).applyToMain();
+                }).hands(sword, shield));
         s.add(new Scene("Overrides", "Most specific wins", PLAYERS,
                 "Three overrides match the Mage Staff: Swords (huge), Iron sword (large) and Staffs (small). The name match "
                         + "wins although it is last in the list, so the sword is small.", () -> {
@@ -1171,6 +1245,15 @@ public final class TestScenes {
                     ScaleMeState.session().openOverride = shields;
                     PreviewHeldItem.setSlot(0);
                 }).hands(sword, shield).menu(2));
+        s.add(new Scene("Overrides", "Save, read back, Cancel", PLAYERS,
+                "An override of each kind was saved as the menu's Save does, read back from its file, then deleted and "
+                        + "brought back as Cancel does: the sword is much larger. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                    addPlayer("Techno", 2.0F, 2.0F, new PlayerOverride.Entry("technoblade"));
+                    saveReadBackCancel(0);
+                }).hands(sword, shield));
         //?}
     }
 
@@ -1199,7 +1282,7 @@ public final class TestScenes {
         try {
             return kind.list().addAll(OverrideCode.decode(kind, code));
         } catch (HandPresetCode.InvalidCodeException e) {
-            LOGGER.error("SMOKE PROBLEM share code: {}", e.message().getString());
+            TestSmoke.problem("share code: {}", e.message().getString());
             return -1;
         }
     }
@@ -1207,10 +1290,181 @@ public final class TestScenes {
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void expectCodeError(OverrideCode.Kind<T, E> kind, String code, String what) {
         try {
             OverrideCode.decode(kind, code);
-            LOGGER.error("SMOKE PROBLEM share code: {} was accepted", what);
+            TestSmoke.problem("share code: {} was accepted", what);
         } catch (HandPresetCode.InvalidCodeException e) {
             LOGGER.info("Share code rejected as expected ({}): {}", what, e.message().getString());
         }
+    }
+
+    private static final String BROKEN_JSON = "[{\"name\": ";
+    private static final String HAND_EDITED_ITEM_OVERRIDES = """
+            [
+              null,
+              {
+                "name": null,
+                "enabled": true,
+                "entries": [
+                  null,
+                  {"type": "GROUP", "value": "swords"},
+                  {"type": "FUTURE", "value": "anything"},
+                  {"type": "NAME", "value": null}
+                ],
+                "settings": {"mainItemSize": 1.6}
+              }
+            ]
+            """;
+    private static final String HAND_EDITED_PRESETS = """
+            [
+              null,
+              {"name": "Mine", "settings": {"mainItemSize": 99.0}},
+              {"name": "mine", "settings": {"mainItemSize": 0.5}},
+              {"name": "", "settings": {}}
+            ]
+            """;
+
+    private static Path configFile(String name) {
+        return FabricLoader.getInstance().getConfigDir().resolve("scaleme-" + name + ".json");
+    }
+
+    // Puts the text in the file while it is read, then puts the file back as it was, so nothing is left for a later run.
+    private static void withFile(Path file, String text, Runnable read) {
+        Path broken = file.resolveSibling(file.getFileName() + ".broken");
+        try {
+            byte[] before = Files.exists(file) ? Files.readAllBytes(file) : null;
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, text);
+            try {
+                read.run();
+            } finally {
+                Files.deleteIfExists(broken);
+                if (before != null) Files.write(file, before);
+                else Files.deleteIfExists(file);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // Sets every override file aside first, one kind per call, so nothing is left for a later run.
+    //? if >=1.21.10 {
+    private static void saveReadBackCancel(int kind) {
+        List<OverrideCode.Kind<?, ?>> kinds = OverrideCode.Kind.ALL;
+        if (kind < kinds.size()) {
+            withFile(configFile(kinds.get(kind).list().kind() + "-overrides"), "[]", () -> saveReadBackCancel(kind + 1));
+            return;
+        }
+        List<String> saved = new ArrayList<>();
+        for (OverrideCode.Kind<?, ?> each : kinds) saved.add(each.list().snapshot());
+        new SettingsSnapshot(SettingsPages.all()).save();
+        for (int i = 0; i < kinds.size(); i++) {
+            OverrideList<?, ?> list = kinds.get(i).list();
+            forget(OverrideList.class, list, "overrides");
+            if (list.all().isEmpty() || !list.snapshot().equals(saved.get(i))) {
+                TestSmoke.problem("saved {} overrides were read back as {}, expected {}", list.kind(), list.snapshot(), saved.get(i));
+            }
+        }
+
+        SettingsSnapshot opened = new SettingsSnapshot(SettingsPages.all());
+        if (opened.hasChanges()) TestSmoke.problem("a menu that was just opened has changes to cancel");
+        List<Object> deleted = new ArrayList<>();
+        List<Integer> revisions = new ArrayList<>();
+        for (OverrideCode.Kind<?, ?> each : kinds) {
+            deleted.add(each.list().all());
+            each.list().all().clear();
+            each.list().changed();
+            revisions.add(each.list().revision());
+        }
+        if (!opened.hasChanges()) TestSmoke.problem("deleting every override left nothing to cancel");
+        opened.discard();
+        for (int i = 0; i < kinds.size(); i++) {
+            OverrideList<?, ?> list = kinds.get(i).list();
+            if (!list.snapshot().equals(saved.get(i))) TestSmoke.problem("Cancel brought the {} overrides back as {}", list.kind(), list.snapshot());
+            if (list.all() == deleted.get(i)) TestSmoke.problem("Cancel kept the edited {} override list", list.kind());
+            if (list.revision() == revisions.get(i)) TestSmoke.problem("Cancel didn't mark the {} overrides as changed", list.kind());
+        }
+    }
+    //?}
+
+    // Makes the list read its file again, as it does the first time it is asked for at startup.
+    private static void readFromFile(OverrideList<?, ?> list, String text, Runnable check) {
+        withFile(configFile(list.kind() + "-overrides"), text, () -> {
+            forget(OverrideList.class, list, "overrides");
+            list.all();
+            check.run();
+        });
+    }
+
+    private static void expectKeptAsBroken(OverrideList<?, ?> list) {
+        Path file = configFile(list.kind() + "-overrides");
+        readFromFile(list, BROKEN_JSON, () -> {
+            if (!list.all().isEmpty()) TestSmoke.problem("an unreadable {} overrides file gave overrides", list.kind());
+            expectBrokenCopy(file);
+        });
+    }
+
+    private static void expectBrokenCopy(Path file) {
+        Path broken = file.resolveSibling(file.getFileName() + ".broken");
+        try {
+            if (Files.exists(file) || !Files.exists(broken) || !Files.readString(broken).equals(BROKEN_JSON)) {
+                TestSmoke.problem("{} wasn't kept as {}", file.getFileName(), broken.getFileName());
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // Clears a private field that holds what was read from a file, so it is read again.
+    private static void forget(Class<?> owner, Object instance, String field) {
+        try {
+            Field loaded = owner.getDeclaredField(field);
+            loaded.setAccessible(true);
+            loaded.set(instance, null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static float sliderMax(String setting) {
+        try {
+            return (float) ScaleMeConfig.class.getField(setting).getAnnotation(MidnightConfig.Entry.class).max();
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // Swaps one entry type in a share code for one this version doesn't know, as a code from a newer version could hold.
+    private static String withUnknownEntryType(String code, String type) {
+        try {
+            byte[] packed = Base64.getDecoder().decode(code.substring(OverrideCode.PREFIX.length()));
+            String json;
+            try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(packed))) {
+                json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (GZIPOutputStream out = new GZIPOutputStream(bytes)) {
+                out.write(json.replace("\"type\":\"" + type + "\"", "\"type\":\"FUTURE\"").getBytes(StandardCharsets.UTF_8));
+            }
+            return OverrideCode.PREFIX + Base64.getEncoder().encodeToString(bytes.toByteArray());
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void expectNoUnknownEntries() {
+        for (ItemOverride override : ItemOverrides.all()) {
+            try {
+                if (!HandOverrides.matches(override, new ItemStack(Items.IRON_SWORD))) {
+                    TestSmoke.problem("{} no longer matches a sword", override.name);
+                }
+            } catch (RuntimeException e) {
+                TestSmoke.problem("{} broke item matching", override.name, e);
+            }
+            // Taken out here so a failed check doesn't stop the rest of the run.
+            if (override.entries.removeIf(entry -> entry.kind() == null)) {
+                TestSmoke.problem("{} kept an entry of an unknown type", override.name);
+            }
+        }
+        ItemOverrides.changed();
     }
 
     private static PlayerOverride addPlayer(String name, float scale, float tagScale, PlayerOverride.Entry... entries) {

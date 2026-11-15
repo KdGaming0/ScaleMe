@@ -7,7 +7,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 
 //? if >=1.21.2 {
-import com.github.kdgaming0.scaleme.duck.DroppedItemStateHolder;
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.util.Mth;
 //?} else {
@@ -92,7 +92,7 @@ public final class DroppedItemPhysics {
 
     //? if >=1.21.2 {
     public static boolean liesFlat(ItemEntityRenderState state) {
-        return liesFlat(((DroppedItemStateHolder) state).scaleme$isOnGround());
+        return liesFlat(RenderExtrasHolder.Extras.of(state).onGround);
     }
 
     public static float bobWave(ItemEntityRenderState state, float vanillaWave) {
@@ -104,7 +104,7 @@ public final class DroppedItemPhysics {
     }
 
     public static float restAngle(ItemEntityRenderState state) {
-        return ((DroppedItemStateHolder) state).scaleme$getRestAngle();
+        return RenderExtrasHolder.Extras.of(state).restAngle;
     }
 
     public static void raise(PoseStack poseStack, ItemEntityRenderState state) {

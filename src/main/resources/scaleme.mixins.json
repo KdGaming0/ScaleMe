@@ -3,8 +3,7 @@
   "package": "com.github.kdgaming0.scaleme.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ArmorStandMixin",
-    "PlayerMixin"
+    "ArmorStandMixin"
   ],
   "injectors": {
     "defaultRequire": 1

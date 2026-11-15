@@ -98,18 +98,18 @@ public final class ArmorStandNameTags {
     private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs, boolean linkNpcs) {
         StandLayoutHolder.Layout layout = ((StandLayoutHolder) stand).scaleme$layout();
 
-        int refreshBucket = (stand.tickCount + stand.getId()) >> 2;
+        int refreshBucket = EntityScales.refreshBucket(stand);
 
         if (needsStackHeight) refreshStackHeight(stand, layout, refreshBucket);
 
         if (layout.npcHeightBucket != refreshBucket) {
             Player npc = findNpc(stand);
             layout.npc = npc;
-            if (npc != null && linkNpcs) PlayerScales.recordLabel(npc, stand);
+            if (npc != null && linkNpcs) OverrideFacts.of(npc).recordLabel(npc, stand);
             layout.npcHeight = npc == null ? 0.0F : npc.getBbHeight();
             layout.ownTagGap = npc == null ? 0.0D : ownTagGap(stand, npc, layout.stackHeight);
             layout.mob = npc == null && linkMobs ? findMob(stand, layout, refreshBucket) : null;
-            if (layout.mob != null && MobOverrides.anyNameEntry()) MobScales.recordLabel(layout.mob, stand);
+            if (layout.mob != null && MobOverrides.anyNameEntry()) OverrideFacts.of(layout.mob).recordLabel(layout.mob, stand);
             layout.npcHeightBucket = refreshBucket;
         }
 

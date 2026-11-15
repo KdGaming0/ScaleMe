@@ -37,6 +37,21 @@ public final class PlayerOverride implements OverrideList.Listed<PlayerOverride.
     }
 
     @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public boolean enabled() {
+        return enabled;
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    @Override
     public List<Entry> entries() {
         return entries;
     }

@@ -18,6 +18,21 @@ public final class ItemOverride implements OverrideList.Listed<ItemOverride.Entr
     }
 
     @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public boolean enabled() {
+        return enabled;
+    }
+
+    @Override
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    @Override
     public List<Entry> entries() {
         return entries;
     }

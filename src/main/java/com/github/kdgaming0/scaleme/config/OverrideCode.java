@@ -27,6 +27,7 @@ public final class OverrideCode {
         });
         public static final Kind<PlayerOverride, PlayerOverride.Entry> PLAYERS = new Kind<>(PlayerOverrides::list, override -> {
         });
+        public static final List<Kind<?, ?>> ALL = List.of(ITEMS, MOBS, PLAYERS);
 
         private final Supplier<OverrideList<T, E>> list;
         private final Consumer<T> repair;
@@ -71,7 +72,7 @@ public final class OverrideCode {
             if (root.get("version").getAsInt() > VERSION) throw new HandPresetCode.InvalidCodeException(KEY + "newer");
             String id = root.get("kind").getAsString();
             if (!id.equals(kind.id())) {
-                boolean known = id.equals("item") || id.equals("mob") || id.equals("player");
+                boolean known = Kind.ALL.stream().anyMatch(other -> other.id().equals(id));
                 throw new HandPresetCode.InvalidCodeException(KEY + (known ? "wrong_kind." + id : "damaged"));
             }
             overrides = kind.list().fromJson(root.get("overrides"));

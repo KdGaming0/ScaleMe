@@ -12,8 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.duck.NameTagScaleHolder;
-import com.github.kdgaming0.scaleme.duck.OtherScaleHolder;
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -46,7 +45,7 @@ public abstract class EntityRendererMixin {
             at = @At("RETURN")
     )
     private float scaleme$scaleItemShadow(float radius, EntityRenderState state) {
-        float scale = state instanceof ItemEntityRenderState ? EntityScales.droppedItemScale() : ((OtherScaleHolder) state).scaleme$getOtherScale();
+        float scale = state instanceof ItemEntityRenderState ? EntityScales.droppedItemScale() : RenderExtrasHolder.Extras.of(state).otherScale;
         return scale == 1.0F ? radius : radius * scale;
     }
 
@@ -55,7 +54,7 @@ public abstract class EntityRendererMixin {
             at = @At("HEAD")
     )
     private void scaleme$resolveOtherScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
-        ((OtherScaleHolder) state).scaleme$setOtherScale(EntityScales.otherEntityScale(entity));
+        RenderExtrasHolder.Extras.of(state).otherScale = EntityScales.otherEntityScale(entity);
     }
 
     @ModifyReturnValue(method = "getBoundingBoxForCulling", at = @At("RETURN"))
@@ -75,7 +74,7 @@ public abstract class EntityRendererMixin {
             //? if >=26.1
             state.scoreText = null;
         }
-        ((NameTagScaleHolder) state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
+        RenderExtrasHolder.Extras.of(state).nameTagScale = EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity);
     }
 
     // A rider on a resized mob is drawn at the mob's scaled seat. Vanilla resets passengerOffset every extraction.
@@ -105,10 +104,10 @@ public abstract class EntityRendererMixin {
     )
     private void scaleme$applyNameTagScale(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
                                            SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
-        float scale = ((NameTagScaleHolder) state).scaleme$getNameTagScale();
+        float scale = RenderExtrasHolder.Extras.of(state).nameTagScale;
         // The whole renderer is already scaled for other entities, so the tag undoes that size, and its height unless
         // it should move with the scale.
-        float otherScale = ((OtherScaleHolder) state).scaleme$getOtherScale();
+        float otherScale = RenderExtrasHolder.Extras.of(state).otherScale;
         scale /= otherScale;
         Vec3 a = state.nameTagAttachment;
         if (scale == 1.0F && otherScale == 1.0F || a == null) {

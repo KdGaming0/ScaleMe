@@ -76,27 +76,11 @@ public final class MobOverrides {
         }
     }
 
-    public static String snapshot() {
-        return LIST.snapshot();
-    }
-
-    public static void restore(String snapshot) {
-        LIST.restore(snapshot);
-    }
-
-    public static void save() {
-        LIST.save();
-    }
-
     // Leave fields missing from a hand-edited file null.
     private static void fillMissing(MobOverride override) {
         if (override.name == null) override.name = "";
         if (override.visibility != OverrideVisibility.HIDE) override.visibility = OverrideVisibility.DEFAULT;
         if (override.entries == null) override.entries = new ArrayList<>();
-        override.entries.removeIf(entry -> entry == null || entry.type == null);
-        override.entries.forEach(entry -> {
-            if (entry.value == null) entry.value = "";
-        });
         override.scale = Float.isNaN(override.scale) ? 1.0f : Mth.clamp(override.scale, 0.1f, 5.0f);
         override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
     }

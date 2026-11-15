@@ -4,7 +4,7 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 import com.daqem.uilib.api.widget.IWidget;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.gui.OverrideActions;
+import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
@@ -85,7 +85,7 @@ public class ItemPickerComponent extends ToolbarComponent {
         }
         ItemOverride override = HandOverrides.overrideFor(stack);
         Component uses = Component.translatable("scaleme.screen.item.uses",
-                override == null ? Component.translatable("scaleme.screen.item.uses.main") : OverrideActions.displayName(override));
+                override == null ? Component.translatable("scaleme.screen.item.uses.main") : OverrideKind.ITEMS.displayName(override));
         int top = y + (BUTTON - font.lineHeight * 2 - 1) / 2;
         graphics.text(font, ScaleMeStyle.fit(font, name.getString(), nameWidth), nameX, top, ScaleMeStyle.TEXT, true);
         graphics.text(font, ScaleMeStyle.fit(font, uses.getString(), nameWidth), nameX, top + font.lineHeight + 1,

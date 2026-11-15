@@ -9,6 +9,18 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+// Render states were added in 1.21.2.
+//? if >=1.21.2 {
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
+import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+//?}
 
 // Only with -Psmoke: walks through every scene unattended, logs what the mod decided, saves a screenshot of
 // each scene, and quits. Proves a version launches and runs, but a person still has to judge how it looks.
@@ -22,6 +34,12 @@ final class TestSmoke {
     private static int problems;
 
     private TestSmoke() {}
+
+    // Logged in the words the log is searched for, and counted in the run's last line. Scenes report through this too.
+    static void problem(String message, Object... arguments) {
+        problems++;
+        LOGGER.error("SMOKE PROBLEM " + message, arguments);
+    }
 
     static void tick(Minecraft client, int ticksInWorld) {
         if (!ENABLED || ticksInWorld < FIRST_SCENE_TICK || ticksInWorld % TICKS_PER_SCENE != 0) return;
@@ -46,18 +64,50 @@ final class TestSmoke {
             found++;
             boolean real = StationBuilder.REAL_PLAYERS.contains(player.getScoreboardName());
             if (real == EntityScales.isNpc(player)) {
-                problems++;
-                LOGGER.error("SMOKE PROBLEM {} has UUID version {}", player.getScoreboardName(), player.getUUID().version());
+                problem("{} has UUID version {}", player.getScoreboardName(), player.getUUID().version());
             }
         }
         int expected = StationBuilder.REAL_PLAYERS.size() + StationBuilder.NPCS.size();
         if (found != expected) {
-            problems++;
-            LOGGER.error("SMOKE PROBLEM expected {} test players, found {}", expected, found);
+            problem("expected {} test players, found {}", expected, found);
         }
     }
 
+    // Extracts every entity's render state again and checks that each value Scale Me stores on it is the one decided
+    // for that entity, so a value can't end up in another's place.
+    //? if >=1.21.2 {
+    private static void checkRenderStates(Minecraft client) {
+        for (Entity entity : client.level.entitiesForRendering()) {
+            EntityRenderState state = client.getEntityRenderDispatcher().getRenderer(entity).createRenderState(entity, 1.0F);
+            RenderExtrasHolder.Extras extras = RenderExtrasHolder.Extras.of(state);
+            String who = entity.getScoreboardName() + " (" + MobScales.typeId(entity) + ")";
+            expect(who, "other scale", extras.otherScale, EntityScales.otherEntityScale(entity));
+            // An armor stand's tag is sized by its label layout instead.
+            if (!(entity instanceof ArmorStand)) {
+                expect(who, "name tag scale", extras.nameTagScale, EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
+            }
+            if (entity instanceof EnderDragon dragon) expect(who, "model scale", extras.modelScale, EntityScales.mobScale(dragon));
+            if (entity instanceof ItemEntity item) {
+                expect(who, "on ground", extras.onGround ? 1.0F : 0.0F, DroppedItemPhysics.resting(item) ? 1.0F : 0.0F);
+                expect(who, "rest angle", extras.restAngle, item.bobOffs);
+            }
+            if (state instanceof ArmedEntityRenderState && entity instanceof LivingEntity holder) {
+                expect(who, "right held item scale", extras.rightHeldItemScale,
+                        EntityScales.heldItemScale(holder, 0, holder.getItemHeldByArm(HumanoidArm.RIGHT)));
+                expect(who, "left held item scale", extras.leftHeldItemScale,
+                        EntityScales.heldItemScale(holder, 1, holder.getItemHeldByArm(HumanoidArm.LEFT)));
+            }
+        }
+    }
+
+    private static void expect(String who, String what, float stored, float decided) {
+        if (stored != decided) problem("[{}] {}: {} is {} on the render state, but {} was decided", TestRunner.scene().name, who, what, stored, decided);
+    }
+    //?}
+
     private static void report(Minecraft client) {
+        //? if >=1.21.2
+        checkRenderStates(client);
         StringBuilder scales = new StringBuilder();
         for (Player player : client.level.players()) {
             scales.append(' ').append(player.getScoreboardName()).append('=').append(EntityScales.modelScale(player))
@@ -66,6 +116,8 @@ final class TestSmoke {
         for (Entity entity : client.level.entitiesForRendering()) {
             if (entity instanceof Mob mob) {
                 scales.append(' ').append(MobScales.typeId(mob)).append('=').append(EntityScales.modelScale(mob));
+            } else if (EntityScales.otherEntityScale(entity) != 1.0F && entity.distanceTo(client.player) < 16.0F) {
+                scales.append(' ').append(MobScales.typeId(entity)).append('=').append(EntityScales.otherEntityScale(entity));
             }
         }
         Scene scene = TestRunner.scene();

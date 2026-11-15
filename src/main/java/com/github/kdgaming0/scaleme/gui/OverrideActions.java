@@ -10,9 +10,7 @@ import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.ItemGroup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,9 +31,9 @@ public final class OverrideActions {
         ItemOverride override = new ItemOverride();
         override.settings = new HandSettings().loadFromConfig();
         if (item.isEmpty()) {
-            override.name = uniqueName(Component.translatable(KEY + "new_name").getString());
+            override.name = ItemOverrides.list().uniqueName(Component.translatable(KEY + "new_name").getString());
         } else {
-            override.name = uniqueName(HandOverrides.plainName(item));
+            override.name = ItemOverrides.list().uniqueName(HandOverrides.plainName(item));
             override.entries.add(entryFor(item));
         }
         ItemOverrides.all().add(override);
@@ -46,30 +44,6 @@ public final class OverrideActions {
     public static Entry entryFor(ItemStack item) {
         if (item.has(DataComponents.CUSTOM_NAME)) return new Entry(Type.NAME, HandOverrides.plainName(item));
         return new Entry(Type.ITEM, BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
-    }
-
-    public static boolean has(ItemOverride override, Entry entry) {
-        return ItemOverrides.list().has(override, entry);
-    }
-
-    public static ItemOverride ownerOf(Entry entry, ItemOverride except) {
-        return ItemOverrides.list().ownerOf(entry, except);
-    }
-
-    public static ItemOverride addEntry(ItemOverride override, Entry entry) {
-        return ItemOverrides.list().addEntry(override, entry);
-    }
-
-    public static void delete(ItemOverride override) {
-        ItemOverrides.list().delete(override);
-    }
-
-    public static void move(ItemOverride override, int direction) {
-        ItemOverrides.list().move(override, direction);
-    }
-
-    public static Component displayName(ItemOverride override) {
-        return override.name.isBlank() ? Component.translatable(KEY + "unnamed") : Component.literal(override.name);
     }
 
     public static ItemStack icon(Entry entry) {
@@ -98,17 +72,6 @@ public final class OverrideActions {
             }
             default -> Component.translatable(KEY + (entry.regex ? "entry.regex" : "entry.name"), entry.value);
         };
-    }
-
-    public static Component summary(ItemOverride override) {
-        if (override.entries.isEmpty()) return Component.translatable(KEY + "summary.empty");
-        MutableComponent text = Component.translatable(KEY + "summary");
-        for (Entry entry : override.entries) text.append(CommonComponents.NEW_LINE).append(describe(entry));
-        return text;
-    }
-
-    private static String uniqueName(String base) {
-        return ItemOverrides.list().uniqueName(base);
     }
 }
 //?}

@@ -6,6 +6,7 @@ import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
+import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
@@ -13,8 +14,8 @@ import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
 import com.github.kdgaming0.scaleme.gui.component.overrides.MobOverrideRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.PlayerOverrideRows;
-import com.github.kdgaming0.scaleme.gui.component.overrides.OverrideListRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverridePageRows;
+import com.github.kdgaming0.scaleme.gui.component.overrides.OverrideRows;
 import com.github.kdgaming0.scaleme.gui.settings.Page;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.Setting;
@@ -158,33 +159,29 @@ public class SettingsPanelComponent extends AbstractComponent {
                 }
                 case SettingRow.OverrideList overrides -> {
                     ScaleMeState state = ScaleMeState.session();
-                    if (state.overrideView == ScaleMeState.OverrideView.PLAYERS) {
-                        if (state.openPlayerOverride == null) {
-                            MobOverrideRows.addViewSwitch(list, screen, rowWidth);
-                            PlayerOverrideRows.addList(list, screen, rowWidth);
-                        } else {
-                            PlayerOverrideRows.addPage(list, screen, rowWidth, state.openPlayerOverride);
+                    switch (state.overrideView) {
+                        case PLAYERS -> {
+                            // Only item overrides are greyed out while Custom Hand is off.
+                            var players = new OverrideRows<>(list, screen, rowWidth, OverrideKind.PLAYERS, true);
+                            if (state.openPlayerOverride == null) players.addList();
+                            else PlayerOverrideRows.addPage(players, state.openPlayerOverride);
                         }
-                        continue;
-                    }
-                    if (state.overrideView == ScaleMeState.OverrideView.MOBS) {
-                        if (state.openMobOverride == null) {
-                            MobOverrideRows.addViewSwitch(list, screen, rowWidth);
-                            MobOverrideRows.addList(list, screen, rowWidth);
-                        } else {
-                            MobOverrideRows.addPage(list, screen, rowWidth, state.openMobOverride);
+                        case MOBS -> {
+                            var mobs = new OverrideRows<>(list, screen, rowWidth, OverrideKind.MOBS, true);
+                            if (state.openMobOverride == null) mobs.addList();
+                            else MobOverrideRows.addPage(mobs, state.openMobOverride);
                         }
-                        continue;
-                    }
-                    ItemOverride open = state.openOverride;
-                    if (open == null) {
-                        MobOverrideRows.addViewSwitch(list, screen, rowWidth);
-                        OverrideListRows.add(list, screen, rowWidth, enabled);
-                    } else {
-                        OverridePageRows page = new OverridePageRows(list, screen, rowWidth, open, enabled);
-                        page.addTop();
-                        addRows(SettingsPages.overridePage().rows(), screen);
-                        page.addBottom();
+                        case ITEMS -> {
+                            var items = new OverrideRows<>(list, screen, rowWidth, OverrideKind.ITEMS, enabled);
+                            ItemOverride open = state.openOverride;
+                            if (open == null) {
+                                items.addList();
+                            } else {
+                                OverridePageRows.addTop(items, open);
+                                addRows(SettingsPages.overridePage().rows(), screen);
+                                items.addBottom(open);
+                            }
+                        }
                     }
                 }
                 default -> {

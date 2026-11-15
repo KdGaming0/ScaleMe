@@ -3,7 +3,7 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.AbstractComponent;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.duck.DroppedItemStateHolder;
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
@@ -149,7 +149,7 @@ public class LineupPreviewComponent extends AbstractComponent {
             item.ageInTicks = Util.getMillis() / 50.0F;
             item.bobOffset = -item.ageInTicks / 10.0F - (float) (Math.PI / 2.0D);
             // The preview item isn't in a level, so it counts as lying on the ground.
-            ((DroppedItemStateHolder) item).scaleme$setOnGround(true);
+            RenderExtrasHolder.Extras.of(item).onGround = true;
             DroppedItemTags.raise(item);
         } else if ((entity instanceof Player || entity instanceof Mob) && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(EntityScales.modelScale(entity));

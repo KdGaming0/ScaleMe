@@ -1,8 +1,6 @@
 package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.ScaleMeButton;
 import net.minecraft.client.Minecraft;
@@ -21,14 +19,6 @@ public class OverrideToggleWidget extends ScaleMeButton {
 
     private final BooleanSupplier isOn;
     private final Runnable toggle;
-
-    public OverrideToggleWidget(ItemOverride override, Runnable onChange) {
-        this(() -> override.enabled, () -> {
-            override.enabled = !override.enabled;
-            ItemOverrides.changed();
-            onChange.run();
-        });
-    }
 
     public OverrideToggleWidget(BooleanSupplier isOn, Runnable toggle) {
         super(0, 0, WIDTH, ScaleMeStyle.ROW_HEIGHT, Component.translatable("scaleme.screen.override.toggle"));

@@ -1,20 +1,9 @@
 package com.github.kdgaming0.scaleme.config;
 
-import com.github.kdgaming0.scaleme.ScaleMe;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import net.fabricmc.loader.api.FabricLoader;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
 import java.lang.reflect.Type;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,7 +14,7 @@ import java.util.function.Consumer;
  * after editing entries, order or the on/off switch.
  */
 public final class OverrideList<T extends OverrideList.Listed<E>, E extends OverrideEntry> {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson GSON = JsonListFile.GSON;
 
     /**
      * What every override has, read through methods so Gson keeps the fields as the file format.
@@ -33,22 +22,31 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
     public interface Listed<E extends OverrideEntry> {
         String name();
 
+        void setName(String name);
+
+        boolean enabled();
+
+        void setEnabled(boolean enabled);
+
         List<E> entries();
     }
 
     private final String kind;
     private final Type listType;
+    private final JsonListFile<T> file;
     private final Consumer<T> fillMissing;
     private List<T> overrides;
     private int revision;
 
     /**
      * @param kind        names the file and the log messages, such as "item"
-     * @param fillMissing repairs an override read from a hand-edited file
+     * @param fillMissing repairs an override read from a hand-edited file. It must leave the entries a list, which
+     *                    is cleaned after it
      */
     public OverrideList(String kind, Type listType, Consumer<T> fillMissing) {
         this.kind = kind;
         this.listType = listType;
+        this.file = new JsonListFile<>(kind + "-overrides", listType);
         this.fillMissing = fillMissing;
     }
 
@@ -83,10 +81,20 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
     }
 
     List<T> fromJson(JsonElement json) {
-        List<T> list = GSON.fromJson(json, listType);
+        return repair(GSON.fromJson(json, listType));
+    }
+
+    private List<T> repair(List<T> list) {
         if (list == null) return new ArrayList<>();
         list.removeIf(Objects::isNull);
-        list.forEach(fillMissing);
+        for (T override : list) {
+            fillMissing.accept(override);
+            // Gson reads an entry type it doesn't know as null.
+            override.entries().removeIf(entry -> entry == null || entry.kind() == null);
+            for (E entry : override.entries()) {
+                if (entry.value == null) entry.value = "";
+            }
+        }
         return list;
     }
 
@@ -103,11 +111,7 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
     }
 
     public void save() {
-        try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
-            GSON.toJson(all(), listType, writer);
-        } catch (IOException e) {
-            ScaleMe.LOGGER.error("Couldn't save {} overrides", kind, e);
-        }
+        file.write(all());
     }
 
     public boolean has(T override, OverrideEntry entry) {
@@ -173,25 +177,6 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
     private void load() {
         overrides = new ArrayList<>();
         changed();
-        Path file = file();
-        if (!Files.exists(file)) return;
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            List<T> loaded = GSON.fromJson(reader, listType);
-            if (loaded == null) return;
-            loaded.removeIf(Objects::isNull);
-            loaded.forEach(fillMissing);
-            overrides = loaded;
-        } catch (IOException | JsonParseException e) {
-            ScaleMe.LOGGER.error("Couldn't read {} overrides, keeping the file as {}.broken", kind, file.getFileName(), e);
-            try {
-                Files.move(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException moveError) {
-                ScaleMe.LOGGER.error("Couldn't move the broken {} overrides file", kind, moveError);
-            }
-        }
-    }
-
-    private Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve(ScaleMe.MOD_ID + "-" + kind + "-overrides.json");
+        overrides = repair(file.read());
     }
 }

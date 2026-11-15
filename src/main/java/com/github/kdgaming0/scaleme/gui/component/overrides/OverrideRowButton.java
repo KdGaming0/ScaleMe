@@ -1,9 +1,7 @@
 package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
-import com.github.kdgaming0.scaleme.gui.OverrideActions;
 import com.github.kdgaming0.scaleme.gui.component.ScaleMeButton;
 import com.github.kdgaming0.scaleme.gui.component.settings.SettingWidget;
 import net.minecraft.client.Minecraft;
@@ -29,11 +27,6 @@ public class OverrideRowButton extends ScaleMeButton {
     private final List<ItemStack> icons;
     private final BooleanSupplier enabled;
     private final Runnable onPress;
-
-    public OverrideRowButton(int width, ItemOverride override, Runnable onPress) {
-        this(width, OverrideActions.displayName(override), OverrideActions.summary(override), override.entries,
-                OverrideActions::icon, () -> override.enabled, onPress);
-    }
 
     // Only the shown entries are turned into icons.
     public <E> OverrideRowButton(int width, Component name, Component summary, List<E> entries, Function<E, ItemStack> icon,

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
-import com.github.kdgaming0.scaleme.duck.HeldItemScaleHolder;
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 //?} else {
 /*import com.github.kdgaming0.scaleme.util.EntityScales;
@@ -28,7 +28,7 @@ public abstract class PlayerItemInHandLayerMixin {
     )
     private void scaleme$scaleSpyglass(CallbackInfo ci, @Local(argsOnly = true) AvatarRenderState state,
                                        @Local(argsOnly = true) HumanoidArm arm, @Local(argsOnly = true) PoseStack poseStack) {
-        float scale = ((HeldItemScaleHolder) state).scaleme$getHeldItemScale(arm);
+        float scale = RenderExtrasHolder.Extras.of(state).heldItemScale(arm);
         if (scale != 1.0F) poseStack.scale(scale, scale, scale);
     }
     //?} else {
