@@ -35,4 +35,8 @@ public interface RenderExtrasHolder {
     float scaleme$heldItemScale(HumanoidArm arm);
 
     void scaleme$setHeldItemScales(float right, float left);
+
+    boolean scaleme$swordBlocking();
+
+    void scaleme$setSwordBlocking(boolean blocking);
 }

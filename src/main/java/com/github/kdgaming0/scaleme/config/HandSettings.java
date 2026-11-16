@@ -67,6 +67,9 @@ public final class HandSettings {
     public boolean offSwingFollowsSize = false;
     public int offSwingMovement = 100;
 
+    public ScaleMeConfig.BlockPose blockPose = ScaleMeConfig.BlockPose.AUTO;
+    public boolean swingWhileBlocking = false;
+
     private static final HandSettings DEFAULTS = new HandSettings();
     private static final Field[] OWN = HandSettings.class.getFields();
     private static final Field[] CONFIG = configFields();

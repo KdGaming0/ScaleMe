@@ -25,6 +25,8 @@ public abstract class EntityRenderStateMixin implements RenderExtrasHolder {
     private float scaleme$rightHeldItemScale = 1.0F;
     @Unique
     private float scaleme$leftHeldItemScale = 1.0F;
+    @Unique
+    private boolean scaleme$swordBlocking;
 
     @Override
     public float scaleme$nameTagScale() {
@@ -85,6 +87,16 @@ public abstract class EntityRenderStateMixin implements RenderExtrasHolder {
     public void scaleme$setHeldItemScales(float right, float left) {
         scaleme$rightHeldItemScale = right;
         scaleme$leftHeldItemScale = left;
+    }
+
+    @Override
+    public boolean scaleme$swordBlocking() {
+        return scaleme$swordBlocking;
+    }
+
+    @Override
+    public void scaleme$setSwordBlocking(boolean blocking) {
+        scaleme$swordBlocking = blocking;
     }
 }
 //?}

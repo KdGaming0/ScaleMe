@@ -1076,6 +1076,75 @@ public final class TestScenes {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeConfig.heldItemSize = 2.0F;
                 }).hands("spyglass", shield).camera(BACK));
+
+        addBlockingScenes(s, sword);
+    }
+
+    // The block pose is shown as if right-click were held, through the flag the menu's preview uses. A real
+    // right-click still works in each scene.
+    private static void addBlockingScenes(List<Scene> s, String sword) {
+        Runnable blocking = () -> {
+            ScaleMeConfig.customHandEnabled = true;
+            ScaleMeConfig.swordBlocking = true;
+            TestConfig.showBlockPose(true);
+        };
+
+        s.add(new Scene("Hand", "Sword blocking", PLAYERS,
+                "The sword is in 1.8's block pose: tilted across the screen towards the middle, blade pointing up and left, "
+                        + "lower than usual. Compare with 1.8.9 at FOV 70: it should match. Click: no swing.",
+                blocking).hands(sword, "air").blocking(true));
+        s.add(new Scene("Hand", "Sword blocking, right-click", PLAYERS,
+                "Sword Blocking is on. Hold right-click in the air or on the floor: the 1.8 block pose, gone as soon as you let go.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.swordBlocking = true;
+                }).hands(sword, "air").blocking(false));
+        s.add(new Scene("Hand", "Sword blocking, swing", PLAYERS,
+                "Block pose with Swing While Blocking: click and the sword swings from the block pose and comes back to it.", () -> {
+                    blocking.run();
+                    ScaleMeConfig.swingWhileBlocking = true;
+                }).hands(sword, "air").blocking(true));
+        s.add(new Scene("Hand", "Sword blocking, small item", PLAYERS,
+                "Item Size is 0.5 and moved up: the sword is in the block pose at half size, and the move up is ignored. "
+                        + "Let go of right-click: the half-size sword goes back to its moved-up spot.", () -> {
+                    blocking.run();
+                    ScaleMeConfig.mainItemSize = 0.5F;
+                    ScaleMeConfig.mainItemY = 0.3F;
+                }).hands(sword, "air").blocking(true));
+        s.add(new Scene("Hand", "Sword blocking, third person", PLAYERS,
+                "Front view. Your right arm is raised forward and turned in, the sword held across your body as in 1.8. "
+                        + "The arm doesn't follow your head when you look up or down.",
+                blocking).hands(sword, "air").camera(FRONT).blocking(true));
+        s.add(new Scene("Hand", "Sword blocking, stick", PLAYERS,
+                "Right-click held with a stick: nothing changes, because only swords block.",
+                blocking).hands("stick", "air").blocking(false));
+        s.add(new Scene("Hand", "Sword blocking, override Always", PLAYERS,
+                "An item override sets the stick to Always: the stick is in the block pose.", () -> {
+                    blocking.run();
+                    add("Sticks", 1.0F, new Entry(Type.ITEM, "minecraft:stick")).settings.blockPose = ScaleMeConfig.BlockPose.ALWAYS;
+                }).hands("stick", "air").blocking(true));
+        s.add(new Scene("Hand", "Sword blocking, override Never", PLAYERS,
+                "An item override sets swords to Never: the sword stays in its normal spot.", () -> {
+                    blocking.run();
+                    add("Swords", 1.0F, new Entry(Type.GROUP, "swords")).settings.blockPose = ScaleMeConfig.BlockPose.NEVER;
+                }).hands(sword, "air").blocking(false));
+        s.add(new Scene("Hand", "Sword blocking off", PLAYERS,
+                "Right-click held but Sword Blocking is off: the sword stays in its normal spot.", () -> {
+                    blocking.run();
+                    ScaleMeConfig.swordBlocking = false;
+                }).hands(sword, "air").blocking(false));
+        // Hypixel can only be joined from 1.21.9 here, and lore became a text list in 1.21.5.
+        //? if >=1.21.9 {
+        String skyBlockSword = "diamond_shovel[lore=[\"Ability: Instant Transmission\",\"LEGENDARY DUNGEON SWORD\"]]";
+        s.add(new Scene("Hand", "Sword blocking, SkyBlock sword", PLAYERS,
+                "On SkyBlock, a shovel whose tooltip ends with LEGENDARY DUNGEON SWORD is in the block pose.",
+                blocking).hands(skyBlockSword, "air").zone(HypixelLocation.Zone.OPEN).blocking(true));
+        s.add(new Scene("Hand", "Sword blocking, SkyBlock shovel", PLAYERS,
+                "On SkyBlock, a shovel whose tooltip ends with EPIC SHOVEL stays in its normal spot.",
+                blocking).hands("diamond_shovel[lore=[\"EPIC SHOVEL\"]]", "air").zone(HypixelLocation.Zone.OPEN).blocking(false));
+        s.add(new Scene("Hand", "Sword blocking, sword lore off Hypixel", PLAYERS,
+                "Off Hypixel, the same SWORD tooltip on a shovel is ignored: the shovel stays in its normal spot.",
+                blocking).hands(skyBlockSword, "air").blocking(false));
+        //?}
     }
 
     // The preset after a trip through a share code. Scenes start from the default hand view, which is Small's.

@@ -25,6 +25,7 @@
     "GameRendererMixin",
     "GuiGraphicsExtractorMixin",
     "HudMixin",
+    "HumanoidModelMixin",
     "ItemActivationMixin",
     "ItemInHandLayerMixin",
     "ItemEntityRendererMixin",

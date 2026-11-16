@@ -400,6 +400,23 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int offSwingMovement = 100;
 
+    @Comment(category = HAND, centered = true)
+    public static Comment swordBlockingTitle;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean swordBlocking = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "swordBlocking", requiredValue = "true")
+    @Entry(category = HAND)
+    public static BlockPose blockPose = BlockPose.AUTO;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "swordBlocking", requiredValue = "true")
+    @Entry(category = HAND)
+    public static boolean swingWhileBlocking = false;
+
     @Comment(category = VIEW, centered = true)
     public static Comment viewSettings;
 
@@ -463,6 +480,8 @@ public class ScaleMeConfig extends MidnightConfig {
     public enum ThirdPersonCrosshair {OFF, BACK, FRONT, BOTH}
 
     public enum HideOtherPlayers {OFF, EVERYWHERE, WITHIN}
+
+    public enum BlockPose {AUTO, ALWAYS, NEVER}
 
     //? if >=1.21.11
     public enum SwingStyle {ITEM_DEFAULT, WHACK, STAB, NONE}

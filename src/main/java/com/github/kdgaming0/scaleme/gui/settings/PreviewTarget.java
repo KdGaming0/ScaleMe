@@ -26,6 +26,7 @@ public enum PreviewTarget {
     BOTH_HANDS,
     EMPTY_HAND,
     HELD_ITEMS,
+    SWORD_BLOCKING,
     CAMERA_DISTANCE,
     THIRD_PERSON_CROSSHAIR,
     OWN_NAME_TAG,
@@ -38,7 +39,7 @@ public enum PreviewTarget {
     TOTEM_ANIMATION;
 
     public boolean highlights(PreviewTarget slot) {
-        return this == slot || this == ALL || this == ITEM_BOBBING && slot == ITEM;
+        return this == slot || this == ALL || this == ITEM_BOBBING && slot == ITEM || this == SWORD_BLOCKING && slot == OWN_PLAYER;
     }
 }
 //?}

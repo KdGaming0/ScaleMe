@@ -32,6 +32,7 @@ import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.util.PreviewViewport;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
+import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -407,6 +408,7 @@ public class ScaleMeScreen extends AbstractScreen {
             Boolean held = heldItemViewFor(hovered);
             if (held != null && held != state.heldItemView) viewSwitchPending = true;
         }
+        SwordBlocking.setPreview(handPageShown() && state.target() == PreviewTarget.SWORD_BLOCKING);
         PreviewTarget target = mode() == Page.PreviewMode.CAMERA ? state.target() : PreviewTarget.NONE;
         //? if >=26.1
         ScreenOverlays.setPreview(overlayFor(target));
@@ -542,6 +544,7 @@ public class ScaleMeScreen extends AbstractScreen {
         setHudHidden(openedHudHidden);
         PreviewViewport.clear();
         ScreenOverlays.setPreview(ScreenOverlays.Preview.NONE);
+        SwordBlocking.setPreview(false);
         HandOverrides.setEdited(null);
         MobScales.clearPreview();
         PlayerScales.clearPreview();

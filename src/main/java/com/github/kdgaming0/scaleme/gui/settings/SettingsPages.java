@@ -21,6 +21,7 @@ public final class SettingsPages {
                 handItemRows(rows);
                 thirdPersonRows(rows);
                 animationRows(rows);
+                rows.visibleWhen(() -> ScaleMeConfig.swordBlocking, blocking -> blockingRows(blocking.header("sword_blocking")));
             })
             .build();
 
@@ -115,6 +116,9 @@ public final class SettingsPages {
                             .setting("emptyHandSize", EMPTY_HAND)
                             .group("position", EMPTY_HAND, "emptyHand", "X", "Y", "Z");
                     animationRows(rows);
+                    rows.header("sword_blocking")
+                            .setting("swordBlocking", SWORD_BLOCKING)
+                            .visibleWhen(() -> ScaleMeConfig.swordBlocking, SettingsPages::blockingRows);
                 })
                 .build();
     }
@@ -176,6 +180,11 @@ public final class SettingsPages {
                                 movement -> movement.setting("offSwingMovement", OFF_HAND))
                         .setting("offIgnoreHaste", OFF_HAND)
                         .setting("offIgnoreMiningFatigue", OFF_HAND));
+    }
+
+    private static void blockingRows(Page.Builder rows) {
+        rows.setting("blockPose", SWORD_BLOCKING)
+                .setting("swingWhileBlocking", SWORD_BLOCKING);
     }
 
     private static Page view() {

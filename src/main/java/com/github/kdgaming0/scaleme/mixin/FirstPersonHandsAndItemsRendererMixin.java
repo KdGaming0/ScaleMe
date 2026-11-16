@@ -62,13 +62,15 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
                                            @Local(argsOnly = true, name = "state") FirstPersonHandsAndItemsRenderState handsState,
                                            @Local(argsOnly = true, name = "hand") InteractionHand hand) {
         AvatarRenderState avatar = playerState.avatarRenderState;
-        if (!HeldItemTransform.shouldApply(avatar, handsState, hand)) {
+        boolean blocking = avatar != null && SwordBlocking.firstPerson(hand);
+        if (!blocking && !HeldItemTransform.shouldApply(avatar, handsState, hand)) {
             original.call(itemState, poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
             return;
         }
 
         poseStack.pushPose();
-        HeldItemTransform.apply(poseStack, hand, avatar.mainArm);
+        if (blocking) SwordBlocking.applyFirstPerson(poseStack, avatar.mainArm);
+        else HeldItemTransform.apply(poseStack, hand, avatar.mainArm);
         original.call(itemState, poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
         poseStack.popPose();
     }
@@ -103,7 +105,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         AvatarRenderState avatar = playerState.avatarRenderState;
         LivingEntity.SwingDescription swing = avatar == null ? null : avatar.currentSwing;
         if (swing == null) return swingAnimation;
-        if (HandAnimations.swingHidden(swing.hand())) return 0.0F;
+        if (HandAnimations.swingHidden(swing.hand()) || SwordBlocking.hidesSwing(swing.hand())) return 0.0F;
 
         return SwingTiming.retime(swing.hand(), swing.durationTicks(), swingAnimation);
     }
@@ -234,13 +236,15 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
 
     @Unique
     private static void scaleme$withHeldItemTransform(PoseStack poseStack, AbstractClientPlayer player, InteractionHand hand, Runnable render) {
-        if (!HeldItemTransform.shouldApply(player, hand)) {
+        boolean blocking = SwordBlocking.firstPerson(hand);
+        if (!blocking && !HeldItemTransform.shouldApply(player, hand)) {
             render.run();
             return;
         }
 
         poseStack.pushPose();
-        HeldItemTransform.apply(poseStack, hand, player.getMainArm());
+        if (blocking) SwordBlocking.applyFirstPerson(poseStack, player.getMainArm());
+        else HeldItemTransform.apply(poseStack, hand, player.getMainArm());
         render.run();
         poseStack.popPose();
     }
@@ -251,7 +255,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private float scaleme$retimeSwing(float attackAnim, @Local(argsOnly = true) LocalPlayer player) {
         InteractionHand hand = player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm;
-        if (HandAnimations.swingHidden(hand)) return 0.0F;
+        if (HandAnimations.swingHidden(hand) || SwordBlocking.hidesSwing(hand)) return 0.0F;
         return SwingTiming.retime(hand, SwingTiming.startedTicks(), attackAnim);
     }
 

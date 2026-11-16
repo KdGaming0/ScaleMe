@@ -8,6 +8,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
+import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -33,6 +35,7 @@ public abstract class AvatarRendererMixin {
         // Before 26.1 the player's renderer sets the score line itself, after the name tag is decided.
         //? if <26.1
         //if (state.nameTag == null && EntityScales.isNameTagTooFar(entity)) state.scoreText = null;
+        RenderExtrasHolder.of(state).scaleme$setSwordBlocking(SwordBlocking.thirdPerson(entity));
         float scale = EntityScales.modelScale(entity);
         if (scale == 1.0f) return;
 

@@ -3,8 +3,10 @@ package com.github.kdgaming0.scaleme.testmod;
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.MobScales;
+import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -154,6 +156,9 @@ final class TestSmoke {
                 expect(who, "on ground", extras.scaleme$onGround() ? 1.0F : 0.0F, DroppedItemPhysics.resting(item) ? 1.0F : 0.0F);
                 expect(who, "rest angle", extras.scaleme$restAngle(), item.bobOffs);
             }
+            if (entity instanceof Player) {
+                expect(who, "sword blocking", extras.scaleme$swordBlocking() ? 1.0F : 0.0F, SwordBlocking.thirdPerson(entity) ? 1.0F : 0.0F);
+            }
             if (state instanceof ArmedEntityRenderState && entity instanceof LivingEntity holder) {
                 expect(who, "right held item scale", extras.scaleme$heldItemScale(HumanoidArm.RIGHT),
                         EntityScales.heldItemScale(holder, 0, holder.getItemHeldByArm(HumanoidArm.RIGHT)));
@@ -185,6 +190,9 @@ final class TestSmoke {
             }
         }
         Scene scene = TestRunner.scene();
+        if (scene.blocking != null && SwordBlocking.firstPerson(InteractionHand.MAIN_HAND) != scene.blocking) {
+            problem("[{}] the main hand {} the sword block pose", scene.name, scene.blocking ? "doesn't show" : "shows");
+        }
         LOGGER.info("SMOKE scene={} [{}: {}] item={} models/tags:{}",
                 scenesDone + 1, scene.group, scene.name, EntityScales.droppedItemScale(), scales);
 

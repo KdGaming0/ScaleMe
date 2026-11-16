@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.HandAnimations;
+import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -48,6 +49,7 @@ public abstract class FirstPersonHandsAndItemsMixin {
     )
     *///?}
     private float scaleme$skipAttackCooldownDip(float swapScale) {
+        if (SwordBlocking.firstPerson(InteractionHand.MAIN_HAND)) return 1.0F;
         if (HandAnimations.lowerOnAttackCooldown()) return swapScale;
         return 1.0F;
     }

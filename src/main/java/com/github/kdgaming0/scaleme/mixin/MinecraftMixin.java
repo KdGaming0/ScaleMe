@@ -1,11 +1,16 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 //? if >=1.21.10 {
@@ -33,6 +38,19 @@ public abstract class MinecraftMixin {
         CameraType shown = next == skipped ? original.call(next) : next;
         if (shown.isFirstPerson()) ThirdPersonCamera.resetZoom();
         return shown;
+    }
+
+    @WrapOperation(
+            method = "startUseItem()V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"
+            )
+    )
+    private InteractionResult scaleme$rememberItemUse(MultiPlayerGameMode gameMode, Player player, InteractionHand hand,
+                                                      Operation<InteractionResult> original) {
+        SwordBlocking.usedItem(hand);
+        return original.call(gameMode, player, hand);
     }
 
     //? if >=1.21.10 {

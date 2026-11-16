@@ -25,6 +25,7 @@ public final class Scene {
     Runnable menuOpened = () -> {};
     int classicMenuTab = -1;
     Consumer<Minecraft> everyTick = client -> {};
+    Boolean blocking;
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
         this.group = group;
@@ -96,6 +97,12 @@ public final class Scene {
 
     public Scene zone(HypixelLocation.Zone zone) {
         this.zone = zone;
+        return this;
+    }
+
+    // Smoke runs check that your main hand shows the sword block pose, or doesn't.
+    public Scene blocking(boolean blocking) {
+        this.blocking = blocking;
         return this;
     }
 }

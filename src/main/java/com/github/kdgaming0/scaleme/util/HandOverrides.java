@@ -34,8 +34,12 @@ public final class HandOverrides {
     }
 
     public static HandSettings forHand(InteractionHand hand) {
+        return forStack(stackFor(hand));
+    }
+
+    public static HandSettings forStack(ItemStack stack) {
         if (edited != null) return edited.settings;
-        ItemOverride override = overrideFor(stackFor(hand));
+        ItemOverride override = overrideFor(stack);
         return override != null ? override.settings : mainSettings();
     }
 
@@ -104,7 +108,7 @@ public final class HandOverrides {
         return ChatFormatting.stripFormatting(stack.getHoverName().getString());
     }
 
-    private static ItemStack stackFor(InteractionHand hand) {
+    public static ItemStack stackFor(InteractionHand hand) {
         ItemStack drawing = DRAWING[hand.ordinal()];
         if (drawing != null) return drawing;
         LocalPlayer player = Minecraft.getInstance().player;

@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.testmod;
 import com.github.kdgaming0.scaleme.config.OverrideCode;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
+import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 
 import java.lang.reflect.Field;
@@ -42,6 +43,18 @@ final class TestConfig {
             Field ownPresets = UserHandPresets.class.getDeclaredField("presets");
             ownPresets.setAccessible(true);
             ownPresets.set(null, new ArrayList<>());
+            showBlockPose(false);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // Shows the sword block pose as if right-click were held, through the settings menu's preview flag.
+    static void showBlockPose(boolean shown) {
+        try {
+            Field preview = SwordBlocking.class.getDeclaredField("preview");
+            preview.setAccessible(true);
+            preview.setBoolean(null, shown);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
