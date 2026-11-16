@@ -30,9 +30,16 @@ public class ResetWidget extends IconButton {
         this.enabled = enabled;
     }
 
+    private boolean anyChanged() {
+        for (Setting setting : settings) {
+            if (!setting.isDefault()) return true;
+        }
+        return false;
+    }
+
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        active = enabled && !settings.stream().allMatch(Setting::isDefault);
+        active = enabled && anyChanged();
         super.extractContents(graphics, mouseX, mouseY, partialTick);
     }
 }

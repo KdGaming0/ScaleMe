@@ -26,13 +26,14 @@ public class EntryLabelComponent extends AbstractComponent {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         Font font = Minecraft.getInstance().font;
         int x = getTotalX();
         int y = getTotalY() + (getHeight() - SLOT_SIZE) / 2;
         ScaleMeStyle.sprite(graphics, ScaleMeStyle.SLOT, x, y, SLOT_SIZE, SLOT_SIZE);
         if (!icon.isEmpty()) graphics.fakeItem(icon, x + 1, y + 1);
         int textX = x + SLOT_SIZE + ScaleMeStyle.GAP * 2;
-        graphics.text(font, ScaleMeStyle.fit(font, label.getString(), getWidth() - (textX - x)), textX,
+        graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, label.getString(), getWidth() - (textX - x))), textX,
                 ScaleMeStyle.textY(font, getTotalY(), getHeight()), ScaleMeStyle.TEXT, true);
     }
 }

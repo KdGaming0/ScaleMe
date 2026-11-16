@@ -32,6 +32,9 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
      * The arrow keys changed the value since the last commit.
      */
     private boolean keyboardChanged;
+    private final String label;
+    private Object shownValue;
+    private String shownText;
 
     /**
      * @param shortLabel set for sliders inside a group, which show only "X 0.30" centred
@@ -42,6 +45,7 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
         this.shortLabel = shortLabel;
         this.onCommit = onCommit;
         this.committed = setting.value();
+        this.label = setting.label().getString();
         setTooltip(setting.tooltip());
     }
 
@@ -96,13 +100,19 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
 
     @Override
     public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.nextStratum();
         super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
 
-        String value = setting.format((Number) setting.value());
+        Object current = setting.value();
+        if (!current.equals(shownValue)) {
+            shownValue = current;
+            shownText = setting.format((Number) current);
+        }
+        String value = shownText;
         // Changed slider values get gold text, while unchanged values are white.
         int valueColor = setting.isDefault() ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
         if (shortLabel == null) {
-            SettingWidget.drawLabelAndValue(graphics, this, setting.label().getString(), value, valueColor);
+            SettingWidget.drawLabelAndValue(graphics, this, label, value, valueColor);
             return;
         }
 
@@ -113,12 +123,12 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
         int width = font.width(label + value);
         if (width > getWidth() - 4) {
             String text = ScaleMeStyle.fit(font, label + value, getWidth() - 4);
-            graphics.centeredText(font, Component.literal(text), getX() + getWidth() / 2, textY, labelColor);
+            graphics.centeredText(font, ScaleMeStyle.line(text), getX() + getWidth() / 2, textY, labelColor);
             return;
         }
         int x = getX() + (getWidth() - width) / 2;
-        graphics.text(font, label, x, textY, labelColor, true);
-        graphics.text(font, value, x + font.width(label), textY, active ? valueColor : ScaleMeStyle.TEXT_DISABLED, true);
+        graphics.text(font, ScaleMeStyle.line(label), x, textY, labelColor, true);
+        graphics.text(font, ScaleMeStyle.line(value), x + font.width(label), textY, active ? valueColor : ScaleMeStyle.TEXT_DISABLED, true);
     }
 }
 //?}

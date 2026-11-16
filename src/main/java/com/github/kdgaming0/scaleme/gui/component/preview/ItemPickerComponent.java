@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.IntConsumer;
@@ -38,7 +39,7 @@ public class ItemPickerComponent extends ToolbarComponent {
         Font font = Minecraft.getInstance().font;
         labelWidth = Math.max(font.width(MAIN), font.width(OFF));
         int spare = previewWidth - ROOM - labelWidth - BUTTON * 2 - SLOT_SIZE - GAP * 5;
-        nameWidth = Math.clamp(spare, 0, MAX_NAME_WIDTH);
+        nameWidth = Mth.clamp(spare, 0, MAX_NAME_WIDTH);
         setRowWidth(labelWidth + BUTTON * 2 + SLOT_SIZE + nameWidth + GAP * 5);
         setHeight(BUTTON * 2 + GAP);
         addLine(0, PreviewHeldItem::showNextItem);
@@ -80,15 +81,15 @@ public class ItemPickerComponent extends ToolbarComponent {
         Component name = stack.isEmpty() ? EMPTY : stack.getHoverName();
         int nameX = slotX + SLOT_SIZE + GAP;
         if (!ScaleMeConfig.customHandEnabled || stack.isEmpty()) {
-            graphics.text(font, ScaleMeStyle.fit(font, name.getString(), nameWidth), nameX, textY, ScaleMeStyle.TEXT, true);
+            graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, name.getString(), nameWidth)), nameX, textY, ScaleMeStyle.TEXT, true);
             return;
         }
         ItemOverride override = HandOverrides.overrideFor(stack);
         Component uses = Component.translatable("scaleme.screen.item.uses",
                 override == null ? Component.translatable("scaleme.screen.item.uses.main") : OverrideKind.ITEMS.displayName(override));
         int top = y + (BUTTON - font.lineHeight * 2 - 1) / 2;
-        graphics.text(font, ScaleMeStyle.fit(font, name.getString(), nameWidth), nameX, top, ScaleMeStyle.TEXT, true);
-        graphics.text(font, ScaleMeStyle.fit(font, uses.getString(), nameWidth), nameX, top + font.lineHeight + 1,
+        graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, name.getString(), nameWidth)), nameX, top, ScaleMeStyle.TEXT, true);
+        graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, uses.getString(), nameWidth)), nameX, top + font.lineHeight + 1,
                 override == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT, true);
     }
 }

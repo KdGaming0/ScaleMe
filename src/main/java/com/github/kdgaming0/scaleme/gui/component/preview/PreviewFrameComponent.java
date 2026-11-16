@@ -12,6 +12,7 @@ public class PreviewFrameComponent extends AbstractComponent {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         ScaleMeStyle.sprite(graphics, ScaleMeStyle.FRAME, getTotalX(), getTotalY(), getWidth(), getHeight());
     }
 }

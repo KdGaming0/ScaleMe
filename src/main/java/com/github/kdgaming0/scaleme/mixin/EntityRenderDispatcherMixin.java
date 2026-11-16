@@ -46,7 +46,7 @@ public abstract class EntityRenderDispatcherMixin {
     )
     private void scaleme$scaleOtherEntity(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
                                           SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
-        float scale = RenderExtrasHolder.Extras.of(state).otherScale;
+        float scale = RenderExtrasHolder.of(state).scaleme$otherScale();
         if (scale == 1.0F) {
             original.call(renderer, state, poseStack, submitNodeCollector, camera);
             return;

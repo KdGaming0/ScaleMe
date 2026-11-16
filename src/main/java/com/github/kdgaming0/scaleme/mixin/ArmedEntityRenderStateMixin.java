@@ -19,9 +19,8 @@ public abstract class ArmedEntityRenderStateMixin {
     @Inject(method = "extractArmedEntityRenderState", at = @At("TAIL"))
     private static void scaleme$extractHeldItemScale(CallbackInfo ci, @Local(argsOnly = true) LivingEntity entity,
                                                      @Local(argsOnly = true) ArmedEntityRenderState state) {
-        RenderExtrasHolder.Extras extras = RenderExtrasHolder.Extras.of(state);
-        extras.rightHeldItemScale = EntityScales.heldItemScale(entity, 0, entity.getItemHeldByArm(HumanoidArm.RIGHT));
-        extras.leftHeldItemScale = EntityScales.heldItemScale(entity, 1, entity.getItemHeldByArm(HumanoidArm.LEFT));
+        RenderExtrasHolder.of(state).scaleme$setHeldItemScales(EntityScales.heldItemScale(entity, 0, entity.getItemHeldByArm(HumanoidArm.RIGHT)),
+                EntityScales.heldItemScale(entity, 1, entity.getItemHeldByArm(HumanoidArm.LEFT)));
     }
 }
 //?}

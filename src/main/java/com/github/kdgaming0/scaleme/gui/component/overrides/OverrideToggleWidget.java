@@ -34,6 +34,7 @@ public class OverrideToggleWidget extends ScaleMeButton {
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.nextStratum();
         extractDefaultSprite(graphics);
         Font font = Minecraft.getInstance().font;
         boolean on = isOn.getAsBoolean();

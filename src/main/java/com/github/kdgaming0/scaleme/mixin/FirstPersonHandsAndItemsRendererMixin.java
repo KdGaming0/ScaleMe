@@ -12,7 +12,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.function.Consumer;
 
@@ -25,8 +24,6 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.objectweb.asm.Opcodes;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?} else {
 /*import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -51,18 +48,6 @@ import net.minecraft.world.item.SwingAnimationType;
 public abstract class FirstPersonHandsAndItemsRendererMixin {
 
     //? if >=26.3 {
-
-    // The last float argument is how far the arm is lowered for the equip animation.
-    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, name = "inverseArmHeight")
-    private float scaleme$startDrawing(float inverseArmHeight, @Local(argsOnly = true, name = "hand") InteractionHand hand,
-                                       @Local(argsOnly = true, name = "itemStack") ItemStack stack) {
-        return HandAnimations.startDrawing(hand, stack, inverseArmHeight);
-    }
-
-    @Inject(method = "submitArmWithItem", at = @At("RETURN"))
-    private void scaleme$stopDrawing(CallbackInfo ci, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
-        HandOverrides.stopDrawing(hand);
-    }
 
     @WrapOperation(
             method = "submitArmWithItem",
@@ -166,12 +151,19 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
                     target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
             )
     )
-    private void scaleme$hideOffHand(FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state,
-                                     float partialTicks, float xRot, InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight,
-                                     PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
+    private void scaleme$drawArm(FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state,
+                                 float partialTicks, float xRot, InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight,
+                                 PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
         if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(playerState.avatarRenderState, state))
             return;
-        original.call(renderer, playerState, state, partialTicks, xRot, hand, attack, itemStack, inverseArmHeight, poseStack, submitNodeCollector, lightCoords);
+        // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
+        // inverseArmHeight is how far the arm is lowered for the equip animation.
+        float lowered = HandAnimations.startDrawing(hand, itemStack, inverseArmHeight);
+        try {
+            original.call(renderer, playerState, state, partialTicks, xRot, hand, attack, itemStack, lowered, poseStack, submitNodeCollector, lightCoords);
+        } finally {
+            HandOverrides.stopDrawing(hand);
+        }
     }
     //?} else {
     /*// ItemInHandRenderer draws straight from the player. submitArmWithItem and submitHandsWithItems were
@@ -239,17 +231,6 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         original.call(renderer, poseStack, bufferSource, lightCoords, inverseArmHeight, attackValue, arm);
     }
     ^///?}
-
-    // The last float argument is how far the arm is lowered for the equip animation.
-    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 3)
-    private float scaleme$startDrawing(float equipProgress, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) ItemStack stack) {
-        return HandAnimations.startDrawing(hand, stack, equipProgress);
-    }
-
-    @Inject(method = "submitArmWithItem", at = @At("RETURN"))
-    private void scaleme$stopDrawing(CallbackInfo ci, @Local(argsOnly = true) InteractionHand hand) {
-        HandOverrides.stopDrawing(hand);
-    }
 
     @Unique
     private static void scaleme$withHeldItemTransform(PoseStack poseStack, AbstractClientPlayer player, InteractionHand hand, Runnable render) {
@@ -378,11 +359,18 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
             )
     )
-    private void scaleme$hideOffHand(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
-                                     float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
-                                     SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
+    private void scaleme$drawArm(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
+                                 float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
+                                 SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
         if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) return;
-        original.call(renderer, player, frameInterp, xRot, hand, attack, stack, inverseArmHeight, poseStack, submitNodeCollector, lightCoords);
+        // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
+        // inverseArmHeight is how far the arm is lowered for the equip animation.
+        float lowered = HandAnimations.startDrawing(hand, stack, inverseArmHeight);
+        try {
+            original.call(renderer, player, frameInterp, xRot, hand, attack, stack, lowered, poseStack, submitNodeCollector, lightCoords);
+        } finally {
+            HandOverrides.stopDrawing(hand);
+        }
     }
     //?} else {
     /^@WrapOperation(
@@ -392,11 +380,18 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
             )
     )
-    private void scaleme$hideOffHand(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
-                                     float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
-                                     MultiBufferSource bufferSource, int lightCoords, Operation<Void> original) {
+    private void scaleme$drawArm(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
+                                 float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
+                                 MultiBufferSource bufferSource, int lightCoords, Operation<Void> original) {
         if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) return;
-        original.call(renderer, player, frameInterp, xRot, hand, attack, stack, inverseArmHeight, poseStack, bufferSource, lightCoords);
+        // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
+        // inverseArmHeight is how far the arm is lowered for the equip animation.
+        float lowered = HandAnimations.startDrawing(hand, stack, inverseArmHeight);
+        try {
+            original.call(renderer, player, frameInterp, xRot, hand, attack, stack, lowered, poseStack, bufferSource, lightCoords);
+        } finally {
+            HandOverrides.stopDrawing(hand);
+        }
     }
     ^///?}
     *///?}

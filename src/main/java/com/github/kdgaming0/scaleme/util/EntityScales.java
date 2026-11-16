@@ -9,6 +9,7 @@ import com.github.kdgaming0.scaleme.config.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.duck.InLevelHolder;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
 import net.minecraft.client.Minecraft;
@@ -66,12 +67,14 @@ public final class EntityScales {
     }
 
     public static boolean isHidden(Entity entity) {
+        if (ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.OFF && !PlayerOverrides.anyHides()
+                && !MobOverrides.anyHides()) return false;
         if (isOwner(entity)) return false;
         if (entity instanceof Player player) {
             PlayerOverride override = PlayerScales.overrideFor(player);
             OverrideVisibility visibility = override != null ? override.visibility : OverrideVisibility.DEFAULT;
             if (visibility != OverrideVisibility.DEFAULT) return visibility == OverrideVisibility.HIDE;
-            return !isNpc(player) && hiddenByDistance(player);
+            return ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF && !isNpc(player) && hiddenByDistance(player);
         }
         if (entity instanceof ArmorStand stand) return ArmorStandNameTags.labelsHiddenOwner(stand);
         if (entity instanceof ItemEntity || !MobOverrides.anyHides()) return false;
@@ -93,8 +96,8 @@ public final class EntityScales {
 
     public static boolean isNameTagTooFar(Entity entity) {
         int max = ScaleMeConfig.nameTagMaxDistance;
-        if (max >= 64 || !isInLevel(entity)) return false;
-        return cameraPosition().distanceToSqr(entity.position()) > (double) max * max;
+        if (max >= 64) return false;
+        return cameraPosition().distanceToSqr(entity.position()) > (double) max * max && isInLevel(entity);
     }
 
     public static float mobScale(Mob mob) {
@@ -174,11 +177,15 @@ public final class EntityScales {
     private static final double HELD_ITEM_REACH = 0.75D;
 
     public static double heldItemReach(LivingEntity holder) {
-        return HELD_ITEM_REACH * modelScale(holder) * Math.max(0.0D, largestHeldItemScale(holder) - 1.0D);
+        return heldItemReach(holder, modelScale(holder));
+    }
+
+    private static double heldItemReach(LivingEntity holder, float modelScale) {
+        return HELD_ITEM_REACH * modelScale * Math.max(0.0D, largestHeldItemScale(holder) - 1.0D);
     }
 
     private static float largestHeldItemScale(LivingEntity holder) {
-        if (!ScaleMeConfig.customHandEnabled) return 1.0F;
+        if (!canEnlargeHeldItems()) return 1.0F;
         boolean rightHanded = holder.getMainArm() == HumanoidArm.RIGHT;
         ItemStack right = rightHanded ? holder.getMainHandItem() : holder.getOffhandItem();
         ItemStack left = rightHanded ? holder.getOffhandItem() : holder.getMainHandItem();
@@ -204,6 +211,17 @@ public final class EntityScales {
             case NPC -> ScaleMeConfig.npcHeldItemSize;
             case MOB -> ScaleMeConfig.mobHeldItemSize;
         };
+    }
+
+    // Whether anyone's held item could be drawn larger, checked before reading what a holder holds.
+    private static boolean canEnlargeHeldItems() {
+        if (!ScaleMeConfig.customHandEnabled) return false;
+        if (ScaleMeConfig.splitHeldItemSize
+                ? ScaleMeConfig.ownerHeldItemSize > 1.0F || ScaleMeConfig.othersHeldItemSize > 1.0F
+                || ScaleMeConfig.npcHeldItemSize > 1.0F || ScaleMeConfig.mobHeldItemSize > 1.0F
+                : ScaleMeConfig.heldItemSize > 1.0F) return true;
+        return !ItemOverrides.all().isEmpty() || HandOverrides.edited() != null || PlayerOverrides.anyEnabled()
+                || MobOverrides.anyEnabled() || PlayerScales.hasPreview() || MobScales.hasPreview();
     }
 
     // Whether a held item size other than your own is set, before Hypixel limits.
@@ -253,10 +271,10 @@ public final class EntityScales {
     }
 
     public static float distanceTagScale(Entity entity, int strength) {
-        if (strength == 0 || isTagSizeLimited(entity) || !isInLevel(entity)) return 1.0F;
+        if (strength == 0 || isTagSizeLimited(entity)) return 1.0F;
 
         double distance = cameraPosition().distanceTo(entity.position().add(0.0D, entity.getBbHeight(), 0.0D));
-        if (distance <= KEEP_SIZE_FROM) return 1.0F;
+        if (distance <= KEEP_SIZE_FROM || !isInLevel(entity)) return 1.0F;
         return (float) Math.pow(distance / KEEP_SIZE_FROM, strength / 100.0D);
     }
 
@@ -284,7 +302,7 @@ public final class EntityScales {
     }
 
     private static boolean isInLevel(Entity entity) {
-        return entity.level().getEntity(entity.getId()) == entity;
+        return ((InLevelHolder) entity).scaleme$isInLevel();
     }
 
     // 26.2 renamed getMainCamera, and 1.21.11 renamed getPosition.
@@ -384,8 +402,9 @@ public final class EntityScales {
         }
 
         if (entity instanceof Player || entity instanceof Mob) {
-            double extra = Math.max(0.0D, modelScale(entity) - 1.0D);
-            double heldReach = heldItemReach((LivingEntity) entity);
+            float modelScale = modelScale(entity);
+            double extra = Math.max(0.0D, modelScale - 1.0D);
+            double heldReach = heldItemReach((LivingEntity) entity, modelScale);
             return grow(box, Math.max(Math.max(entity.getBbWidth() * 0.5D * extra, heldReach), tagHalfWidth),
                     Math.max(entity.getBbHeight() * extra, heldReach) + tagScale);
         }
@@ -401,10 +420,19 @@ public final class EntityScales {
     }
 
     private static float enlargedTagScale(Entity entity) {
-        if (!(entity instanceof Player) && !entity.hasCustomName()) return 0.0F;
+        if (!canEnlargeTags() || !(entity instanceof Player) && !entity.hasCustomName()) return 0.0F;
 
         float tagScale = nameTagScale(entity) * distanceTagScale(entity);
         return tagScale > 1.0F ? tagScale : 0.0F;
+    }
+
+    // Whether any name tag could be drawn larger, checked before reading an entity's name.
+    private static boolean canEnlargeTags() {
+        if (usesDistanceSize() || PlayerOverrides.anyEnabled() || PlayerScales.hasPreview()) return true;
+        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale > 1.0F;
+        return ScaleMeConfig.ownerNameTagScale > 1.0F || ScaleMeConfig.othersNameTagScale > 1.0F
+                || ScaleMeConfig.npcNameTagScale > 1.0F || ScaleMeConfig.itemNameTagScale > 1.0F
+                || ScaleMeConfig.armorStandNameTagScale > 1.0F || ScaleMeConfig.otherNameTagScale > 1.0F;
     }
 
     private static double nameTagHalfWidth(Entity entity, float tagScale) {

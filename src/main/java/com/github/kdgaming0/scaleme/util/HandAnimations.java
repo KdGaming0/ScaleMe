@@ -5,8 +5,6 @@ import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.function.Function;
-
 //? if >=1.21.11
 import net.minecraft.world.item.SwingAnimationType;
 
@@ -21,17 +19,20 @@ public final class HandAnimations {
     public static float startDrawing(InteractionHand hand, ItemStack stack, float equipProgress) {
         HandOverrides.startDrawing(hand, stack);
         if (!ScaleMeConfig.customHandEnabled) return equipProgress;
-        return equipProgress * pick(hand, settings -> settings.mainEquipAnimation, settings -> settings.offEquipAnimation) / 100.0F;
+        HandSettings settings = HandOverrides.forHand(hand);
+        return equipProgress * (usesMain(hand, settings) ? settings.mainEquipAnimation : settings.offEquipAnimation) / 100.0F;
     }
 
     public static boolean lowerAfterUse(InteractionHand hand) {
-        return pick(hand, settings -> settings.mainLowerAfterUse, settings -> settings.offLowerAfterUse);
+        HandSettings settings = HandOverrides.forHand(hand);
+        return usesMain(hand, settings) ? settings.mainLowerAfterUse : settings.offLowerAfterUse;
     }
 
     // Swing types were added in 1.21.11, so older versions have no swing style option.
     //? if >=1.21.11 {
     public static SwingAnimationType swingType(InteractionHand hand, SwingAnimationType itemDefault) {
-        return switch (pick(hand, settings -> settings.mainSwingStyle, settings -> settings.offSwingStyle)) {
+        HandSettings settings = HandOverrides.forHand(hand);
+        return switch (usesMain(hand, settings) ? settings.mainSwingStyle : settings.offSwingStyle) {
             case ITEM_DEFAULT -> itemDefault;
             case WHACK -> SwingAnimationType.WHACK;
             case STAB -> SwingAnimationType.STAB;
@@ -41,7 +42,8 @@ public final class HandAnimations {
     //?}
 
     public static float swingSpeed(InteractionHand hand) {
-        return pick(hand, settings -> settings.mainSwingSpeed, settings -> settings.offSwingSpeed) / 100.0F;
+        HandSettings settings = HandOverrides.forHand(hand);
+        return (usesMain(hand, settings) ? settings.mainSwingSpeed : settings.offSwingSpeed) / 100.0F;
     }
 
     // A swing speed of 0 turns the swing animation off for that hand.
@@ -50,23 +52,27 @@ public final class HandAnimations {
     }
 
     public static boolean ignoreHaste(InteractionHand hand) {
-        return pick(hand, settings -> settings.mainIgnoreHaste, settings -> settings.offIgnoreHaste);
+        HandSettings settings = HandOverrides.forHand(hand);
+        return usesMain(hand, settings) ? settings.mainIgnoreHaste : settings.offIgnoreHaste;
     }
 
     public static boolean ignoreMiningFatigue(InteractionHand hand) {
-        return pick(hand, settings -> settings.mainIgnoreMiningFatigue, settings -> settings.offIgnoreMiningFatigue);
+        HandSettings settings = HandOverrides.forHand(hand);
+        return usesMain(hand, settings) ? settings.mainIgnoreMiningFatigue : settings.offIgnoreMiningFatigue;
     }
 
     public static float swingStrength(InteractionHand hand) {
-        return pick(hand, settings -> settings.mainSwingStrength, settings -> settings.offSwingStrength) / 100.0F;
+        HandSettings settings = HandOverrides.forHand(hand);
+        return (usesMain(hand, settings) ? settings.mainSwingStrength : settings.offSwingStrength) / 100.0F;
     }
 
     public static float swingMovement(InteractionHand hand) {
-        if (pick(hand, settings -> settings.mainSwingFollowsSize, settings -> settings.offSwingFollowsSize)) {
-            HandSettings settings = HandOverrides.forHand(hand);
+        HandSettings settings = HandOverrides.forHand(hand);
+        boolean main = usesMain(hand, settings);
+        if (main ? settings.mainSwingFollowsSize : settings.offSwingFollowsSize) {
             return hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition ? settings.mainItemSize : settings.offItemSize;
         }
-        return pick(hand, settings -> settings.mainSwingMovement, settings -> settings.offSwingMovement) / 100.0F;
+        return (main ? settings.mainSwingMovement : settings.offSwingMovement) / 100.0F;
     }
 
     public static boolean finishSwingBeforeRestart(InteractionHand hand) {
@@ -90,8 +96,7 @@ public final class HandAnimations {
         return ScaleMeConfig.customHandEnabled ? ScaleMeConfig.handFov : baseFov;
     }
 
-    private static <T> T pick(InteractionHand hand, Function<HandSettings, T> main, Function<HandSettings, T> off) {
-        HandSettings settings = HandOverrides.forHand(hand);
-        return (hand == InteractionHand.MAIN_HAND || settings.offHandSameAnimation ? main : off).apply(settings);
+    private static boolean usesMain(InteractionHand hand, HandSettings settings) {
+        return hand == InteractionHand.MAIN_HAND || settings.offHandSameAnimation;
     }
 }

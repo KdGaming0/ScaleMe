@@ -99,6 +99,10 @@ public final class MobScales {
         return preview == null ? null : (float) preview.getAsDouble();
     }
 
+    public static boolean hasPreview() {
+        return !PREVIEW_HELD_ITEM.isEmpty();
+    }
+
     public static void clearPreview() {
         PREVIEW.clear();
         PREVIEW_HELD_ITEM.clear();
@@ -130,9 +134,10 @@ public final class MobScales {
     private static MobOverride best(Entity mob, OverrideFacts<MobOverride> facts) {
         MobOverride best = null;
         int bestRank = -1;
+        OverrideFacts.Text customName = mob.hasCustomName() ? OverrideFacts.Text.of(OverrideFacts.plain(Objects.requireNonNull(mob.getCustomName()))) : null;
         for (MobOverride override : MobOverrides.all()) {
             if (!override.enabled) continue;
-            int rank = rank(override, mob, facts);
+            int rank = rank(override, mob, customName, facts);
             if (rank > bestRank) {
                 best = override;
                 bestRank = rank;
@@ -141,32 +146,28 @@ public final class MobScales {
         return best;
     }
 
-    private static int rank(MobOverride override, Entity mob, OverrideFacts<MobOverride> facts) {
+    private static int rank(MobOverride override, Entity mob, OverrideFacts.Text customName, OverrideFacts<MobOverride> facts) {
         int rank = -1;
         for (MobOverride.Entry entry : override.entries) {
-            if (entry.type.ordinal() > rank && matches(entry, mob, facts)) rank = entry.type.ordinal();
+            if (entry.type.ordinal() > rank && matches(entry, mob, customName, facts)) rank = entry.type.ordinal();
         }
         return rank;
     }
 
-    private static boolean matches(MobOverride.Entry entry, Entity mob, OverrideFacts<MobOverride> facts) {
-        String wanted = entry.value.trim();
+    private static boolean matches(MobOverride.Entry entry, Entity mob, OverrideFacts.Text customName, OverrideFacts<MobOverride> facts) {
+        String wanted = entry.lower();
         if (wanted.isEmpty()) return false;
-        if (entry.type == MobOverride.Type.TYPE) {
-            String full = wanted.indexOf(':') >= 0 ? wanted : "minecraft:" + wanted;
-            return typeId(mob).equals(full.toLowerCase(Locale.ROOT));
-        }
+        if (entry.type == MobOverride.Type.TYPE) return facts.typeId(mob).equals(entry.id());
 
-        if (mob.hasCustomName() && nameMatches(entry, wanted, OverrideFacts.plain(Objects.requireNonNull(mob.getCustomName()))))
-            return true;
+        if (customName != null && nameMatches(entry, wanted, customName)) return true;
         return facts.anyLabel(mob, label -> nameMatches(entry, wanted, label));
     }
 
-    private static boolean nameMatches(MobOverride.Entry entry, String wanted, String name) {
+    private static boolean nameMatches(MobOverride.Entry entry, String wanted, OverrideFacts.Text name) {
         if (entry.regex) {
             Pattern pattern = entry.pattern();
-            return pattern != null && pattern.matcher(name).find();
+            return pattern != null && pattern.matcher(name.plain()).find();
         }
-        return name.toLowerCase(Locale.ROOT).contains(wanted.toLowerCase(Locale.ROOT));
+        return name.lower().contains(wanted);
     }
 }

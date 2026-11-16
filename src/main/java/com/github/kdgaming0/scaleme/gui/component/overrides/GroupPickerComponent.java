@@ -45,6 +45,7 @@ public class GroupPickerComponent extends AbstractComponent {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         ScaleMeStyle.tray(graphics, getTotalX(), getTotalY(), getWidth(), getHeight());
     }
 
@@ -68,6 +69,7 @@ public class GroupPickerComponent extends AbstractComponent {
 
         @Override
         protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            graphics.nextStratum();
             if (active && isHoveredOrFocused()) {
                 graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
             }

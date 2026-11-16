@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import net.minecraft.ChatFormatting;
@@ -33,6 +34,7 @@ final class TestRunner {
 
     // -Pgroup=Hand (or a comma-separated list) keeps only those groups. Unknown names keep every scene.
     private static List<Scene> selectedScenes() {
+        if (TestProfile.ENABLED) return TestProfile.scenes();
         List<Scene> all = TestScenes.all();
         String option = System.getProperty("scaleme.test.group", "").trim();
         if (option.isEmpty()) return all;
@@ -90,6 +92,7 @@ final class TestRunner {
         sceneTicks++;
         SCENES.get(sceneIndex).everyTick.accept(client);
         TestSmoke.tick(client, ticksInWorld);
+        TestProfile.tick(client, ticksInWorld);
     }
 
     static int sceneCount() {
@@ -116,6 +119,8 @@ final class TestRunner {
         TestMenu.close(client);
         TestConfig.reset();
         scene.settings.run();
+        // Scenes set config fields directly, so the hand settings copy is read again before this frame draws.
+        HandOverrides.mainChanged();
         TestZone.set(scene.zone);
         client.options.setCameraType(scene.camera);
         if (scene.station != currentStation) teleport(client, scene.station);

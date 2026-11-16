@@ -1,9 +1,15 @@
 package com.github.kdgaming0.scaleme.config;
 
+import com.github.kdgaming0.scaleme.util.HandOverrides;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.util.Mth;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Every Hand setting an item override has, under the same names as in {@link ScaleMeConfig}, so the menu can edit an
@@ -75,13 +81,41 @@ public final class HandSettings {
         return fields;
     }
 
+    private static final MethodHandle LOAD_FROM_CONFIG = loader();
+
+    private static MethodHandle loader() {
+        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+        List<MethodHandle> copies = new ArrayList<>();
+        try {
+            for (int i = 0; i < OWN.length; i++) {
+                copies.add(MethodHandles.collectArguments(lookup.unreflectSetter(OWN[i]), 1, lookup.unreflectGetter(CONFIG[i])));
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+        if (copies.isEmpty()) return MethodHandles.empty(MethodType.methodType(void.class, HandSettings.class));
+        // Joined in pairs, so the chain stays shallow enough for the JIT to inline.
+        while (copies.size() > 1) {
+            List<MethodHandle> joined = new ArrayList<>();
+            for (int i = 0; i + 1 < copies.size(); i += 2) joined.add(MethodHandles.foldArguments(copies.get(i + 1), copies.get(i)));
+            if (copies.size() % 2 != 0) joined.add(copies.get(copies.size() - 1));
+            copies = joined;
+        }
+        return copies.get(0);
+    }
+
     public HandSettings loadFromConfig() {
-        for (int i = 0; i < OWN.length; i++) set(OWN[i], this, get(CONFIG[i], null));
+        try {
+            LOAD_FROM_CONFIG.invokeExact(this);
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
         return this;
     }
 
     public void writeToConfig() {
         for (int i = 0; i < OWN.length; i++) set(CONFIG[i], null, get(OWN[i], this));
+        HandOverrides.mainChanged();
     }
 
     public HandSettings copy() {

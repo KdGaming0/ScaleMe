@@ -36,6 +36,7 @@ public abstract class ToolbarComponent extends AbstractComponent {
 
     @Override
     public final void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         int x = getTotalX() - PADDING - EDGE;
         int y = getTotalY() - PADDING - (hanging ? 0 : EDGE);
         int right = getTotalX() + getWidth() + PADDING + EDGE;

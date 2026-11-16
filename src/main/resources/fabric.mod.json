@@ -18,7 +18,8 @@
     ]
   },
   "mixins": [
-    "scaleme.mixins.json"
+    "scaleme.mixins.json",
+    "scaleme.midnightlib.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabricloader}",

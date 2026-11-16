@@ -118,7 +118,7 @@ loom {
     runConfigs.all {
         ideConfigGenerated(true)
         vmArgs("-Dmixin.debug.export=true") // Exports transformed classes for debugging
-        runDir = if (name == "testWorld") "../../$testInstanceDir" else "../../run" // Shares the run directory between versions
+        runDir = if (name == "testWorld" || name == "profileWorld") "../../$testInstanceDir" else "../../run" // Shares the run directory between versions
     }
 
     mods {
@@ -133,6 +133,13 @@ loom {
             configName = "Test World"
             findProperty("smoke")?.let { vmArg("-Dscaleme.test.smoke=true") }
             findProperty("group")?.let { vmArg("-Dscaleme.test.group=$it") }
+        }
+        // The test world on a fixed route, for the IDE's profiler. See "Profiling" in CLAUDE.md.
+        register("profileWorld") {
+            client()
+            source(testmod)
+            configName = "Profile World"
+            vmArg("-Dscaleme.test.profile=true")
         }
     }
 }
@@ -185,7 +192,7 @@ tasks {
     named("build") { dependsOn(testmod.classesTaskName) }
 
     // Starts each session from default settings, and skips the first-launch screens in a new instance.
-    matching { it.name == "runTestWorld" }.configureEach {
+    matching { it.name == "runTestWorld" || it.name == "runProfileWorld" }.configureEach {
         doFirst {
             val instance = rootProject.file(testInstanceDir)
             instance.resolve("config/scaleme.json").delete()
@@ -194,6 +201,20 @@ tasks {
                 writeText("onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\n")
             }
         }
+    }
+
+    // Reads the newest IntelliJ profiler snapshot of a Profile World run and reports each phase.
+    register<JavaExec>("profileReport") {
+        group = "verification"
+        dependsOn(testmod.classesTaskName)
+        classpath = files(testmod.output.classesDirs)
+        mainClass = "com.github.kdgaming0.scaleme.testmod.ProfileReport"
+        javaLauncher = project.extensions.getByType<JavaToolchainService>().launcherFor(java.toolchain)
+        args(
+            rootProject.file("$testInstanceDir/profiles").path,
+            (findProperty("snapshot") ?: "${System.getProperty("user.home")}/IdeaSnapshots").toString(),
+            "Profile_World___${project.name.replace('.', '_')}__"
+        )
     }
 
     // Builds the version into a shared folder in `build/libs/${mod version}/`

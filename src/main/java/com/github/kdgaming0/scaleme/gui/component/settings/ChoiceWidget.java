@@ -19,11 +19,13 @@ import java.util.function.Consumer;
 public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
     private final Setting setting;
     private final Consumer<PreviewTarget> onCommit;
+    private final String label;
 
     public ChoiceWidget(int width, Setting setting, Consumer<PreviewTarget> onCommit) {
         super(0, 0, width, ScaleMeStyle.ROW_HEIGHT, setting.label());
         this.setting = setting;
         this.onCommit = onCommit;
+        this.label = getMessage().getString();
         setTooltip(setting.tooltip());
     }
 
@@ -45,6 +47,7 @@ public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.nextStratum();
         extractDefaultSprite(graphics);
         Component value;
         if (setting.value() instanceof Enum<?> choice) {
@@ -53,7 +56,7 @@ public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
             value = (boolean) setting.value() ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
         }
         int color = setting.isDefault() ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
-        SettingWidget.drawLabelAndValue(graphics, this, getMessage().getString(), value.getString(), color);
+        SettingWidget.drawLabelAndValue(graphics, this, label, value.getString(), color);
     }
 }
 //?}

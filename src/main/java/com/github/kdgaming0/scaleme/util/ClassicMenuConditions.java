@@ -1,10 +1,12 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.mixin.EntryInfoAccessor;
-import com.github.kdgaming0.scaleme.mixin.MidnightConfigAccessor;
+import com.github.kdgaming0.scaleme.ScaleMe;
+import com.github.kdgaming0.scaleme.compat.midnightlib.EntryInfoAccessor;
+import com.github.kdgaming0.scaleme.compat.midnightlib.MidnightConfigAccessor;
 import eu.midnightdust.lib.config.EntryInfo;
 import eu.midnightdust.lib.config.MidnightConfig.Condition;
 import net.fabricmc.loader.api.FabricLoader;
+import org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError;
 
 import java.util.List;
 
@@ -14,14 +16,27 @@ import java.util.List;
  * on which one fails.
  */
 public final class ClassicMenuConditions {
+    private static boolean unavailable;
+
     private ClassicMenuConditions() {
     }
 
     public static boolean hiddenByFailingCondition(EntryInfo info) {
-        for (Condition condition : info.conditions) {
-            if (!condition.visibleButLocked() && !isMet(info, condition)) return true;
+        if (unavailable) return false;
+        // The accessors live in an optional mixin config, so a MidnightLib version that renamed its internals leaves
+        // them unapplied. MidnightLib's own greying then applies instead.
+        try {
+            for (Condition condition : info.conditions) {
+                if (!condition.visibleButLocked() && !isMet(info, condition)) return true;
+            }
+            return false;
+        } catch (RuntimeException | LinkageError | AssertionError | MixinTransformerError e) {
+            // MixinTransformerError: an accessor whose config was dropped is still in a mixin package.
+            unavailable = true;
+            ScaleMe.LOGGER.warn("Scale Me: 'Hiding options in the classic config menu' is turned off because this "
+                    + "MidnightLib version differs from the one Scale Me was built for. The rest of Scale Me still works.", e);
+            return false;
         }
-        return false;
     }
 
     private static boolean isMet(EntryInfo info, Condition condition) {

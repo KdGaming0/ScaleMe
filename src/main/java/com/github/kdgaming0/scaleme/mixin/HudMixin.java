@@ -1,11 +1,13 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
@@ -26,7 +28,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >=26.1 {
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
@@ -56,55 +57,77 @@ public abstract class HudMixin {
     // The pumpkin and powder snow overlays. 1.21 moved them into renderCameraOverlays, 26.1 renamed render to
     // extract, and 26.2 moved them to Hud.
     //? if >=26.2 {
+    @Unique
     private static final String CAMERA_OVERLAYS = "extractCameraOverlays";
+    @Unique
     private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
     //?} elif >=26.1 {
-    /*private static final String CAMERA_OVERLAYS = "extractCameraOverlays";
+    /*@Unique
+    private static final String CAMERA_OVERLAYS = "extractCameraOverlays";
+    @Unique
     private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
     *///?} elif >=1.21 {
-    /*private static final String CAMERA_OVERLAYS = "renderCameraOverlays";
+    /*@Unique
+    private static final String CAMERA_OVERLAYS = "renderCameraOverlays";
+    @Unique
     private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
     *///?} else {
-    /*private static final String CAMERA_OVERLAYS = "render";
+    /*@Unique
+    private static final String CAMERA_OVERLAYS = "render";
+    @Unique
     private static final String TEXTURE_OVERLAY = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V";
     *///?}
 
     // Every version draws the pumpkin first (from 1.21.2 any worn item's camera overlay), then powder snow.
-    @ModifyArg(method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 0), index = 2)
+    @CompatHook("Pumpkin overlay opacity")
+    @ModifyArg(require = 0, method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 0), index = 2)
     private float scaleme$pumpkinOpacity(float alpha) {
         return alpha * ScreenOverlays.pumpkinOpacity();
     }
 
-    @ModifyArg(method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 1), index = 2)
+    @CompatHook("Powder snow overlay opacity")
+    @ModifyArg(require = 0, method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 1), index = 2)
     private float scaleme$powderSnowOpacity(float alpha) {
         return alpha * ScreenOverlays.powderSnowOpacity();
     }
 
     //? if >=26.1 {
+    @Unique
     private static final String PORTAL = "extractPortalOverlay";
+    @Unique
     private static final String SPYGLASS = "extractSpyglassOverlay";
     //?} else {
-    /*private static final String PORTAL = "renderPortalOverlay";
+    /*@Unique
+    private static final String PORTAL = "renderPortalOverlay";
+    @Unique
     private static final String SPYGLASS = "renderSpyglassOverlay";
     *///?}
     //? if >=26.3 {
+    @Unique
     private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    @Unique
     private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;IIIII)V";
     //?} elif >=1.21.10 {
-    /*private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    /*@Unique
+    private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    @Unique
     private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lcom/mojang/blaze3d/pipeline/RenderPipeline;IIIII)V";
     *///?} else {
-    /*private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIFFIIII)V";
+    /*@Unique
+    private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIFFIIII)V";
+    @Unique
     private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/renderer/RenderType;IIIIII)V";
     *///?}
 
     //? if >=1.21.10 {
-    @ModifyArg(method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;white(F)I"))
+    @CompatHook("Portal overlay opacity")
+    @ModifyArg(require = 0, method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;white(F)I"))
     private float scaleme$portalOpacity(float alpha) {
         return alpha * ScreenOverlays.portalOpacity();
     }
 
-    @WrapOperation(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
+    @CompatHook("Spyglass overlay opacity")
+    @WrapOperation(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
     private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
                                               int x, int y, float u, float v, int width, int height,
                                               int textureWidth, int textureHeight, Operation<Void> original) {
@@ -116,18 +139,21 @@ public abstract class HudMixin {
                 ARGB.white(ScreenOverlays.spyglassOpacity()));
     }
 
-    @ModifyArg(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 5)
+    @CompatHook("Spyglass overlay opacity")
+    @ModifyArg(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 5)
     private int scaleme$spyglassBarsOpacity(int color) {
         return ScreenOverlays.withOpacity(color, ScreenOverlays.spyglassOpacity());
     }
     //?} else {
-    /*@ModifyArg(method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setColor(FFFF)V", ordinal = 0), index = 3)
+    /*@CompatHook("Portal overlay opacity")
+    @ModifyArg(require = 0, method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setColor(FFFF)V", ordinal = 0), index = 3)
     private float scaleme$portalOpacity(float alpha) {
         return alpha * ScreenOverlays.portalOpacity();
     }
 
     // The scope is drawn without blending on 1.20.1, so it is turned on to fade it.
-    @WrapOperation(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
+    @CompatHook("Spyglass overlay opacity")
+    @WrapOperation(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
     private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int z,
                                               float u, float v, int width, int height, int textureWidth,
                                               int textureHeight, Operation<Void> original) {
@@ -142,7 +168,8 @@ public abstract class HudMixin {
         RenderSystem.disableBlend();
     }
 
-    @ModifyArg(method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 6)
+    @CompatHook("Spyglass overlay opacity")
+    @ModifyArg(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 6)
     private int scaleme$spyglassBarsOpacity(int color) {
         return ScreenOverlays.withOpacity(color, ScreenOverlays.spyglassOpacity());
     }
@@ -167,7 +194,8 @@ public abstract class HudMixin {
     @Shadow
     protected abstract void extractTextureOverlay(GuiGraphicsExtractor graphics, Identifier texture, float alpha);
 
-    @Inject(method = CAMERA_OVERLAYS, at = @At("RETURN"))
+    @CompatHook("Overlay previews in the settings menu")
+    @Inject(require = 0, method = CAMERA_OVERLAYS, at = @At("RETURN"))
     private void scaleme$previewOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         switch (ScreenOverlays.preview()) {
             case PUMPKIN -> {
@@ -187,7 +215,8 @@ public abstract class HudMixin {
     }
     //?}
 
-    @ModifyExpressionValue(
+    @CompatHook("Third-person crosshair")
+    @ModifyExpressionValue(require = 0,
             //? if >=26.1 {
             method = "extractCrosshair",
             //?} else
@@ -211,10 +240,11 @@ public abstract class HudMixin {
     // the items the menu shows in your hands, and the vignette is left out.
     // 26.1 renamed the HUD's render methods to extract.
     //? if >=1.21.10 {
+    @CompatHook("HUD in the settings menu preview")
     //? if >=26.1 {
-    @WrapMethod(method = "extractRenderState")
+    @WrapMethod(require = 0, method = "extractRenderState")
             //?} else
-    //@WrapMethod(method = "render")
+    //@WrapMethod(require = 0, method = "render")
     private void scaleme$extractInPreview(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
         if (!PreviewViewport.active()) {
             original.call(graphics, deltaTracker);
@@ -231,7 +261,8 @@ public abstract class HudMixin {
         }
     }
 
-    @ModifyExpressionValue(
+    @CompatHook("HUD in the settings menu preview")
+    @ModifyExpressionValue(require = 0,
             //? if >=26.1 {
             method = "extractItemHotbar",
             //?} else
@@ -242,7 +273,8 @@ public abstract class HudMixin {
         return PreviewHeldItem.slot(selected);
     }
 
-    @WrapOperation(
+    @CompatHook("HUD in the settings menu preview")
+    @WrapOperation(require = 0,
             //? if >=26.1 {
             method = "extractItemHotbar",
             //?} else
@@ -253,7 +285,8 @@ public abstract class HudMixin {
         return PreviewHeldItem.hotbarItem(index, original.call(inventory, index));
     }
 
-    @WrapOperation(
+    @CompatHook("HUD in the settings menu preview")
+    @WrapOperation(require = 0,
             //? if >=26.1 {
             method = "extractItemHotbar",
             //?} else
@@ -265,7 +298,8 @@ public abstract class HudMixin {
     }
 
     // Stop the vignette from darkening the preview area.
-    @WrapWithCondition(
+    @CompatHook("HUD in the settings menu preview")
+    @WrapWithCondition(require = 0,
             //? if >=26.2 {
             method = "extractCameraOverlays",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractVignette(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/entity/Entity;)V")

@@ -26,6 +26,7 @@ public class SectionHeaderComponent extends AbstractComponent {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         Font font = Minecraft.getInstance().font;
         int x = getTotalX();
         int y = getTotalY();

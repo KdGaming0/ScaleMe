@@ -8,6 +8,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
 
@@ -21,6 +22,7 @@ public final class OverrideFacts<T> {
     public T override;
     private int bucket = -1;
     private int revision = -1;
+    private String typeId;
     private final Map<Integer, Label> labels = new HashMap<>();
 
     public static <T> OverrideFacts<T> of(Entity entity) {
@@ -39,14 +41,20 @@ public final class OverrideFacts<T> {
         return true;
     }
 
+    // An entity never changes type.
+    public String typeId(Entity owner) {
+        if (typeId == null) typeId = MobScales.typeId(owner);
+        return typeId;
+    }
+
     public void recordLabel(Entity owner, ArmorStand stand) {
-        labels.put(stand.getId(), new Label(plain(stand.getDisplayName()), owner.tickCount));
+        labels.put(stand.getId(), new Label(Text.of(plain(stand.getDisplayName())), owner.tickCount));
     }
 
     /**
      * Whether a label seen above the entity within the last second passes. Older labels are forgotten.
      */
-    public boolean anyLabel(Entity owner, Predicate<String> matches) {
+    public boolean anyLabel(Entity owner, Predicate<Text> matches) {
         Iterator<Label> seen = labels.values().iterator();
         while (seen.hasNext()) {
             Label label = seen.next();
@@ -65,9 +73,9 @@ public final class OverrideFacts<T> {
     public String newestLabel() {
         Label newest = null;
         for (Label label : labels.values()) {
-            if (!label.text.isBlank() && (newest == null || label.seenAt > newest.seenAt)) newest = label;
+            if (!label.text.plain().isBlank() && (newest == null || label.seenAt > newest.seenAt)) newest = label;
         }
-        return newest == null ? null : newest.text.trim();
+        return newest == null ? null : newest.text.plain().trim();
     }
 
     public static String plain(Component text) {
@@ -75,6 +83,15 @@ public final class OverrideFacts<T> {
         return plain == null ? "" : plain;
     }
 
-    private record Label(String text, int seenAt) {
+    /**
+     * A name or label as shown, and lowercased once for the entries that match it.
+     */
+    public record Text(String plain, String lower) {
+        public static Text of(String plain) {
+            return new Text(plain, plain.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    private record Label(Text text, int seenAt) {
     }
 }

@@ -38,6 +38,8 @@ public enum ItemGroup {
     private final Item icon;
     private final Predicate<ItemStack> test;
 
+    private static final ItemGroup[] VALUES = values();
+
     ItemGroup(Item icon, Predicate<ItemStack> test) {
         this.icon = icon;
         this.test = test;
@@ -67,8 +69,9 @@ public enum ItemGroup {
     }
 
     public static ItemGroup byId(String id) {
-        for (ItemGroup group : values()) {
-            if (group.id().equals(id.trim().toLowerCase(Locale.ROOT))) return group;
+        String wanted = id.trim().toLowerCase(Locale.ROOT);
+        for (ItemGroup group : VALUES) {
+            if (group.id().equals(wanted)) return group;
         }
         return null;
     }

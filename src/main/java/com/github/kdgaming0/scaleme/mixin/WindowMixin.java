@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.util.PreviewViewport;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.Window;
@@ -12,12 +13,14 @@ import org.spongepowered.asm.mixin.injection.At;
 // line up with the rest of the HUD there, as GuiGraphicsExtractorMixin does for the HUD itself.
 @Mixin(Window.class)
 public abstract class WindowMixin {
-    @ModifyReturnValue(method = "getGuiScaledWidth()I", at = @At("RETURN"))
+    @CompatHook("HUD in the settings menu preview")
+    @ModifyReturnValue(method = "getGuiScaledWidth()I", at = @At("RETURN"), require = 0)
     private int scaleme$previewWidth(int width) {
         return PreviewViewport.drawingHud() ? PreviewViewport.width() : width;
     }
 
-    @ModifyReturnValue(method = "getGuiScaledHeight()I", at = @At("RETURN"))
+    @CompatHook("HUD in the settings menu preview")
+    @ModifyReturnValue(method = "getGuiScaledHeight()I", at = @At("RETURN"), require = 0)
     private int scaleme$previewHeight(int height) {
         return PreviewViewport.drawingHud() ? PreviewViewport.height() : height;
     }

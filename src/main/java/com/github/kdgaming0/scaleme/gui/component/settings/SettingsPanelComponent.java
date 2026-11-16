@@ -267,6 +267,7 @@ public class SettingsPanelComponent extends AbstractComponent {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         int left = getTotalX();
         int top = getTotalY();
         int margin = ScaleMeStyle.MARGIN;

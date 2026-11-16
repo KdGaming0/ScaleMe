@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.config;
 
+import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -11,8 +12,15 @@ public abstract class OverrideEntry {
     public String value = "";
     public boolean regex;
 
-    private transient String compiledFrom;
-    private transient Pattern pattern;
+    // Each kept with the value it was made from, set in one write, so a reader never pairs one value with another's.
+    private transient Compiled compiled;
+    private transient Normalized normalized;
+
+    private record Compiled(String from, Pattern pattern) {
+    }
+
+    private record Normalized(String from, String lower, String id) {
+    }
 
     /**
      * The entry's kind, such as ITEM or NAME.
@@ -25,15 +33,37 @@ public abstract class OverrideEntry {
     public abstract boolean isName();
 
     public Pattern pattern() {
-        if (!value.equals(compiledFrom)) {
-            compiledFrom = value;
+        String from = value;
+        Compiled current = compiled;
+        if (current == null || !current.from.equals(from)) {
+            Pattern pattern;
             try {
-                pattern = value.isEmpty() ? null : Pattern.compile(value, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+                pattern = from.isEmpty() ? null : Pattern.compile(from, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
             } catch (PatternSyntaxException e) {
                 pattern = null;
             }
+            current = compiled = new Compiled(from, pattern);
         }
-        return pattern;
+        return current.pattern;
+    }
+
+    public String lower() {
+        return normalized().lower;
+    }
+
+    public String id() {
+        return normalized().id;
+    }
+
+    // Kept per value, because matching runs for every entity.
+    private Normalized normalized() {
+        String from = value;
+        Normalized current = normalized;
+        if (current == null || !current.from.equals(from)) {
+            String lower = from.trim().toLowerCase(Locale.ROOT);
+            current = normalized = new Normalized(from, lower, lower.indexOf(':') >= 0 ? lower : "minecraft:" + lower);
+        }
+        return current;
     }
 
     public boolean isBroken() {

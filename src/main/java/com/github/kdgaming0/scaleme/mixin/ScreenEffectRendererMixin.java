@@ -1,7 +1,10 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -11,71 +14,104 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >=26.1
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 //? if >=26.2
 import net.minecraft.util.ARGB;
-//? if >=26.3 {
-import net.minecraft.client.renderer.SubmitNodeCollector;
+//? if >=26.3
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
-//?}
+// The fire overlay's method: submitFire from 26.2, renderFire(PoseStack, MultiBufferSource, sprite) from 1.21.10,
+// renderFire(Minecraft, PoseStack) before.
+//? if >=26.2 {
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//?} elif >=1.21.10 {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+*///?} else
+//import net.minecraft.client.Minecraft;
 
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
     //? if >=26.2 {
-    private static final String FIRE = "submitFire";
-    //?} else
-    //private static final String FIRE = "renderFire";
-
-    @Inject(method = FIRE, at = @At("HEAD"))
-    private static void scaleme$lowerFire(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack) {
-        poseStack.pushPose();
-        poseStack.translate(0.0F, -ScreenOverlays.fireLower(), 0.0F);
+    @CompatHook("Fire overlay height")
+    @WrapMethod(method = "submitFire", require = 0)
+    private static void scaleme$lowerFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite,
+                                          Operation<Void> original) {
+        scaleme$lowered(poseStack, () -> original.call(poseStack, collector, sprite));
     }
+    //?} elif >=1.21.10 {
+    /*@CompatHook("Fire overlay height")
+    @WrapMethod(method = "renderFire", require = 0)
+    private static void scaleme$lowerFire(PoseStack poseStack, MultiBufferSource buffers, TextureAtlasSprite sprite,
+                                          Operation<Void> original) {
+        scaleme$lowered(poseStack, () -> original.call(poseStack, buffers, sprite));
+    }
+    *///?} else {
+    /*@CompatHook("Fire overlay height")
+    @WrapMethod(method = "renderFire", require = 0)
+    private static void scaleme$lowerFire(Minecraft minecraft, PoseStack poseStack, Operation<Void> original) {
+        scaleme$lowered(poseStack, () -> original.call(minecraft, poseStack));
+    }
+    *///?}
 
-    @Inject(method = FIRE, at = @At("RETURN"))
-    private static void scaleme$endLowerFire(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack) {
-        poseStack.popPose();
+    @Unique
+    private static void scaleme$lowered(PoseStack poseStack, Runnable fire) {
+        float lower = ScreenOverlays.fireLower();
+        if (lower == 0.0F) {
+            fire.run();
+            return;
+        }
+        poseStack.pushPose();
+        poseStack.translate(0.0F, -lower, 0.0F);
+        try {
+            fire.run();
+        } finally {
+            poseStack.popPose();
+        }
     }
 
     //? if >=26.2 {
-    @ModifyConstant(method = "buildFireQuad", constant = @Constant(intValue = 0xE5FFFFFF))
+    @CompatHook("Fire overlay opacity")
+    @ModifyExpressionValue(method = "buildFireQuad", at = @At(value = "CONSTANT", args = "intValue=-436207617"), require = 0)
     private static int scaleme$fireOpacity(int color) {
         return ARGB.multiplyAlpha(color, ScreenOverlays.fireOpacity());
     }
     //?} else {
-    /*@ModifyConstant(method = "renderFire", constant = @Constant(floatValue = 0.9F))
+    /*@CompatHook("Fire overlay opacity")
+    @ModifyExpressionValue(method = "renderFire", at = @At(value = "CONSTANT", args = "floatValue=0.9F"), require = 0)
     private static float scaleme$fireOpacity(float alpha) {
         return alpha * ScreenOverlays.fireOpacity();
     }
     *///?}
 
     //? if >=26.3 {
+    @CompatHook("Overlay previews in the settings menu")
     @ModifyExpressionValue(method = "submit", at = @At(value = "FIELD",
-            target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;isOnFire:Z"))
+            target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;isOnFire:Z"), require = 0)
     private boolean scaleme$previewFire(boolean onFire) {
         return onFire || scaleme$firePreviewed();
     }
     //?} elif >=26.2 {
-    /*@ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"))
+    /*@CompatHook("Overlay previews in the settings menu")
+    @ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"), require = 0)
     private boolean scaleme$previewFire(boolean onFire) {
         return onFire || scaleme$firePreviewed();
     }
     *///?} elif >=26.1 {
-    /*@ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"))
+    /*@CompatHook("Overlay previews in the settings menu")
+    @ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"), require = 0)
     private boolean scaleme$previewFire(boolean onFire) {
         return onFire || scaleme$firePreviewed();
     }
     *///?}
 
     //? if >=26.3 {
+    @CompatHook("Underwater overlay opacity")
     @ModifyExpressionValue(method = "submit", at = @At(value = "FIELD",
-            target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;waterOverlay:Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;"))
+            target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;waterOverlay:Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;"),
+            require = 0)
     private PlayerRenderState.WaterOverlay scaleme$underwater(PlayerRenderState.WaterOverlay overlay) {
         if (overlay == null && ScreenOverlays.preview() == ScreenOverlays.Preview.UNDERWATER)
             overlay = new PlayerRenderState.WaterOverlay(ARGB.colorFromFloat(0.1F, 1.0F, 1.0F, 1.0F), 0.0F, 0.0F);
@@ -85,28 +121,32 @@ public abstract class ScreenEffectRendererMixin {
     }
     //?} else {
     /*//? if >=26.2 {
-    @ModifyConstant(method = "submitWater", constant = @Constant(floatValue = 0.1F))
+    @ModifyExpressionValue(method = "submitWater", at = @At(value = "CONSTANT", args = "floatValue=0.1F"), require = 0)
     //?} else
-    //@ModifyConstant(method = "renderWater", constant = @Constant(floatValue = 0.1F))
+    //@ModifyExpressionValue(method = "renderWater", at = @At(value = "CONSTANT", args = "floatValue=0.1F"), require = 0)
+    @CompatHook("Underwater overlay opacity")
     private static float scaleme$underwater(float alpha) {
         return alpha * ScreenOverlays.underwaterOpacity();
     }
     *///?}
 
     //? if >=26.2 <26.3 {
-    /*@ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
+    /*@CompatHook("Overlay previews in the settings menu")
+    @ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"), require = 0)
     private boolean scaleme$previewUnderwater(boolean inWater) {
         return inWater || ScreenOverlays.preview() == ScreenOverlays.Preview.UNDERWATER;
     }
     *///?} elif >=26.1 <26.2 {
-    /*@ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
+    /*@CompatHook("Overlay previews in the settings menu")
+    @ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"), require = 0)
     private boolean scaleme$previewUnderwater(boolean inWater) {
         return inWater || ScreenOverlays.preview() == ScreenOverlays.Preview.UNDERWATER;
     }
     *///?}
 
     //? if >=26.3 {
-    @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true)
+    @CompatHook("Totem animation settings")
+    @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true, require = 0)
     private void scaleme$totemHidden(PlayerRenderState state, PoseStack poseStack, float partialTick,
                                      SubmitNodeCollector collector, CallbackInfo ci) {
         if (state.itemActivation != null && ScreenOverlays.totemHidden(state.itemActivation.ticks, partialTick)) ci.cancel();
@@ -115,37 +155,43 @@ public abstract class ScreenEffectRendererMixin {
     /*@Shadow
     private int itemActivationTicks;
 
-    @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true)
+    @CompatHook("Totem animation settings")
+    @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true, require = 0)
     private void scaleme$totemHidden(CallbackInfo ci, @Local(argsOnly = true) float partialTick) {
         if (itemActivationTicks > 0 && ScreenOverlays.totemHidden(itemActivationTicks, partialTick)) ci.cancel();
     }
 
-    @ModifyConstant(method = "displayItemActivation", constant = @Constant(intValue = 40))
+    @CompatHook("Totem animation settings")
+    @ModifyExpressionValue(method = "displayItemActivation", at = @At(value = "CONSTANT", args = "intValue=40"), require = 0)
     private int scaleme$totemStart(int ticks) {
         return ScreenOverlays.totemTicks();
     }
     *///?}
 
     //? if >=1.21.10 {
-    @ModifyConstant(method = "renderItemActivationAnimation", constant = @Constant(intValue = 40))
+    @CompatHook("Totem animation settings")
+    @ModifyExpressionValue(method = "renderItemActivationAnimation", at = @At(value = "CONSTANT", args = "intValue=40"), require = 0)
     private int scaleme$totemTicks(int ticks) {
         return ScreenOverlays.totemTicks();
     }
 
-    @ModifyConstant(method = "renderItemActivationAnimation", constant = @Constant(floatValue = 40.0F))
+    @CompatHook("Totem animation settings")
+    @ModifyExpressionValue(method = "renderItemActivationAnimation", at = @At(value = "CONSTANT", args = "floatValue=40.0F"), require = 0)
     private float scaleme$totemLength(float length) {
         return ScreenOverlays.totemTicks();
     }
 
     // Vanilla scales it to 0.8 right after this move.
+    @CompatHook("Totem animation settings")
     @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0))
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0), require = 0)
     private void scaleme$totemHeight(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
         original.call(poseStack, x, y + ScreenOverlays.totemHeight(z, 0.8F), z);
     }
 
+    @CompatHook("Totem animation settings")
     @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
-            target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0))
+            target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0), require = 0)
     private void scaleme$totemSize(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
         float size = ScreenOverlays.totemSize();
         original.call(poseStack, x * size, y * size, z * size);

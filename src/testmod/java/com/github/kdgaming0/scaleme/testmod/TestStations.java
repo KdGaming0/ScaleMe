@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import net.minecraft.world.item.Items;
 
+import java.util.ArrayList;
 import java.util.List;
 
 // Everything standing in the test world. To add one: declare a Station here and list it in ALL.
@@ -138,8 +139,28 @@ public final class TestStations {
         b.textDisplay("Display text", 5, 1.5D);
     });
 
-    public static final List<Station> ALL = List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
-            CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES, HELD_ITEMS, OTHER_ENTITIES);
+    // Only built for the Profile World run: rows of mobs behind the middle stations, half of them named, so the work
+    // done per entity is large enough to measure.
+    public static final Station CROWD = new Station("Crowd", 0, b -> {
+        String[] types = {"pig", "cow", "sheep", "husk", "wolf"};
+        int count = 0;
+        for (int row = 0; row < 5; row++) {
+            for (int column = -4; column <= 4; column++) {
+                String name = count % 2 == 0 ? "Crowd " + count : null;
+                b.mob(types[count % types.length], name, column * 3.0D, 4.0D + row * 2.0D);
+                count++;
+            }
+        }
+    });
+
+    public static final List<Station> ALL = all();
+
+    private static List<Station> all() {
+        List<Station> all = new ArrayList<>(List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
+                CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES, HELD_ITEMS, OTHER_ENTITIES));
+        if (TestProfile.ENABLED) all.add(CROWD);
+        return all;
+    }
 
     private TestStations() {}
 }

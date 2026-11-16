@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "com.github.kdgaming0.scaleme.mixin",
+  "plugin": "com.github.kdgaming0.scaleme.compat.OptionalHooks",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ArmorStandMixin"
@@ -19,7 +20,6 @@
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "EntityRenderStateMixin",
-    "EntryInfoAccessor",
     "FirstPersonHandsAndItemsMixin",
     "FirstPersonHandsAndItemsRendererMixin",
     "GameRendererMixin",
@@ -31,8 +31,6 @@
     "LeashRendererMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
-    "MidnightConfigAccessor",
-    "MidnightConfigScreenMixin",
     "PlayerItemInHandLayerMixin",
     "ProjectionMixin",
     "ScreenEffectRendererMixin",

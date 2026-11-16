@@ -4,9 +4,15 @@ package com.github.kdgaming0.scaleme.gui;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Colours, sizes and sprites shared by the menu. Frames and panels are Scale Me's own sprites; buttons, sliders and
@@ -81,9 +87,37 @@ public final class ScaleMeStyle {
         return y + (height - font.lineHeight) / 2 + 1;
     }
 
+    private static final int MAX_CACHED_TEXT = 1024;
+    private static final Map<FitKey, String> FITTED = new HashMap<>();
+    private static final Map<String, FormattedCharSequence> LINES = new HashMap<>();
+    private static Language linesLanguage;
+
+    private record FitKey(String text, int width) {
+    }
+
+    public static void clearTextCache() {
+        FITTED.clear();
+        LINES.clear();
+    }
+
     public static String fit(Font font, String text, int width) {
-        if (font.width(text) <= width) return text;
-        return font.plainSubstrByWidth(text, Math.max(0, width - font.width("..."))) + "...";
+        if (FITTED.size() > MAX_CACHED_TEXT) FITTED.clear();
+        return FITTED.computeIfAbsent(new FitKey(text, width), key -> {
+            if (font.width(text) <= width) return text;
+            return font.plainSubstrByWidth(text, Math.max(0, width - font.width("..."))) + "...";
+        });
+    }
+
+    /**
+     * The text laid out for drawing, as {@code graphics.text} does with a string, kept for the next frame.
+     */
+    public static FormattedCharSequence line(String text) {
+        Language language = Language.getInstance();
+        if (language != linesLanguage || LINES.size() > MAX_CACHED_TEXT) {
+            LINES.clear();
+            linesLanguage = language;
+        }
+        return LINES.computeIfAbsent(text, key -> language.getVisualOrder(FormattedText.of(key)));
     }
 
     public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {

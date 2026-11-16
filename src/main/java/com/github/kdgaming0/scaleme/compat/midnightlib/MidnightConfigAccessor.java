@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.mixin;
+package com.github.kdgaming0.scaleme.compat.midnightlib;
 
 import eu.midnightdust.lib.config.EntryInfo;
 import eu.midnightdust.lib.config.MidnightConfig;

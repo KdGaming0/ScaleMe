@@ -130,7 +130,10 @@ public final class Setting {
     private void write(@Nullable Object owner, Object value) {
         try {
             if (owner != null && overrideField != null) overrideField.set(owner, value);
-            else field.set(null, value);
+            else {
+                field.set(null, value);
+                HandOverrides.mainChanged();
+            }
         } catch (IllegalAccessException e) {
             throw new IllegalStateException(e);
         }

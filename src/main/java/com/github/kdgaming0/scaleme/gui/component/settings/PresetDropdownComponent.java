@@ -59,6 +59,7 @@ public class PresetDropdownComponent extends AbstractComponent {
     /**
      * @param rebuild redraws the menu without treating the change as the player's own edit
      */
+    @SuppressWarnings("DataFlowIssue")
     public PresetDropdownComponent(int width, boolean enabled, Runnable rebuild) {
         super(0, 0, width, ScaleMeStyle.ROW_HEIGHT);
         PresetChoice presets = ScaleMeState.session().presets;
@@ -206,12 +207,14 @@ public class PresetDropdownComponent extends AbstractComponent {
         return y + DIVIDER_ROOM;
     }
 
+    @SuppressWarnings("DataFlowIssue")
     private void addOption(int y, Component label, Component tooltip, boolean selected, Runnable onPress) {
         addWidget((IWidget) new Option(TRAY_PADDING, y, getWidth() - TRAY_PADDING * 2, label, tooltip, selected, onPress));
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         if (!open) return;
         int x = getTotalX();
         int top = getTotalY() + ScaleMeStyle.ROW_HEIGHT;
@@ -254,6 +257,7 @@ public class PresetDropdownComponent extends AbstractComponent {
 
         @Override
         protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            graphics.nextStratum();
             // No hover outline while open: its white edge would show through the gold frame's corners.
             ScaleMeStyle.sprite(graphics, !open && isHoveredOrFocused() ? FIELD_HOVERED : FIELD, getX(), getY(), getWidth(), getHeight());
             if (open)
@@ -291,6 +295,7 @@ public class PresetDropdownComponent extends AbstractComponent {
 
         @Override
         protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            graphics.nextStratum();
             if (isHoveredOrFocused())
                 graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
             Font font = Minecraft.getInstance().font;
@@ -314,11 +319,12 @@ public class PresetDropdownComponent extends AbstractComponent {
 
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+            graphics.nextStratum();
             Component hint = presets.actionHint();
             if (hint == null) return;
             Font font = Minecraft.getInstance().font;
             int color = presets.replaced() != null ? ScaleMeStyle.WARNING : ScaleMeStyle.SECONDARY_TEXT;
-            graphics.text(font, ScaleMeStyle.fit(font, hint.getString(), getWidth() - 2), getTotalX() + 2, getTotalY() + 1, color, true);
+            graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, hint.getString(), getWidth() - 2)), getTotalX() + 2, getTotalY() + 1, color, true);
         }
     }
 }

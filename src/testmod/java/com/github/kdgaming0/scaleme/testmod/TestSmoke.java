@@ -1,24 +1,30 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.MobScales;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 // Render states were added in 1.21.2.
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 //?}
 
@@ -52,6 +58,7 @@ final class TestSmoke {
         } else {
             // Last, because Carpet looks names up online and the players arrive a few seconds after the build.
             checkPlayers(client);
+            checkOptionalHooks();
             LOGGER.info("SMOKE DONE scenes={} problems={}", scenesDone, problems);
             client.stop();
         }
@@ -73,28 +80,84 @@ final class TestSmoke {
         }
     }
 
+    // The culling checks first ask, from the settings alone, whether anything could be drawn larger, and skip the
+    // entity when not. Each of those gates must agree with the rule it stands in for, or enlarged things get culled.
+    private static void checkCullingGates(Minecraft client) {
+        boolean tags = gate(EntityScales.class, "canEnlargeTags");
+        boolean heldItems = gate(EntityScales.class, "canEnlargeHeldItems");
+        boolean labels = gate(ArmorStandNameTags.class, "canChangeLabels");
+        String scene = TestRunner.scene().name;
+        for (Entity entity : client.level.entitiesForRendering()) {
+            String who = entity.getScoreboardName() + " (" + MobScales.typeId(entity) + ")";
+            if (!tags && (entity instanceof Player || entity.hasCustomName())) {
+                float tagScale = EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity);
+                if (tagScale > 1.0F) problem("[{}] {}: name tag scale {} but canEnlargeTags is false", scene, who, tagScale);
+            }
+            if (!heldItems && entity instanceof LivingEntity holder) {
+                boolean rightHanded = holder.getMainArm() == HumanoidArm.RIGHT;
+                float right = EntityScales.heldItemScale(holder, 0, rightHanded ? holder.getMainHandItem() : holder.getOffhandItem());
+                float left = EntityScales.heldItemScale(holder, 1, rightHanded ? holder.getOffhandItem() : holder.getMainHandItem());
+                if (Math.max(right, left) > 1.0F) problem("[{}] {}: held item scale {} but canEnlargeHeldItems is false", scene, who, Math.max(right, left));
+            }
+            if (!labels && entity instanceof ArmorStand stand && stand.shouldShowName() && ArmorStandNameTags.resolve(stand) != null) {
+                problem("[{}] {}: label layout changes but canChangeLabels is false", scene, who);
+            }
+        }
+    }
+
+    private static boolean gate(Class<?> owner, String name) {
+        try {
+            Method method = owner.getDeclaredMethod(name);
+            method.setAccessible(true);
+            return (boolean) method.invoke(null);
+        } catch (ReflectiveOperationException e) {
+            problem("can't call {}.{}: {}", owner.getSimpleName(), name, e.toString());
+            return true;
+        }
+    }
+
+    // An optional hook only logs a warning when its target is missing, so on our own versions a skipped one is a
+    // broken target. No checks at all means the reporter never ran, and nothing was proven.
+    @SuppressWarnings("unchecked")
+    private static void checkOptionalHooks() {
+        try {
+            Class<?> hooks = Class.forName("com.github.kdgaming0.scaleme.compat.OptionalHooks");
+            hooks.getMethod("checkFinished").invoke(null);
+            Field checked = hooks.getDeclaredField("CHECKED");
+            Field skipped = hooks.getDeclaredField("SKIPPED");
+            checked.setAccessible(true);
+            skipped.setAccessible(true);
+            int count = ((AtomicInteger) checked.get(null)).get();
+            if (count == 0) problem("no optional hooks were checked");
+            for (String hook : (List<String>) skipped.get(null)) problem("optional hook {} found nothing to hook", hook);
+            LOGGER.info("SMOKE optional hooks checked={}", count);
+        } catch (ReflectiveOperationException e) {
+            problem("can't read optional hooks: {}", e.toString());
+        }
+    }
+
     // Extracts every entity's render state again and checks that each value Scale Me stores on it is the one decided
     // for that entity, so a value can't end up in another's place.
     //? if >=1.21.2 {
     private static void checkRenderStates(Minecraft client) {
         for (Entity entity : client.level.entitiesForRendering()) {
             EntityRenderState state = client.getEntityRenderDispatcher().getRenderer(entity).createRenderState(entity, 1.0F);
-            RenderExtrasHolder.Extras extras = RenderExtrasHolder.Extras.of(state);
+            RenderExtrasHolder extras = RenderExtrasHolder.of(state);
             String who = entity.getScoreboardName() + " (" + MobScales.typeId(entity) + ")";
-            expect(who, "other scale", extras.otherScale, EntityScales.otherEntityScale(entity));
+            expect(who, "other scale", extras.scaleme$otherScale(), EntityScales.otherEntityScale(entity));
             // An armor stand's tag is sized by its label layout instead.
             if (!(entity instanceof ArmorStand)) {
-                expect(who, "name tag scale", extras.nameTagScale, EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
+                expect(who, "name tag scale", extras.scaleme$nameTagScale(), EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
             }
-            if (entity instanceof EnderDragon dragon) expect(who, "model scale", extras.modelScale, EntityScales.mobScale(dragon));
+            if (entity instanceof EnderDragon dragon) expect(who, "model scale", extras.scaleme$modelScale(), EntityScales.mobScale(dragon));
             if (entity instanceof ItemEntity item) {
-                expect(who, "on ground", extras.onGround ? 1.0F : 0.0F, DroppedItemPhysics.resting(item) ? 1.0F : 0.0F);
-                expect(who, "rest angle", extras.restAngle, item.bobOffs);
+                expect(who, "on ground", extras.scaleme$onGround() ? 1.0F : 0.0F, DroppedItemPhysics.resting(item) ? 1.0F : 0.0F);
+                expect(who, "rest angle", extras.scaleme$restAngle(), item.bobOffs);
             }
             if (state instanceof ArmedEntityRenderState && entity instanceof LivingEntity holder) {
-                expect(who, "right held item scale", extras.rightHeldItemScale,
+                expect(who, "right held item scale", extras.scaleme$heldItemScale(HumanoidArm.RIGHT),
                         EntityScales.heldItemScale(holder, 0, holder.getItemHeldByArm(HumanoidArm.RIGHT)));
-                expect(who, "left held item scale", extras.leftHeldItemScale,
+                expect(who, "left held item scale", extras.scaleme$heldItemScale(HumanoidArm.LEFT),
                         EntityScales.heldItemScale(holder, 1, holder.getItemHeldByArm(HumanoidArm.LEFT)));
             }
         }
@@ -108,6 +171,7 @@ final class TestSmoke {
     private static void report(Minecraft client) {
         //? if >=1.21.2
         checkRenderStates(client);
+        checkCullingGates(client);
         StringBuilder scales = new StringBuilder();
         for (Player player : client.level.players()) {
             scales.append(' ').append(player.getScoreboardName()).append('=').append(EntityScales.modelScale(player))

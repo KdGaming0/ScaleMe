@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "package": "com.github.kdgaming0.scaleme.compat.midnightlib",
+  "plugin": "com.github.kdgaming0.scaleme.compat.OptionalHooks",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 0
+  },
+  "client": [
+    "EntryInfoAccessor",
+    "MidnightConfigAccessor",
+    "MidnightConfigScreenMixin"
+  ]
+}

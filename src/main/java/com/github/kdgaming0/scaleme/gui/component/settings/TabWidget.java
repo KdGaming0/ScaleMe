@@ -57,6 +57,7 @@ public class TabWidget extends ScaleMeButton {
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.nextStratum();
         boolean selected = this.selected.getAsBoolean();
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(selected, isHoveredOrFocused()),
                 getX(), getY(), getWidth(), getHeight());
@@ -66,7 +67,7 @@ public class TabWidget extends ScaleMeButton {
         int dotRoom = changed ? DOT_ROOM : 0;
         String label = ScaleMeStyle.fit(font, getMessage().getString(), getWidth() - TEXT_ROOM - dotRoom);
         int centerX = getX() + (getWidth() - dotRoom) / 2;
-        graphics.centeredText(font, label, centerX, textY, color);
+        graphics.centeredText(font, ScaleMeStyle.line(label), centerX, textY, color);
         if (changed) {
             int dotX = centerX + (font.width(label) + 1) / 2 + DOT_GAP;
             graphics.fill(dotX, textY + 2, dotX + DOT_SIZE, textY + 2 + DOT_SIZE, ScaleMeStyle.ACCENT);

@@ -84,6 +84,7 @@ public class LineupPreviewComponent extends AbstractComponent {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
+        graphics.nextStratum();
         List<LineupSlot> slots = group.get();
         int left = getTotalX();
         int top = getTotalY();
@@ -174,7 +175,7 @@ public class LineupPreviewComponent extends AbstractComponent {
                 case TOP -> -item.ageInTicks / 10.0F + (float) (Math.PI / 2.0D);
             };
             // The preview item isn't in a level, so it counts as lying on the ground.
-            RenderExtrasHolder.Extras.of(item).onGround = true;
+            RenderExtrasHolder.of(item).scaleme$setOnGround(true);
             DroppedItemTags.raise(item);
         } else if ((entity instanceof Player || entity instanceof Mob) && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(EntityScales.modelScale(entity));
@@ -236,7 +237,7 @@ public class LineupPreviewComponent extends AbstractComponent {
         Float scale = slot.modelScale();
         if (scale != null && scale != 1.0F) {
             String text = String.format(Locale.ROOT, "×%.2f", scale);
-            graphics.centeredText(font, text, centerX, y + font.lineHeight + 1, ScaleMeStyle.SECONDARY_TEXT);
+            graphics.centeredText(font, ScaleMeStyle.line(text), centerX, y + font.lineHeight + 1, ScaleMeStyle.SECONDARY_TEXT);
         }
     }
 

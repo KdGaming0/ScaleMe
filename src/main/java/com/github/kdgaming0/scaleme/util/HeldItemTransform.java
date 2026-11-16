@@ -52,39 +52,25 @@ public final class HeldItemTransform {
 
     public static void apply(PoseStack poseStack, InteractionHand hand, HumanoidArm mainArm) {
         HandSettings settings = HandOverrides.forHand(hand);
-        Values values = hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition ? mainHand(settings) : offHand(settings);
+        boolean main = hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition;
+        float size = main ? settings.mainItemSize : settings.offItemSize;
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
-        poseStack.translate(mirror * values.x, values.y, -values.z);
+        poseStack.translate(mirror * (main ? settings.mainItemX : settings.offItemX),
+                main ? settings.mainItemY : settings.offItemY, -(main ? settings.mainItemZ : settings.offItemZ));
+        float pitch = main ? settings.mainItemPitch : settings.offItemPitch;
+        float yaw = mirror * (main ? settings.mainItemYaw : settings.offItemYaw);
+        float roll = mirror * (main ? settings.mainItemRoll : settings.offItemRoll);
         //? if >=26.3 {
-        poseStack.rotateDegrees(Axis.XP, values.pitch);
-        poseStack.rotateDegrees(Axis.YP, mirror * values.yaw);
-        poseStack.rotateDegrees(Axis.ZP, mirror * values.roll);
+        poseStack.rotateDegrees(Axis.XP, pitch);
+        poseStack.rotateDegrees(Axis.YP, yaw);
+        poseStack.rotateDegrees(Axis.ZP, roll);
         //?} else {
-        /*poseStack.mulPose(Axis.XP.rotationDegrees(values.pitch));
-        poseStack.mulPose(Axis.YP.rotationDegrees(mirror * values.yaw));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(mirror * values.roll));
+        /*poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+        poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
         *///?}
-        poseStack.scale(values.size, values.size, values.size);
-    }
-
-    private static Values mainHand(HandSettings settings) {
-        return new Values(
-                settings.mainItemSize,
-                settings.mainItemX, settings.mainItemY, settings.mainItemZ,
-                settings.mainItemPitch, settings.mainItemYaw, settings.mainItemRoll
-        );
-    }
-
-    private static Values offHand(HandSettings settings) {
-        return new Values(
-                settings.offItemSize,
-                settings.offItemX, settings.offItemY, settings.offItemZ,
-                settings.offItemPitch, settings.offItemYaw, settings.offItemRoll
-        );
-    }
-
-    private record Values(float size, float x, float y, float z, float pitch, float yaw, float roll) {
+        poseStack.scale(size, size, size);
     }
 }

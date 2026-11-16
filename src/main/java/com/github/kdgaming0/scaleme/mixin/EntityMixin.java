@@ -1,14 +1,20 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.duck.InLevelHolder;
 import com.github.kdgaming0.scaleme.duck.OverrideFactsHolder;
 import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
 import com.github.kdgaming0.scaleme.util.OverrideFacts;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.entity.EntityInLevelCallback;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin implements TagWidthHolder, OverrideFactsHolder {
+public abstract class EntityMixin implements TagWidthHolder, OverrideFactsHolder, InLevelHolder {
+    @Shadow
+    private EntityInLevelCallback levelCallback;
+
     @Unique
     private int scaleme$tagWidth;
     @Unique
@@ -38,5 +44,12 @@ public abstract class EntityMixin implements TagWidthHolder, OverrideFactsHolder
     public <T> OverrideFacts<T> scaleme$overrideFacts() {
         if (scaleme$overrideFacts == null) scaleme$overrideFacts = new OverrideFacts<>();
         return (OverrideFacts<T>) scaleme$overrideFacts;
+    }
+
+    // Reads the entity's own state instead of looking it up in the level, since this runs per entity every frame.
+    @SuppressWarnings("ConstantValue")
+    @Override
+    public boolean scaleme$isInLevel() {
+        return levelCallback != EntityInLevelCallback.NULL && !((Entity) (Object) this).isRemoved();
     }
 }

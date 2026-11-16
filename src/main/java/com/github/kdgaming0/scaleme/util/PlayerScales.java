@@ -6,7 +6,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.IdentityHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.DoubleSupplier;
 import java.util.regex.Pattern;
@@ -63,6 +62,10 @@ public final class PlayerScales {
         return preview == null || preview.heldItem == null ? null : (float) preview.heldItem.getAsDouble();
     }
 
+    public static boolean hasPreview() {
+        return !PREVIEW.isEmpty();
+    }
+
     public static void clearPreview() {
         PREVIEW.clear();
         ownerPreview = null;
@@ -77,28 +80,34 @@ public final class PlayerScales {
     }
 
     private static PlayerOverride first(Player player, OverrideFacts<PlayerOverride> facts) {
+        OverrideFacts.Text name = null;
+        OverrideFacts.Text shown = null;
         for (PlayerOverride override : PlayerOverrides.all()) {
-            if (override.enabled && matchesAny(override, player, facts)) return override;
+            if (!override.enabled) continue;
+            if (name == null) {
+                name = OverrideFacts.Text.of(player.getName().getString());
+                shown = OverrideFacts.Text.of(OverrideFacts.plain(player.getDisplayName()));
+            }
+            if (matchesAny(override, name, shown, player, facts)) return override;
         }
         return null;
     }
 
-    private static boolean matchesAny(PlayerOverride override, Player player, OverrideFacts<PlayerOverride> facts) {
-        String name = player.getName().getString();
-        String shown = OverrideFacts.plain(player.getDisplayName());
+    private static boolean matchesAny(PlayerOverride override, OverrideFacts.Text name, OverrideFacts.Text shown, Player player,
+                                      OverrideFacts<PlayerOverride> facts) {
         for (PlayerOverride.Entry entry : override.entries) {
-            if (entry.value.trim().isEmpty()) continue;
+            if (entry.lower().isEmpty()) continue;
             if (matches(entry, name) || matches(entry, shown) || facts.anyLabel(player, label -> matches(entry, label))) return true;
         }
         return false;
     }
 
-    private static boolean matches(PlayerOverride.Entry entry, String text) {
+    private static boolean matches(PlayerOverride.Entry entry, OverrideFacts.Text text) {
         if (entry.regex) {
             Pattern pattern = entry.pattern();
-            return pattern != null && pattern.matcher(text).find();
+            return pattern != null && pattern.matcher(text.plain()).find();
         }
-        return text.trim().toLowerCase(Locale.ROOT).equals(entry.value.trim().toLowerCase(Locale.ROOT));
+        return text.lower().trim().equals(entry.lower());
     }
 
     private record Preview(DoubleSupplier model, DoubleSupplier tag, DoubleSupplier heldItem) {

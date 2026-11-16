@@ -92,7 +92,19 @@ public final class ArmorStandNameTags {
 
     // Runs from the culling check, so a tag raised above its stand is found before the stand is ever drawn.
     public static StandLayoutHolder.Layout cullLayout(ArmorStand stand) {
-        return stand.shouldShowName() ? resolve(stand) : null;
+        return canChangeLabels() && stand.shouldShowName() ? resolve(stand) : null;
+    }
+
+    // Whether resolve could change any stand, from the settings alone, checked before reading a stand's name.
+    private static boolean canChangeLabels() {
+        boolean split = ScaleMeConfig.splitNameTagScale;
+        boolean splitDistance = ScaleMeConfig.splitNameTagDistanceSize;
+        return (split ? ScaleMeConfig.npcNameTagScale != 1.0F || ScaleMeConfig.armorStandNameTagScale != 1.0F
+                : ScaleMeConfig.nameTagScale != 1.0F)
+                || (splitDistance ? ScaleMeConfig.npcTagDistanceSize != 0 || ScaleMeConfig.armorStandTagDistanceSize != 0
+                : ScaleMeConfig.nameTagDistanceSize != 0)
+                || ScaleMeConfig.moveNameTagWithScale && ScaleMeConfig.npcScale != 1.0F
+                || PlayerOverrides.anyEnabled() || linkMobs();
     }
 
     private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs, boolean linkNpcs) {

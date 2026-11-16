@@ -30,7 +30,7 @@ public abstract class EnderDragonRendererMixin {
     )
     private void scaleme$resolveScale(EnderDragon entity, EnderDragonRenderState state, float partialTicks, CallbackInfo ci) {
         float scale = EntityScales.mobScale(entity);
-        RenderExtrasHolder.Extras.of(state).modelScale = scale;
+        RenderExtrasHolder.of(state).scaleme$setModelScale(scale);
         if (scale != 1.0F && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(scale);
         }
@@ -42,7 +42,7 @@ public abstract class EnderDragonRendererMixin {
     )
     private void scaleme$applyScale(EnderDragonRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
                                     CameraRenderState camera, CallbackInfo ci) {
-        float scale = RenderExtrasHolder.Extras.of(state).modelScale;
+        float scale = RenderExtrasHolder.of(state).scaleme$modelScale();
         if (scale != 1.0F) poseStack.scale(scale, scale, scale);
     }
     //?} else {

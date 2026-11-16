@@ -45,7 +45,7 @@ public abstract class EntityRendererMixin {
             at = @At("RETURN")
     )
     private float scaleme$scaleItemShadow(float radius, EntityRenderState state) {
-        float scale = state instanceof ItemEntityRenderState ? EntityScales.droppedItemScale() : RenderExtrasHolder.Extras.of(state).otherScale;
+        float scale = state instanceof ItemEntityRenderState ? EntityScales.droppedItemScale() : RenderExtrasHolder.of(state).scaleme$otherScale();
         return scale == 1.0F ? radius : radius * scale;
     }
 
@@ -54,7 +54,7 @@ public abstract class EntityRendererMixin {
             at = @At("HEAD")
     )
     private void scaleme$resolveOtherScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
-        RenderExtrasHolder.Extras.of(state).otherScale = EntityScales.otherEntityScale(entity);
+        RenderExtrasHolder.of(state).scaleme$setOtherScale(EntityScales.otherEntityScale(entity));
     }
 
     @ModifyReturnValue(method = "getBoundingBoxForCulling", at = @At("RETURN"))
@@ -74,7 +74,7 @@ public abstract class EntityRendererMixin {
             //? if >=26.1
             state.scoreText = null;
         }
-        RenderExtrasHolder.Extras.of(state).nameTagScale = EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity);
+        RenderExtrasHolder.of(state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
     }
 
     // A rider on a resized mob is drawn at the mob's scaled seat. Vanilla resets passengerOffset every extraction.
@@ -104,10 +104,11 @@ public abstract class EntityRendererMixin {
     )
     private void scaleme$applyNameTagScale(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
                                            SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
-        float scale = RenderExtrasHolder.Extras.of(state).nameTagScale;
+        RenderExtrasHolder extras = RenderExtrasHolder.of(state);
+        float scale = extras.scaleme$nameTagScale();
         // The whole renderer is already scaled for other entities, so the tag undoes that size, and its height unless
         // it should move with the scale.
-        float otherScale = RenderExtrasHolder.Extras.of(state).otherScale;
+        float otherScale = extras.scaleme$otherScale();
         scale /= otherScale;
         Vec3 a = state.nameTagAttachment;
         if (scale == 1.0F && otherScale == 1.0F || a == null) {

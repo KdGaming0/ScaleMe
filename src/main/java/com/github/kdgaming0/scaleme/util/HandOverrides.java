@@ -26,6 +26,7 @@ public final class HandOverrides {
     private static final ItemStack[] DRAWING = new ItemStack[2];
     private static final ItemFacts[] CACHE = new ItemFacts[4];
     private static int newest;
+    private static boolean mainStale = true;
 
     private static ItemOverride edited;
 
@@ -39,7 +40,17 @@ public final class HandOverrides {
     }
 
     public static HandSettings mainSettings() {
-        return MAIN.loadFromConfig();
+        if (mainStale) {
+            MAIN.loadFromConfig();
+            mainStale = false;
+        }
+        return MAIN;
+    }
+
+    // The copy is read again each tick, since any menu can write the config. Code that writes ScaleMeConfig's hand
+    // fields and draws them in the same tick (the menu's Setting, HandSettings.writeToConfig, the test scenes) calls this.
+    public static void mainChanged() {
+        mainStale = true;
     }
 
     public static void startDrawing(InteractionHand hand, ItemStack stack) {
@@ -63,7 +74,7 @@ public final class HandOverrides {
     }
 
     public static ItemOverride overrideFor(ItemStack stack) {
-        return stack.isEmpty() ? null : facts(stack).enabled;
+        return stack.isEmpty() || ItemOverrides.all().isEmpty() ? null : facts(stack).enabled;
     }
 
     public static ItemOverride heldOverride(LivingEntity holder, int slot, ItemStack stack) {
@@ -122,6 +133,7 @@ public final class HandOverrides {
         final ItemOverride any;
         final int revision;
         private String name;
+        private String lowerName;
         private String itemId;
 
         ItemFacts(ItemStack stack, long read) {
@@ -155,7 +167,7 @@ public final class HandOverrides {
         }
 
         private boolean matches(ItemOverride.Entry entry) {
-            String wanted = entry.value.trim();
+            String wanted = entry.lower();
             if (wanted.isEmpty()) return false;
             switch (entry.type) {
                 case NAME:
@@ -164,11 +176,11 @@ public final class HandOverrides {
                         Pattern pattern = entry.pattern();
                         return pattern != null && pattern.matcher(name).find();
                     }
-                    return name.toLowerCase(Locale.ROOT).contains(wanted.toLowerCase(Locale.ROOT));
+                    if (lowerName == null) lowerName = name.toLowerCase(Locale.ROOT);
+                    return lowerName.contains(wanted);
                 case ITEM:
                     if (itemId == null) itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-                    String full = wanted.indexOf(':') >= 0 ? wanted : "minecraft:" + wanted;
-                    return itemId.equals(full.toLowerCase(Locale.ROOT));
+                    return itemId.equals(entry.id());
                 case GROUP:
                     ItemGroup group = ItemGroup.byId(wanted);
                     return group != null && group.matches(stack);

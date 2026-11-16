@@ -45,6 +45,7 @@ public class OverrideRowButton extends ScaleMeButton {
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.nextStratum();
         extractDefaultSprite(graphics);
         Font font = Minecraft.getInstance().font;
         int iconsLeft = getX() + getWidth() - SettingWidget.TEXT_INSET - icons.size() * ICON_SIZE;
@@ -54,7 +55,7 @@ public class OverrideRowButton extends ScaleMeButton {
 
         int nameWidth = iconsLeft - SettingWidget.VALUE_GAP - getX() - SettingWidget.TEXT_INSET;
         int color = !active ? ScaleMeStyle.TEXT_DISABLED : enabled.getAsBoolean() ? ScaleMeStyle.TEXT : ScaleMeStyle.VALUE_OFF;
-        graphics.text(font, ScaleMeStyle.fit(font, getMessage().getString(), nameWidth), getX() + SettingWidget.TEXT_INSET,
+        graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, getMessage().getString(), nameWidth)), getX() + SettingWidget.TEXT_INSET,
                 ScaleMeStyle.textY(font, getY(), getHeight()), color, true);
     }
 }

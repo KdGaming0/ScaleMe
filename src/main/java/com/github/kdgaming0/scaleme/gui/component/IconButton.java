@@ -38,6 +38,7 @@ public class IconButton extends ScaleMeButton {
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.nextStratum();
         extractDefaultSprite(graphics);
         ScaleMeStyle.icon(graphics, icon, getX() + (getWidth() - iconSize) / 2, getY() + (getHeight() - iconSize) / 2,
                 iconSize, iconSize, active ? ScaleMeStyle.TEXT : ScaleMeStyle.VANILLA_INACTIVE_TEXT, mirrored);

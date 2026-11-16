@@ -28,8 +28,8 @@ public interface SettingWidget {
         int labelWidth = valueX - VALUE_GAP - widget.getX() - TEXT_INSET;
         int labelColor = widget.active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED;
 
-        graphics.text(font, ScaleMeStyle.fit(font, label, labelWidth), widget.getX() + TEXT_INSET, textY, labelColor, true);
-        graphics.text(font, value, valueX, textY, widget.active ? valueColor : ScaleMeStyle.TEXT_DISABLED, true);
+        graphics.text(font, ScaleMeStyle.line(ScaleMeStyle.fit(font, label, labelWidth)), widget.getX() + TEXT_INSET, textY, labelColor, true);
+        graphics.text(font, ScaleMeStyle.line(value), valueX, textY, widget.active ? valueColor : ScaleMeStyle.TEXT_DISABLED, true);
     }
 }
 //?}

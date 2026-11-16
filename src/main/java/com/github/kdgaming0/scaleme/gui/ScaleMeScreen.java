@@ -150,6 +150,7 @@ public class ScaleMeScreen extends AbstractScreen {
 
     @Override
     protected void init() {
+        ScaleMeStyle.clearTextCache();
         confirming = false;
         snapshot.refresh();
         if (state.openList != null && !page().links(state.openList)) {

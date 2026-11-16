@@ -92,7 +92,7 @@ public final class DroppedItemPhysics {
 
     //? if >=1.21.2 {
     public static boolean liesFlat(ItemEntityRenderState state) {
-        return liesFlat(RenderExtrasHolder.Extras.of(state).onGround);
+        return liesFlat(RenderExtrasHolder.of(state).scaleme$onGround());
     }
 
     public static float bobWave(ItemEntityRenderState state, float vanillaWave) {
@@ -104,7 +104,7 @@ public final class DroppedItemPhysics {
     }
 
     public static float restAngle(ItemEntityRenderState state) {
-        return RenderExtrasHolder.Extras.of(state).restAngle;
+        return RenderExtrasHolder.of(state).scaleme$restAngle();
     }
 
     public static void raise(PoseStack poseStack, ItemEntityRenderState state) {

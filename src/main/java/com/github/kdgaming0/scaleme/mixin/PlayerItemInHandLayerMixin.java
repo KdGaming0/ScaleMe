@@ -28,7 +28,7 @@ public abstract class PlayerItemInHandLayerMixin {
     )
     private void scaleme$scaleSpyglass(CallbackInfo ci, @Local(argsOnly = true) AvatarRenderState state,
                                        @Local(argsOnly = true) HumanoidArm arm, @Local(argsOnly = true) PoseStack poseStack) {
-        float scale = RenderExtrasHolder.Extras.of(state).heldItemScale(arm);
+        float scale = RenderExtrasHolder.of(state).scaleme$heldItemScale(arm);
         if (scale != 1.0F) poseStack.scale(scale, scale, scale);
     }
     //?} else {

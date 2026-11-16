@@ -27,7 +27,7 @@ public abstract class ArmorStandRendererMixin {
         StandLayoutHolder.Layout layout = ArmorStandNameTags.resolve(entity);
         if (layout == null) return;
 
-        RenderExtrasHolder.Extras.of(state).nameTagScale = layout.tagScale;
+        RenderExtrasHolder.of(state).scaleme$setNameTagScale(layout.tagScale);
 
         if (layout.tagYOffset != 0.0D) {
             state.nameTagAttachment = state.nameTagAttachment.add(0.0D, layout.tagYOffset, 0.0D);

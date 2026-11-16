@@ -27,6 +27,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 //?} else {
 /*import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.ItemTransform;
@@ -70,9 +71,9 @@ public abstract class ItemEntityRendererMixin {
             at = @At("TAIL")
     )
     private void scaleme$moveNameTag(ItemEntity entity, ItemEntityRenderState state, float partialTicks, CallbackInfo ci) {
-        RenderExtrasHolder.Extras extras = RenderExtrasHolder.Extras.of(state);
-        extras.onGround = DroppedItemPhysics.resting(entity);
-        extras.restAngle = entity.bobOffs;
+        RenderExtrasHolder extras = RenderExtrasHolder.of(state);
+        extras.scaleme$setOnGround(DroppedItemPhysics.resting(entity));
+        extras.scaleme$setRestAngle(entity.bobOffs);
         DroppedItemTags.raise(state);
     }
 
@@ -187,15 +188,15 @@ public abstract class ItemEntityRendererMixin {
     protected abstract int getRenderAmount(ItemStack stack);
     ^///?}
 
-    @Inject(method = RENDER, at = @At("HEAD"))
-    private void scaleme$startCluster(ItemEntity entity, float yaw, float partialTicks, PoseStack poseStack,
-                                      MultiBufferSource bufferSource, int packedLight, CallbackInfo ci) {
+    @WrapMethod(method = RENDER)
+    private void scaleme$drawCluster(ItemEntity entity, float yaw, float partialTicks, PoseStack poseStack,
+                                     MultiBufferSource bufferSource, int packedLight, Operation<Void> original) {
         DroppedItemPhysics.startCluster(DroppedItemPhysics.liesFlat(DroppedItemPhysics.resting(entity)));
-    }
-
-    @Inject(method = RENDER, at = @At("RETURN"))
-    private void scaleme$endCluster(CallbackInfo ci) {
-        DroppedItemPhysics.endCluster();
+        try {
+            original.call(entity, yaw, partialTicks, poseStack, bufferSource, packedLight);
+        } finally {
+            DroppedItemPhysics.endCluster();
+        }
     }
 
     @ModifyExpressionValue(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(F)F"))
