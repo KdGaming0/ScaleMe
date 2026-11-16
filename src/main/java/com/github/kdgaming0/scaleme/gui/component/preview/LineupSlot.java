@@ -123,7 +123,7 @@ public record LineupSlot(Entity entity, Component label, @Nullable Component nam
     }
 
     public void hold(ItemStack mainHand, ItemStack offHand) {
-        if (!(entity instanceof LivingEntity living)) return;
+        if (!(entity instanceof LivingEntity living) || entity == Minecraft.getInstance().player) return;
         if (living.getMainHandItem() != mainHand) living.setItemSlot(EquipmentSlot.MAINHAND, mainHand);
         if (living.getOffhandItem() != offHand) living.setItemSlot(EquipmentSlot.OFFHAND, offHand);
     }
