@@ -17,6 +17,8 @@ import net.minecraft.network.chat.HoverEvent;
 
 //? if >=1.21.9
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
+//? if >=1.21.10
+import com.github.kdgaming0.scaleme.gui.ClassicMenuLink;
 
 public class ScaleMeClient implements ClientModInitializer {
     @Override
@@ -28,6 +30,8 @@ public class ScaleMeClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(client -> HandOverrides.mainChanged());
         //? if >=1.21.9
         HypixelLocation.register();
+        //? if >=1.21.10
+        ClassicMenuLink.register();
     }
 
     private static void showFirstJoinNotice(Minecraft client) {
@@ -38,6 +42,9 @@ public class ScaleMeClient implements ClientModInitializer {
         ScaleMeConfig.showUpdateNotice = false;
         ScaleMeConfig.showWelcomeNotice = false;
         MidnightConfig.write(ScaleMe.MOD_ID);
+        String text = key + ".text";
+        //? if <1.21.10
+        //if (key.equals("scaleme.update")) text += ".classic";
 
         Component hover = Component.translatable("scaleme.notice.open");
         Component link = Component.literal("/scaleme").withStyle(style -> style
@@ -54,7 +61,7 @@ public class ScaleMeClient implements ClientModInitializer {
         Component message = Component.empty()
                 .append(Component.translatable(key + ".title").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
                 .append("\n")
-                .append(Component.translatable(key + ".text", link).withStyle(ChatFormatting.GRAY));
+                .append(Component.translatable(text, link).withStyle(ChatFormatting.GRAY));
         //? if >=26.1 {
         client.player.sendSystemMessage(message);
         //?} else

@@ -28,6 +28,16 @@ import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.util.NameTagStyle;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.Component;
+import org.joml.Matrix4f;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
 //? if <1.21.2 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -146,8 +156,13 @@ public abstract class EntityRendererMixin {
         return shown && !EntityScales.isNameTagTooFar(entity);
     }
 
+    @Unique
+    private static final String NAME_TAG = "renderNameTag(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V";
+    @Unique
+    private static final String DRAW = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)I";
+
     @Inject(
-            method = "renderNameTag(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
+            method = NAME_TAG,
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V",
@@ -184,6 +199,26 @@ public abstract class EntityRendererMixin {
             poseStack.scale(tagScale, tagScale, tagScale);
             poseStack.translate(0.0D, -pivot, 0.0D);
         }
+    }
+
+    @CompatHook("Name tag background")
+    @ModifyExpressionValue(method = NAME_TAG, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/Options;getBackgroundOpacity(F)F"), require = 0)
+    private float scaleme$backgroundOpacity(float opacity) {
+        return NameTagStyle.backgroundOpacity(opacity);
+    }
+
+    @CompatHook("Name tags through walls")
+    @ModifyArg(method = NAME_TAG, at = @At(value = "INVOKE", target = DRAW, ordinal = 0), index = 7, require = 0)
+    private Font.DisplayMode scaleme$throughWalls(Font.DisplayMode mode) {
+        return NameTagStyle.throughWalls() ? mode : Font.DisplayMode.NORMAL;
+    }
+
+    @CompatHook("Name tag text shadow")
+    @WrapOperation(method = NAME_TAG, at = @At(value = "INVOKE", target = DRAW, ordinal = 1), require = 0)
+    private int scaleme$shadow(Font font, Component text, float x, float y, int color, boolean shadow, Matrix4f pose,
+                               MultiBufferSource buffers, Font.DisplayMode mode, int background, int light, Operation<Integer> original) {
+        return original.call(font, text, x, y, color, shadow || NameTagStyle.shadow(color), pose, buffers, mode, background, light);
     }
     *///?}
 

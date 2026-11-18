@@ -19,7 +19,11 @@ val excludedMixins = buildList {
     if (sc.current.parsed < "26.1") add("ProjectionMixin")
     if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1") add("CachedPerspectiveProjectionMatrixBufferMixin")
     if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "WindowMixin"))
-    if (sc.current.parsed < "26.3") addAll(listOf("SubmitNodeCollectionMixin", "ItemActivationMixin"))
+    if (sc.current.parsed < "26.3") add("ItemActivationMixin")
+    // Name tag style hooks, one class per drawing path
+    if (sc.current.parsed < "26.2") add("SubmitNodeCollectionMixin")
+    if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.3") add("NameTagFeatureRendererMixin")
+    if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.2") add("NameTagStorageMixin")
 }
 
 // This can be used for publishing on Modrinth and Curseforge
@@ -172,7 +176,16 @@ tasks {
             register("fabric_api", "deps.fabric_api")
         }
 
-        filesMatching("fabric.mod.json") { expand(props) }
+        // The live menu needs UI Lib, so the loader names it when it's missing. Older versions don't use it. Loom reads
+        // the source file as JSON, so the entry is added after the MidnightLib one here instead of through a placeholder.
+        val uilib = findProperty("deps.uilib_version")?.toString().orEmpty()
+        inputs.property("uilib", uilib)
+        filesMatching("fabric.mod.json") {
+            expand(props)
+            if (uilib.isNotEmpty()) filter { line ->
+                if (line.trim().startsWith("\"midnightlib\":")) "$line,\n    \"uilib\": \">=$uilib\"" else line
+            }
+        }
 
         val mixinLevel = "JAVA_${requiredJava.majorVersion}"
         val excludedMixinLines = excludedMixins.map { "\"$it\"," }.toSet()

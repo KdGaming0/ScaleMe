@@ -32,6 +32,8 @@
     "LeashRendererMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
+    "NameTagFeatureRendererMixin",
+    "NameTagStorageMixin",
     "PlayerItemInHandLayerMixin",
     "ProjectionMixin",
     "ScreenEffectRendererMixin",

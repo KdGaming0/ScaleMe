@@ -102,9 +102,9 @@ public final class SettingsPages {
                 .header("hand_general")
                 .setting("customHandEnabled", BOTH_HANDS)
                 .setting("hideOffHandItem", OFF_HAND)
+                .preset()
                 .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
-                    rows.overrideLink(OverrideKind.ITEMS)
-                            .preset();
+                    rows.overrideLink(OverrideKind.ITEMS);
                     handItemRows(rows);
                     rows.header("hand_view")
                             .setting("handFov", BOTH_HANDS)

@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.config;
 
+import com.github.kdgaming0.scaleme.ScaleMe;
 import eu.midnightdust.lib.config.MidnightConfig;
 
 import java.nio.file.Path;
@@ -605,5 +606,15 @@ public class ScaleMeConfig extends MidnightConfig {
     @Override
     public Path getJsonFilePath() {
         return ConfigFiles.file("settings");
+    }
+
+    /**
+     * Saves what is typed into MidnightLib's menu for Scale Me, the way its Done button does.
+     */
+    public static void saveMenuValues() {
+        entries.values().forEach(info -> {
+            if (ScaleMe.MOD_ID.equals(info.modid)) info.updateFieldValue();
+        });
+        write(ScaleMe.MOD_ID);
     }
 }
