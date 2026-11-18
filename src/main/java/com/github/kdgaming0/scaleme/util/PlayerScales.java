@@ -5,7 +5,6 @@ import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.regex.Pattern;
 
 /**
  * Finds the player override for another player or an NPC: the first enabled one in the list with a name entry that
@@ -62,8 +61,7 @@ public final class PlayerScales {
 
     private static boolean matches(PlayerOverride.Entry entry, OverrideFacts.Text text) {
         if (entry.regex) {
-            Pattern pattern = entry.pattern();
-            return pattern != null && pattern.matcher(text.plain()).find();
+            return entry.find(text.plain());
         }
         return text.lower().trim().equals(entry.lower());
     }

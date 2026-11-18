@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.mixin;
 
 //? if >=26.2 {
 import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.NameTagStyle;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -26,7 +27,7 @@ import org.spongepowered.asm.mixin.Final;
 
 @Mixin(SubmitNodeCollection.class)
 public abstract class SubmitNodeCollectionMixin {
-    @CompatHook("Name tag background")
+    @CompatHook(HookFeatures.NAME_TAG_BACKGROUND)
     @ModifyExpressionValue(method = "submitNameTag", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;getBackgroundOpacity(F)F"), require = 0)
     private float scaleme$backgroundOpacity(float opacity) {
@@ -40,13 +41,13 @@ public abstract class SubmitNodeCollectionMixin {
     @Shadow
     protected abstract void submitNameTagPart(TextFeatureRenderer.Submit nameTag);
 
-    @CompatHook("Name tags through walls")
+    @CompatHook(HookFeatures.NAME_TAGS_THROUGH_WALLS)
     @ModifyArg(method = "submitNameTag", at = @At(value = "INVOKE", target = NAME_TAG_PART, ordinal = 1), index = 7, require = 0)
     private Font.DisplayMode scaleme$throughWalls(Font.DisplayMode mode) {
         return NameTagStyle.throughWalls() ? mode : Font.DisplayMode.NORMAL;
     }
 
-    @CompatHook("Name tags through walls")
+    @CompatHook(HookFeatures.NAME_TAGS_THROUGH_WALLS)
     @WrapOperation(method = "submitNameTag", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/feature/phase/TranslucentFeatureRenderPhase;submit(Lnet/minecraft/client/renderer/feature/submit/TranslucentSubmit;)V"),
             require = 0)
@@ -55,7 +56,7 @@ public abstract class SubmitNodeCollectionMixin {
         else submitNameTagPart((TextFeatureRenderer.Submit) submit);
     }
 
-    @CompatHook("Name tag text shadow")
+    @CompatHook(HookFeatures.NAME_TAG_SHADOW)
     @ModifyArg(method = "nameTag", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Content$Text;<init>(FFLnet/minecraft/util/FormattedCharSequence;ZIII)V"),
             index = 3, require = 0)
@@ -69,7 +70,7 @@ public abstract class SubmitNodeCollectionMixin {
 
     // The faint copy is drawn like the sneaking one, in the normal phase, so walls hide it and the background stays.
     // 26.2's text shadow is set in NameTagFeatureRendererMixin.
-    @CompatHook("Name tags through walls")
+    @CompatHook(HookFeatures.NAME_TAGS_THROUGH_WALLS)
     @ModifyArg(method = "submitNameTag", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/feature/NameTagFeatureRenderer$Submit;<init>(Lorg/joml/Matrix4fc;FFLnet/minecraft/network/chat/Component;IIILnet/minecraft/client/gui/Font$DisplayMode;)V",
             ordinal = 1), index = 7, require = 0)
@@ -77,7 +78,7 @@ public abstract class SubmitNodeCollectionMixin {
         return NameTagStyle.throughWalls() ? mode : Font.DisplayMode.NORMAL;
     }
 
-    @CompatHook("Name tags through walls")
+    @CompatHook(HookFeatures.NAME_TAGS_THROUGH_WALLS)
     @WrapOperation(method = "submitNameTag", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/feature/phase/TranslucentFeatureRenderPhase;submit(Lnet/minecraft/client/renderer/feature/submit/TranslucentSubmit;)V"),
             require = 0)

@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.config.ConfigFiles;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
@@ -8,6 +9,7 @@ import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
+import com.github.kdgaming0.scaleme.config.OverrideEntry;
 import com.github.kdgaming0.scaleme.config.OverrideList;
 import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.OverrideVisibility;
@@ -124,7 +126,7 @@ public final class TestScenes {
                     addPlayer("Huge", 3.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
                 }));
         s.add(new Scene("Players", "Override: beats slider", PLAYER_OVERRIDES,
-                "Other Players' Scale is 2, but Technoblade's override keeps him normal size. Grian is twice as tall.", () -> {
+                "Other Players' Size is 2, but Technoblade's override keeps him normal size. Grian is twice as tall.", () -> {
                     ScaleMeConfig.othersScale = 2.0F;
                     addPlayer("Techno", 1.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
                 }));
@@ -264,7 +266,7 @@ public final class TestScenes {
                     ScaleMeConfig.moveNameTagWithScale = false;
                 }));
         s.add(new Scene("Mobs", "Type override", MOBS,
-                "Hostile Mob Scale is 2, but a creeper override makes the creeper three times as tall. The others are normal.", () -> {
+                "Hostile Mob Size is 2, but a creeper override makes the creeper three times as tall. The others are normal.", () -> {
                     ScaleMeConfig.hostileMobScale = 2.0F;
                     addMob("Creepers", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "creeper"));
                 }));
@@ -293,6 +295,22 @@ public final class TestScenes {
                     MobOverride.Entry entry = new MobOverride.Entry(MobOverride.Type.NAME, "^zealot");
                     entry.regex = true;
                     addMob("Zealots", 0.5F, entry);
+                }));
+        s.add(new Scene("Mobs", "Override: slow regex", MOB_LABELS,
+                "A regex override (.*){20}x, which takes too long to match the creeper's label, is turned off without "
+                        + "freezing the game. A second override for ^zealot (×0.5) still makes the pig half size.", () -> {
+                    MobOverride.Entry slow = new MobOverride.Entry(MobOverride.Type.NAME, "(.*){20}x");
+                    slow.regex = true;
+                    addMob("Slow", 3.0F, slow);
+                    MobOverride.Entry zealot = new MobOverride.Entry(MobOverride.Type.NAME, "^zealot");
+                    zealot.regex = true;
+                    addMob("Zealots", 0.5F, zealot);
+                    if (slow.find("[Lv5] Test Creeper") || !slow.isBroken()) {
+                        TestSmoke.problem("slow regex: the match wasn't stopped and marked broken");
+                    }
+                    MobOverride.Entry tooLong = new MobOverride.Entry(MobOverride.Type.NAME, "a".repeat(OverrideEntry.MAX_LENGTH + 1));
+                    tooLong.regex = true;
+                    if (!tooLong.isBroken()) TestSmoke.problem("slow regex: a regex over the length limit isn't broken");
                 }));
         s.add(new Scene("Mobs", "Override: hide", MOB_LABELS,
                 "A hiding override for \"test creeper\" hides the creeper and both of its labels. The pig is visible.",
@@ -336,14 +354,14 @@ public final class TestScenes {
                 "The Ender Dragon hangs still, ten blocks back, at normal size. In front: a husk on a horse, a pig tied to a fence, "
                         + "and a creeper under four floating labels.", () -> {}));
         s.add(new Scene("Mobs", "Dragon, small", DRAGON,
-                "Boss Scale 0.5: the Ender Dragon is half size, still in one piece, wings and tail attached.",
+                "Boss Size 0.5: the Ender Dragon is half size, still in one piece, wings and tail attached.",
                 () -> ScaleMeConfig.bossMobScale = 0.5F));
         s.add(new Scene("Mobs", "Rider and lead", DRAGON,
-                "Passive Mob Scale 3: the horse and pig are three times as large. The husk sits on the horse's back, not inside "
+                "Passive Mob Size 3: the horse and pig are three times as large. The husk sits on the horse's back, not inside "
                         + "its body, the lead runs from the fence to the pig's neck, and the pig's riding label sits just above its head.",
                 () -> ScaleMeConfig.passiveMobScale = 3.0F));
         s.add(new Scene("Mobs", "Tall label stack", DRAGON,
-                "Hostile Mob Scale 2: the creeper and husk are twice as tall, and all four labels above the creeper moved up "
+                "Hostile Mob Size 2: the creeper and husk are twice as tall, and all four labels above the creeper moved up "
                         + "together, evenly spaced.",
                 () -> ScaleMeConfig.hostileMobScale = 2.0F));
         s.add(new Scene("Mobs", "Culling", MOBS,
@@ -424,10 +442,10 @@ public final class TestScenes {
                         + "camera moves closer or further and the hotbar slot stays. Press F5 twice to come back: 4 blocks again.",
                 () -> zoom(-12)).camera(BACK));
         s.add(new Scene("View", "Scroll zoom limits", PLAYERS,
-                "The camera is 1 block behind you, the closest Camera Distance allows, after scrolling in far past it.",
+                "The camera is 1 block behind you, the closest Third-Person Camera Distance allows, after scrolling in far past it.",
                 () -> zoom(20)).camera(BACK));
         s.add(new Scene("View", "Scroll zoom off", PLAYERS,
-                "Alt + Scroll Zoom is off: holding Alt and scrolling changes the hotbar slot, and the camera stays 4 blocks back.",
+                "Alt + Scroll Camera Distance is off: holding Alt and scrolling changes the hotbar slot, and the camera stays 4 blocks back.",
                 () -> ScaleMeConfig.scrollZoom = false).camera(BACK));
         s.add(new Scene("View", "Own name tag", PLAYERS,
                 "Your name tag shows above you in third person, and is gone in first person.",
@@ -436,12 +454,12 @@ public final class TestScenes {
                 "Notch is gone, while the NPC and you are still visible.",
                 () -> ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE).camera(BACK));
         s.add(new Scene("View", "Hide players close by", PLAYERS,
-                "Hide Other Players is Close By, within 10 blocks: Notch, about 7 blocks away, is gone. The NPC is visible.", () -> {
+                "Hide Other Players is Only Close By, within 10 blocks: Notch, about 7 blocks away, is gone. The NPC is visible.", () -> {
                     ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.WITHIN;
                     ScaleMeConfig.hideOtherPlayersDistance = 10;
                 }).camera(BACK));
         s.add(new Scene("View", "Hide players close by, far", PLAYERS,
-                "Hide Other Players is Close By, within 5 blocks: Notch, about 7 blocks away, is visible.", () -> {
+                "Hide Other Players is Only Close By, within 5 blocks: Notch, about 7 blocks away, is visible.", () -> {
                     ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.WITHIN;
                     ScaleMeConfig.hideOtherPlayersDistance = 5;
                 }).camera(BACK));
@@ -512,7 +530,7 @@ public final class TestScenes {
                 "No totem pops up.",
                 () -> ScaleMeConfig.totemAnimationSize = 0).everyTick(TestOverlays::totem));
         s.add(new Scene("View", "Config menu", PLAYERS,
-                "Type /scaleme config: the config menu opens with its Entity Scale, Hand, Camera & Crosshair and Other tabs. Also check the Mod Menu config button.", () -> {}));
+                "Type /scaleme config: the config menu opens with its Size & Name Tags, Hand, View and Hypixel tabs (Hypixel only from 1.21.9). Also check the Mod Menu config button.", () -> {}));
 
         //? if >=1.21.10 {
         addMenuScenes(s);
@@ -531,8 +549,8 @@ public final class TestScenes {
     private static void addMenuScenes(List<Scene> s) {
         s.add(new Scene("Menu", "Size: players", PLAYERS,
                 "Settings on the left under the tabs Size / Name Tags / Hand / View, no tab marked with a dot. Reset Page and "
-                        + "Cancel fit their text and Done takes the rest of the footer. Click Name Tags: the Labels group "
-                        + "shows; click Size: Players again. Group buttons Players / Labels / Mobs / Items on top, Players selected. "
+                        + "Cancel fit their text and Done takes the rest of the footer. Click Name Tags: the Floating Text group "
+                        + "shows; click Size: Players again. Group buttons Players / Floating Text / Mobs / Items on top, Players selected. "
                         + "You, Player and NPC stand on one floor line with their name tags and reach the dashed Normal size line. "
                         + "Every ↺ button is greyed out.",
                 () -> {}).menu(0));
@@ -548,8 +566,8 @@ public final class TestScenes {
                     ScaleMeConfig.npcScale = 3.0F;
                 }).menu(0));
         s.add(new Scene("Menu", "Name Tags: labels and mobs", PLAYERS,
-                "Name Tags tab, Labels selected: NPC, Floating Text and Pig. The pig's tag is twice as large, the floating text three times. "
-                        + "Passive Mob Scale is 3, but the pig itself stays normal size here.", () -> {
+                "Name Tags tab, Floating Text selected: NPC, Floating Text and Pig. The pig's tag is twice as large, the floating text three times. "
+                        + "Passive Mob Size is 3, but the pig itself stays normal size here.", () -> {
                     ScaleMeConfig.passiveMobScale = 3.0F;
                     ScaleMeConfig.splitNameTagScale = true;
                     ScaleMeConfig.otherNameTagScale = 2.0F;
@@ -569,7 +587,7 @@ public final class TestScenes {
                 () -> addPlayer("Techno", 2.0F, 1.5F, new PlayerOverride.Entry("Technoblade")))
                 .menu(0).menuOpened(TestMenu::scrollToBottom));
         s.add(new Scene("Menu", "Size: changes marked", PLAYERS,
-                "Your Scale was set to 2 and a player override added after the menu opened: the Size tab has a small gold "
+                "Your Size was set to 2 and a player override added after the menu opened: the Size tab has a small gold "
                         + "dot after its title and the other tabs none, Done is the widest footer button and reads "
                         + "Done (2 changed), or Done (2) when it is narrow, with a tooltip saying it saves 2 changes, and at the bottom Player Overrides (1) has a gold dot.",
                 () -> {}).menu(0).menuOpened(() -> {
@@ -579,8 +597,8 @@ public final class TestScenes {
                     TestMenu.scrollToBottom();
                 }));
         s.add(new Scene("Menu", "Size: other entities", PLAYERS,
-                "Group buttons Players / Labels / Mobs / Items / Other, Other selected: an oak boat, a minecart and an arrow, "
-                        + "turned side-on, each twice as large with ×2.00 under it. Hover Other Entities Scale: the Other frames "
+                "Group buttons Players / Floating Text / Mobs / Items / Other, Other selected: an oak boat, a minecart and an arrow, "
+                        + "turned side-on, each twice as large with ×2.00 under it. Hover Other Entities Size: the Other frames "
                         + "light up. The Name Tags tab has no Other button.", () -> {
                     ScaleMeConfig.otherEntityScale = 2.0F;
                     ScaleMeState.session().lineupGroup = LineupGroup.OTHER;
@@ -591,14 +609,14 @@ public final class TestScenes {
                         + "and hover it: they stay still.",
                 () -> ScaleMeState.session().lineupGroup = LineupGroup.ITEMS).menu(0));
         s.add(new Scene("Menu", "Cancel asks first", PLAYERS,
-                "Your Scale was changed after the menu opened, so Done counts 1. Click Cancel: a prompt asks to discard the "
+                "Your Size was changed after the menu opened, so Done counts 1. Click Cancel: a prompt asks to discard the "
                         + "changes, with Discard Changes and Keep Editing. Keep Editing returns to the menu with the change kept.",
                 () -> {}).menu(0).menuOpened(() -> {
                     ScaleMeConfig.ownerScale = 2.0F;
                     TestMenu.rebuild();
                 }));
         s.add(new Scene("Mobs", "Menu: size tab", MOBS,
-                "Group buttons Players / Labels / Mobs / Items, Mobs selected: Hostile, Neutral, Passive and Boss. The zombie is "
+                "Group buttons Players / Floating Text / Mobs / Items, Mobs selected: Hostile, Neutral, Passive and Boss. The zombie is "
                         + "twice as tall with ×2.00 under it, the Wither half size with ×0.50. The Mobs and Entities section has five sliders.", () -> {
                     ScaleMeConfig.hostileMobScale = 2.0F;
                     ScaleMeConfig.bossMobScale = 0.5F;
@@ -614,7 +632,7 @@ public final class TestScenes {
                 }).menu(0));
         s.add(new Scene("Players", "Menu: player override page", PLAYER_OVERRIDES,
                 "The Techno override is open: back arrow, name box and ON; Applies To has a box reading Technoblade and a box "
-                        + "reading ^gri with a yellow .*; + Looked At / + Name; Size with Player Scale 2.00 and Name Tag Scale 1.50; "
+                        + "reading ^gri with a yellow .*; + Looked At / + Name; Size with Player Size 2.00× and Name Tag Size 1.50×; "
                         + "Delete Override. The preview shows one player named Technoblade, ×2.00, with a large tag.", () -> {
                     ScaleMeState.session().openList = OverrideKind.PLAYERS;
                     ScaleMeState.session().openPlayerOverride = addPlayer("Techno", 2.0F, 1.5F,
@@ -655,7 +673,7 @@ public final class TestScenes {
                 }).menu(0));
         s.add(new Scene("Mobs", "Menu: mob override page", MOBS,
                 "The Big override is open: back arrow, name box and ON; Applies To lists Zombie and Pig with egg icons and a "
-                        + "name box reading zealot; + Looked At / + Type / + Name; Size with Mob Scale 2.50; Delete Override. "
+                        + "name box reading zealot; + Looked At / + Type / + Name; Size with Entity Size 2.50×; Delete Override. "
                         + "The preview shows a zombie and a pig, both ×2.50.", () -> {
                     ScaleMeState.session().openList = OverrideKind.MOBS;
                     ScaleMeState.session().openMobOverride = addMob("Big", 2.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:zombie"),
@@ -770,14 +788,18 @@ public final class TestScenes {
                     ScaleMeConfig.showOwnNameTag = true;
                 }).menu(3));
         s.add(new Scene("Menu", "View page: hovered row", PLAYERS,
-                "Opens in First Person. Hover Camera Distance: Back View, 8 blocks back. Press First Person and hover "
-                        + "Camera Distance again: Back View again. Press Front View and hover it: stays in Front View. "
-                        + "Hover Crosshair in Third Person: Back View. Hover Show Your Own Name Tag after pressing First "
-                        + "Person: Back View.",
+                "Opens in First Person. Hover Third-Person Camera Distance: Back View, 8 blocks back. Press First Person and hover "
+                        + "it again: Back View again. Press Front View and hover it: stays in Front View. "
+                        + "Hover Crosshair in Third Person: Back View.",
                 () -> {
                     ScaleMeConfig.thirdPersonDistance = 8.0F;
                     ScaleMeState.session().viewCamera = CameraType.FIRST_PERSON;
                 }).menu(3));
+        s.add(new Scene("Menu", "View page: setting turned off", PLAYERS,
+                "Fire Overlay Opacity is treated as turned off by another mod. Hover it: its tooltip ends with an orange ⚠ note "
+                        + "saying another mod changes that part of the game. It can still be changed. Lower Fire Overlay's "
+                        + "tooltip has no note.",
+                () -> {}).menu(3).hookOff(HookFeatures.FIRE_OVERLAY_OPACITY));
         // The overlays can only be shown in the preview from 26.1.
         //? if >=26.1 {
         s.add(new Scene("Menu", "View page: overlay preview", PLAYERS,
@@ -831,11 +853,18 @@ public final class TestScenes {
                     ScaleMeConfig.handBobbing = false;
                 }).hands(sword, shield));
         s.add(new Scene("Hand", "Hide off-hand item", PLAYERS,
-                "Only the sword shows, with Custom Hand off. Hold right click: the shield appears while you block and goes away when you let go.",
+                "Only the sword shows. Hold right click: the shield appears while you block and goes away when you let go.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.hideOffHandItem = true;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Hide off-hand item, Custom Hand off", PLAYERS,
+                "Hide Off-Hand Item is on but Custom Hand is off: the sword and the shield both show.",
                 () -> ScaleMeConfig.hideOffHandItem = true).hands(sword, shield));
         s.add(new Scene("Hand", "Hide off-hand food", PLAYERS,
-                "The sword shows and the bread doesn't. Hold right click to eat: the bread shows while you eat.",
-                () -> ScaleMeConfig.hideOffHandItem = true).hands(sword, "bread"));
+                "The sword shows and the bread doesn't. Hold right click to eat: the bread shows while you eat.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.hideOffHandItem = true;
+                }).hands(sword, "bread"));
         s.add(new Scene("Hand", "Item size and sideways", PLAYERS,
                 "The sword and the shield are both larger and moved outward, mirrored.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
@@ -1251,7 +1280,7 @@ public final class TestScenes {
                         TestSmoke.problem("share code: the pasted presets are {}", UserHandPresets.all().stream().map(preset -> preset.name).toList());
                 }));
         s.add(new Scene("Share", "Only changed values", PLAYERS,
-                "A Size code with only Your Scale 2 was pasted over Other Players' Scale 3 and Name Tag Size 2: you are twice "
+                "A Size code with only Your Size 2 was pasted over Other Players' Size 3 and Name Tag Size 2: you are twice "
                         + "as tall, the others normal size, and name tags still twice as large. The log has no SMOKE PROBLEM lines.", () -> {
                     ScaleMeConfig.ownerScale = 2.0F;
                     String code = ShareCode.encode("", List.of(SharePart.SIZE));
@@ -1270,7 +1299,7 @@ public final class TestScenes {
                 }));
         s.add(new Scene("Share", "Chosen parts", PLAYERS,
                 "A Size and View code was pasted with only Size chosen: you are twice as tall and the fire overlay is unchanged. "
-                        + "Unticking Size put Your Scale back. The log has no SMOKE PROBLEM lines.", () -> {
+                        + "Unticking Size put Your Size back. The log has no SMOKE PROBLEM lines.", () -> {
                     ScaleMeConfig.ownerScale = 2.0F;
                     ScaleMeConfig.fireOverlayOpacity = 40;
                     String code = ShareCode.encode("", List.of(SharePart.SIZE, SharePart.VIEW));
@@ -1281,14 +1310,14 @@ public final class TestScenes {
                         ShareCode.apply(contents, SharePart.SIZE, backup);
                         if (ScaleMeConfig.fireOverlayOpacity != 100) TestSmoke.problem("share code: View was pasted without being chosen");
                         backup.restore(SharePart.SIZE);
-                        if (ScaleMeConfig.ownerScale != 1.0F) TestSmoke.problem("share code: unticking Size left Your Scale at {}", ScaleMeConfig.ownerScale);
+                        if (ScaleMeConfig.ownerScale != 1.0F) TestSmoke.problem("share code: unticking Size left Your Size at {}", ScaleMeConfig.ownerScale);
                         ShareCode.apply(contents, SharePart.SIZE, backup);
                     } catch (ShareCode.InvalidCodeException e) {
                         TestSmoke.problem("share code: {}", e.message().getString());
                     }
                 }));
         s.add(new Scene("Share", "Hand-edited code", PLAYERS,
-                "A code with Your Scale 99, an unknown setting, a word for a number and an unknown choice was pasted: you are "
+                "A code with Your Size 99, an unknown setting, a word for a number and an unknown choice was pasted: you are "
                         + "five times as tall, the largest the slider allows, and nothing else changed. The log has no SMOKE PROBLEM lines.", () -> {
                     pasteAll(code("{\"version\":1,\"parts\":{\"size\":{\"ownerScale\":99,\"futureScale\":2,\"othersScale\":\"big\"},"
                             + "\"view\":{\"hideOtherPlayersMode\":\"FUTURE_MODE\"}}}"));
@@ -1379,7 +1408,7 @@ public final class TestScenes {
                     TestMenu.menu().openShare();
                     share.paste();
                     share.togglePasted(SharePart.SIZE);
-                    if (ScaleMeConfig.ownerScale != 1.0F) TestSmoke.problem("share menu: unticking Size left Your Scale at {}", ScaleMeConfig.ownerScale);
+                    if (ScaleMeConfig.ownerScale != 1.0F) TestSmoke.problem("share menu: unticking Size left Your Size at {}", ScaleMeConfig.ownerScale);
                     share.discard();
                     if (ScaleMeConfig.customHandEnabled || UserHandPresets.find("Pasted") != null)
                         TestSmoke.problem("share menu: Discard left Custom Hand {} and presets {}", ScaleMeConfig.customHandEnabled,
@@ -1389,7 +1418,7 @@ public final class TestScenes {
                     restoreClipboard();
                     TestMenu.menu().cancel();
                     if (ScaleMeConfig.ownerScale != 1.0F || UserHandPresets.find("Pasted") != null)
-                        TestSmoke.problem("share menu: Cancel left Your Scale at {} and presets {}", ScaleMeConfig.ownerScale,
+                        TestSmoke.problem("share menu: Cancel left Your Size at {} and presets {}", ScaleMeConfig.ownerScale,
                                 UserHandPresets.all().stream().map(preset -> preset.name).toList());
                 }));
     }
@@ -2017,7 +2046,7 @@ public final class TestScenes {
                 "Dream, the NPC, the item and all tags are normal. A chat notice with a hide link appears.",
                 everythingChanged).zone(HypixelLocation.Zone.MINIGAME));
         s.add(new Scene("Hypixel zones", "Other entities in a minigame", OTHER_ENTITIES,
-                "In a minigame, Other Entities Scale (×2) and the arrow override (×3) are ignored: everything is normal size.", () -> {
+                "In a minigame, Other Entities Size (×2) and the arrow override (×3) are ignored: everything is normal size.", () -> {
                     ScaleMeConfig.otherEntityScale = 2.0F;
                     addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
                 }).zone(HypixelLocation.Zone.MINIGAME));
@@ -2050,7 +2079,7 @@ public final class TestScenes {
                     ScaleMeConfig.heldItemSize = 2.0F;
                 }).hands("iron_sword", "shield").camera(BACK).zone(HypixelLocation.Zone.DUNGEON));
         s.add(new Scene("Hypixel zones", "Tag distance in a minigame", NAME_TAGS,
-                "Size at Distance is 100% but limited: the far labels shrink like vanilla. A chat notice appears.",
+                "Keep Name Tags Readable at Distance is 100% but limited: the far labels shrink like vanilla. A chat notice appears.",
                 () -> ScaleMeConfig.nameTagDistanceSize = 100).zone(HypixelLocation.Zone.MINIGAME));
         Runnable overlaysChanged = () -> {
             ScaleMeConfig.fireOverlayLower = 50;

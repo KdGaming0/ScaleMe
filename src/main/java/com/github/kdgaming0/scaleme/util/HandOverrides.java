@@ -16,7 +16,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Decides which Hand settings apply to each hand: the enabled item override that matches the item in that hand most
@@ -174,8 +173,7 @@ public final class HandOverrides {
                 case NAME:
                     if (name == null) name = plainName(stack);
                     if (entry.regex) {
-                        Pattern pattern = entry.pattern();
-                        return pattern != null && pattern.matcher(name).find();
+                        return entry.find(name);
                     }
                     if (lowerName == null) lowerName = name.toLowerCase(Locale.ROOT);
                     return lowerName.contains(wanted);

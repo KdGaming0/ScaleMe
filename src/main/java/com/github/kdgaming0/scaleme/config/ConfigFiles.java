@@ -67,7 +67,8 @@ public final class ConfigFiles {
         JsonObject json = new JsonObject();
         copy(old, "playerScale", json, "ownerScale", 1);
         copy(old, "otherPlayersScale", json, "othersScale", 1);
-        boolean hypixelNpc = old.has("hypixelNpcScale") && old.get("hypixelNpcScale").getAsFloat() != 1.0F;
+        Float hypixelNpcScale = number(old, "hypixelNpcScale");
+        boolean hypixelNpc = hypixelNpcScale != null && hypixelNpcScale != 1.0F;
         copy(old, hypixelNpc ? "hypixelNpcScale" : "villagerNpcScale", json, "npcScale", 1);
         copy(old, "groundItemScale", json, "droppedItemScale", 1);
 
@@ -80,7 +81,8 @@ public final class ConfigFiles {
                 item(old, "Offhand", json, "off", -1);
             }
         }
-        float speed = old.has("swingAnimationSpeed") ? old.get("swingAnimationSpeed").getAsFloat() : 1.0F;
+        Float speedValue = number(old, "swingAnimationSpeed");
+        float speed = speedValue != null ? speedValue : 1.0F;
         int swingSpeed = on(old, "disableSwingAnimation") ? 0 : Math.round(speed * 100);
         if (swingSpeed != 100) {
             json.addProperty("mainSwingSpeed", swingSpeed);
@@ -127,16 +129,14 @@ public final class ConfigFiles {
         percent(old, "swingArmXScale", -0.4F, json, "mainSwingMoveX");
         percent(old, "swingArmYScale", 0.2F, json, "mainSwingMoveY");
         percent(old, "swingArmZScale", -0.2F, json, "mainSwingMoveZ");
-        if (old.has("swingPreRotationY")) {
-            json.addProperty("mainSwingAngle", Mth.clamp(Math.round(old.get("swingPreRotationY").getAsFloat()), -180, 180));
-        }
+        Float angle = number(old, "swingPreRotationY");
+        if (angle != null) json.addProperty("mainSwingAngle", Mth.clamp(Math.round(angle), -180, 180));
         if (old.has("swingCounterRotation")) json.addProperty("mainSwingTurnBack", on(old, "swingCounterRotation"));
     }
 
     private static void percent(JsonObject old, String oldKey, float vanilla, JsonObject json, String key) {
-        JsonElement value = old.get(oldKey);
-        if (value == null || !value.isJsonPrimitive()) return;
-        json.addProperty(key, Mth.clamp(Math.round(value.getAsFloat() / vanilla * 100), -200, 200));
+        Float value = number(old, oldKey);
+        if (value != null) json.addProperty(key, Mth.clamp(Math.round(value / vanilla * 100), -200, 200));
     }
 
     // 4.0 mirrors the off-hand and points Z away from you; 3.x used the values as they were.
@@ -151,9 +151,23 @@ public final class ConfigFiles {
     }
 
     private static void copy(JsonObject old, String oldKey, JsonObject json, String key, float factor) {
-        JsonElement value = old.get(oldKey);
+        Float value = number(old, oldKey);
         // + 0 turns -0 into 0, so a flipped default still reads as unchanged.
-        if (value != null && value.isJsonPrimitive()) json.addProperty(key, value.getAsFloat() * factor + 0.0F);
+        if (value != null) json.addProperty(key, value * factor + 0.0F);
+    }
+
+    // Null when missing or not a number, so one bad value only loses that setting, not the whole carry-over.
+    private static Float number(JsonObject old, String key) {
+        JsonElement value = old.get(key);
+        if (value == null || !value.isJsonPrimitive()) return null;
+        try {
+            float number = value.getAsFloat();
+            if (Float.isFinite(number)) return number;
+        } catch (NumberFormatException e) {
+            // Logged below.
+        }
+        ScaleMe.LOGGER.warn("Scale Me 3 setting '{}' has the value {}, which isn't a number, so it was left at its default", key, value);
+        return null;
     }
 
     private static boolean flag(JsonObject old, String oldKey, JsonObject json, String key, boolean value) {

@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import org.spongepowered.asm.mixin.Final;
@@ -31,6 +32,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Shadow;
 import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
@@ -117,32 +119,32 @@ public abstract class GameRendererMixin {
     /*@Shadow
     private int itemActivationTicks;
 
-    @CompatHook("Totem animation settings")
+    @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true, require = 0)
     private void scaleme$totemHidden(CallbackInfo ci, @Local(argsOnly = true) float partialTick) {
         if (itemActivationTicks > 0 && ScreenOverlays.totemHidden(itemActivationTicks, partialTick)) ci.cancel();
     }
 
-    @CompatHook("Totem animation settings")
+    @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @ModifyExpressionValue(method = "displayItemActivation", at = @At(value = "CONSTANT", args = "intValue=40"), require = 0)
     private int scaleme$totemStart(int ticks) {
         return ScreenOverlays.totemTicks();
     }
 
-    @CompatHook("Totem animation settings")
+    @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @ModifyExpressionValue(method = "renderItemActivationAnimation", at = @At(value = "CONSTANT", args = "intValue=40"), require = 0)
     private int scaleme$totemTicks(int ticks) {
         return ScreenOverlays.totemTicks();
     }
 
-    @CompatHook("Totem animation settings")
+    @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @ModifyExpressionValue(method = "renderItemActivationAnimation", at = @At(value = "CONSTANT", args = "floatValue=40.0F"), require = 0)
     private float scaleme$totemLength(float length) {
         return ScreenOverlays.totemTicks();
     }
 
     // Vanilla scales it to at most 225 pixels right after this move. GUI y grows downwards.
-    @CompatHook("Totem animation settings")
+    @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0), require = 0)
     private void scaleme$totemHeight(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
@@ -150,7 +152,7 @@ public abstract class GameRendererMixin {
         original.call(poseStack, x, y - ScreenOverlays.totemHeightOnGui(screenHeight, 225.0F), z);
     }
 
-    @CompatHook("Totem animation settings")
+    @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0), require = 0)
     private void scaleme$totemSize(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {

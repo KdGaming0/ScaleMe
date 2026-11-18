@@ -2,8 +2,10 @@ package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.ScaleMe;
+import com.github.kdgaming0.scaleme.compat.OptionalHooks;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import eu.midnightdust.lib.config.MidnightConfig;
@@ -11,12 +13,12 @@ import eu.midnightdust.lib.config.MidnightConfig.Entry;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -27,6 +29,7 @@ import java.util.Objects;
  */
 public final class Setting {
     private static final String KEY_PREFIX = "scaleme.midnightconfig.";
+    private static final String UNIT = "scaleme.screen.unit.";
 
     private final Field field;
     private final @Nullable Field overrideField;
@@ -35,13 +38,15 @@ public final class Setting {
     private final String key;
     private final @Nullable Object fixedOwner;
     private final @Nullable Object fixedDefault;
+    // The optional hook feature this setting works through, see HookFeatures.
+    private final @Nullable String hook;
 
-    private Setting(Field field, @Nullable Field overrideField, Entry entry, PreviewTarget target) {
-        this(field, overrideField, entry, target, KEY_PREFIX + field.getName(), null, null);
+    private Setting(Field field, @Nullable Field overrideField, Entry entry, PreviewTarget target, @Nullable String hook) {
+        this(field, overrideField, entry, target, KEY_PREFIX + field.getName(), null, null, hook);
     }
 
     private Setting(Field field, @Nullable Field overrideField, Entry entry, PreviewTarget target, String key,
-                    @Nullable Object fixedOwner, @Nullable Object fixedDefault) {
+                    @Nullable Object fixedOwner, @Nullable Object fixedDefault, @Nullable String hook) {
         this.field = field;
         this.overrideField = overrideField;
         this.entry = entry;
@@ -49,6 +54,7 @@ public final class Setting {
         this.key = key;
         this.fixedOwner = fixedOwner;
         this.fixedDefault = fixedDefault;
+        this.hook = hook;
     }
 
     /**
@@ -58,7 +64,7 @@ public final class Setting {
     public static Setting ofObject(Object owner, String fieldName, String key, Object defaultValue, PreviewTarget target) {
         try {
             Field field = owner.getClass().getField(fieldName);
-            return new Setting(field, field, Objects.requireNonNull(field.getAnnotation(Entry.class)), target, key, owner, defaultValue);
+            return new Setting(field, field, Objects.requireNonNull(field.getAnnotation(Entry.class)), target, key, owner, defaultValue, null);
         } catch (NoSuchFieldException e) {
             throw new IllegalArgumentException(e);
         }
@@ -66,12 +72,13 @@ public final class Setting {
 
     /**
      * Null when the field doesn't exist, so settings that only some Minecraft versions have can be listed everywhere.
+     * {@code hook} names the optional hook feature the setting works through, or is null.
      */
-    static @Nullable Setting of(String fieldName, PreviewTarget target) {
+    static @Nullable Setting of(String fieldName, PreviewTarget target, @Nullable String hook) {
         try {
             Field field = ScaleMeConfig.class.getField(fieldName);
             Entry entry = field.getAnnotation(Entry.class);
-            return entry == null ? null : new Setting(field, overrideField(fieldName), entry, target);
+            return entry == null ? null : new Setting(field, overrideField(fieldName), entry, target, hook);
         } catch (NoSuchFieldException e) {
             return null;
         }
@@ -164,7 +171,14 @@ public final class Setting {
 
     public @Nullable Tooltip tooltip() {
         String tooltipKey = key + ".tooltip";
-        return Language.getInstance().has(tooltipKey) ? Tooltip.create(Component.translatable(tooltipKey)) : null;
+        boolean hasText = Language.getInstance().has(tooltipKey);
+        // Still editable, so the value applies again once the other mod is gone.
+        if (hook != null && OptionalHooks.isOff(hook)) {
+            MutableComponent text = Component.empty();
+            if (hasText) text.append(Component.translatable(tooltipKey)).append("\n\n");
+            return Tooltip.create(text.append(Component.translatable("scaleme.screen.hook_off").withColor(ScaleMeStyle.WARNING)));
+        }
+        return hasText ? Tooltip.create(Component.translatable(tooltipKey)) : null;
     }
 
     // MidnightLib's key format for enum values.
@@ -186,9 +200,27 @@ public final class Setting {
     }
 
     public String format(Number value) {
-        if (type() == int.class) return String.valueOf(value);
-        int decimals = Math.max((int) Math.round(Math.log10(entry.precision())), 0);
-        return String.format(Locale.ROOT, BigDecimal.valueOf(value.doubleValue()).setScale(decimals, RoundingMode.HALF_UP).toPlainString());
+        String number;
+        if (type() == int.class) {
+            number = String.valueOf(value);
+        } else {
+            int decimals = Math.max((int) Math.round(Math.log10(entry.precision())), 0);
+            number = BigDecimal.valueOf(value.doubleValue()).setScale(decimals, RoundingMode.HALF_UP).toPlainString();
+        }
+        String unit = unitKey();
+        return unit == null ? number : Component.translatable(unit, number).getString();
+    }
+
+    // Read from the field's name and type, so a new slider gets its unit without a list to keep up.
+    private @Nullable String unitKey() {
+        String name = field.getName();
+        if (name.equals("handFov") || name.endsWith("Pitch") || name.endsWith("Yaw") || name.endsWith("Roll")
+                || name.endsWith("SwingAngle")) return UNIT + "degrees";
+        if (name.endsWith("Distance") && !name.endsWith("TagDistanceSize")) return UNIT + "blocks";
+        if (type() == int.class) return UNIT + "percent";
+        if (name.endsWith("Scale") || name.endsWith("Size")) return UNIT + "times";
+        // Item and hand positions run from -1 to 1 and have no unit.
+        return null;
     }
 }
 //?}

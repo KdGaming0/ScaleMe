@@ -79,14 +79,24 @@ public final class ScaleMeCommands {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
                 literal("scaleme")
                         .executes(ScaleMeCommands::openMenu)
+                        .then(literal("help").executes(ScaleMeCommands::help))
                         .then(literal("config").executes(ScaleMeCommands::openConfig))
                         .then(preset)
                         .then(share)
+                        .then(literal("paste").executes(ScaleMeCommands::importCode))
                         .then(literal("import").executes(ScaleMeCommands::importCode))
                         .then(literal(UNDO).executes(ScaleMeCommands::undo))
                         //? if >=1.21.9
                         .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
         ));
+    }
+
+    private static int help(CommandContext<FabricClientCommandSource> context) {
+        context.getSource().sendFeedback(Component.translatable("scaleme.help.title"));
+        for (String line : List.of("menu", "config", "preset", "preset_own", "share", "paste", "undo")) {
+            context.getSource().sendFeedback(Component.translatable("scaleme.help." + line).withStyle(ChatFormatting.GRAY));
+        }
+        return 1;
     }
 
     // Version 1.20.1 and 1.21.1 don't have the custom screen.
@@ -250,6 +260,7 @@ public final class ScaleMeCommands {
         return 1;
     }
 
+    //? if >=1.21.9 {
     private static int hideHypixelNotice(CommandContext<FabricClientCommandSource> context) {
         ScaleMeConfig.showHypixelNotice = false;
         ScaleMeConfig.write(ScaleMe.MOD_ID);
@@ -257,4 +268,5 @@ public final class ScaleMeCommands {
                 Component.translatable("scaleme.hypixel.hidden").withStyle(ChatFormatting.GRAY));
         return 1;
     }
+    //?}
 }

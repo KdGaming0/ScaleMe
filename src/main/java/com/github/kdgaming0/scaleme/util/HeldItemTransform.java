@@ -41,7 +41,7 @@ public final class HeldItemTransform {
     *///?}
 
     private static boolean hidesOffHand(boolean usingOffHand) {
-        return ScaleMeConfig.hideOffHandItem && !usingOffHand;
+        return ScaleMeConfig.customHandEnabled && ScaleMeConfig.hideOffHandItem && !usingOffHand;
     }
 
     private static boolean shouldApply(InteractionHand hand, boolean usingThisHand) {

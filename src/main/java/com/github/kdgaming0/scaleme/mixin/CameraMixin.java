@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -34,7 +35,7 @@ public abstract class CameraMixin {
     @Unique
     private static final String MAX_ZOOM = "Lnet/minecraft/client/Camera;getMaxZoom(F)F";
 
-    @CompatHook("Third-person camera distance")
+    @CompatHook(HookFeatures.CAMERA_DISTANCE)
     @ModifyArg(method = PLACE, at = @At(value = "INVOKE", target = MAX_ZOOM), require = 0)
     private float scaleme$distance(float distance) {
         return distance * ThirdPersonCamera.distance() / ThirdPersonCamera.VANILLA_DISTANCE;
@@ -43,7 +44,7 @@ public abstract class CameraMixin {
     /*@Unique
     private static final String MAX_ZOOM = "Lnet/minecraft/client/Camera;getMaxZoom(D)D";
 
-    @CompatHook("Third-person camera distance")
+    @CompatHook(HookFeatures.CAMERA_DISTANCE)
     @ModifyArg(method = PLACE, at = @At(value = "INVOKE", target = MAX_ZOOM), require = 0)
     private double scaleme$distance(double distance) {
         return distance * ThirdPersonCamera.distance() / ThirdPersonCamera.VANILLA_DISTANCE;

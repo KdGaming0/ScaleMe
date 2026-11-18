@@ -622,7 +622,7 @@ public class ScaleMeScreen extends AbstractScreen {
         return switch (target) {
             //? if >=26.1
             case FIRE_OVERLAY, PUMPKIN_OVERLAY, UNDERWATER_OVERLAY, SPYGLASS_OVERLAY -> CameraType.FIRST_PERSON;
-            case CAMERA_DISTANCE, OWN_NAME_TAG -> firstPerson ? CameraType.THIRD_PERSON_BACK : null;
+            case CAMERA_DISTANCE -> firstPerson ? CameraType.THIRD_PERSON_BACK : null;
             case THIRD_PERSON_CROSSHAIR -> switch (ScaleMeConfig.thirdPersonCrosshair) {
                 case OFF, BACK -> CameraType.THIRD_PERSON_BACK;
                 case FRONT -> CameraType.THIRD_PERSON_FRONT;

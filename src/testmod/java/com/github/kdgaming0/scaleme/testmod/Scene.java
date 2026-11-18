@@ -26,6 +26,7 @@ public final class Scene {
     int classicMenuTab = -1;
     Consumer<Minecraft> everyTick = client -> {};
     Boolean blocking;
+    String hookOff;
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
         this.group = group;
@@ -83,7 +84,7 @@ public final class Scene {
         return this;
     }
 
-    // Opens MidnightLib's menu (/scaleme config) on this tab (0 Entity Scale, 1 Hand, ...) once the scene is set up.
+    // Opens MidnightLib's menu (/scaleme config) on this tab (0 Size & Name Tags, 1 Hand, ...) once the scene is set up.
     public Scene classicMenu(int tab) {
         this.classicMenuTab = tab;
         return this;
@@ -92,6 +93,12 @@ public final class Scene {
     // Runs on the client every tick while the scene is shown, for state that wears off on its own.
     public Scene everyTick(Consumer<Minecraft> everyTick) {
         this.everyTick = everyTick;
+        return this;
+    }
+
+    // Treats this optional hook feature (a HookFeatures name) as turned off by another mod, for the scene only.
+    public Scene hookOff(String feature) {
+        this.hookOff = feature;
         return this;
     }
 

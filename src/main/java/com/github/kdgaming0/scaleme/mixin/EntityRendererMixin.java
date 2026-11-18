@@ -29,6 +29,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.NameTagStyle;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -201,20 +202,20 @@ public abstract class EntityRendererMixin {
         }
     }
 
-    @CompatHook("Name tag background")
+    @CompatHook(HookFeatures.NAME_TAG_BACKGROUND)
     @ModifyExpressionValue(method = NAME_TAG, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Options;getBackgroundOpacity(F)F"), require = 0)
     private float scaleme$backgroundOpacity(float opacity) {
         return NameTagStyle.backgroundOpacity(opacity);
     }
 
-    @CompatHook("Name tags through walls")
+    @CompatHook(HookFeatures.NAME_TAGS_THROUGH_WALLS)
     @ModifyArg(method = NAME_TAG, at = @At(value = "INVOKE", target = DRAW, ordinal = 0), index = 7, require = 0)
     private Font.DisplayMode scaleme$throughWalls(Font.DisplayMode mode) {
         return NameTagStyle.throughWalls() ? mode : Font.DisplayMode.NORMAL;
     }
 
-    @CompatHook("Name tag text shadow")
+    @CompatHook(HookFeatures.NAME_TAG_SHADOW)
     @WrapOperation(method = NAME_TAG, at = @At(value = "INVOKE", target = DRAW, ordinal = 1), require = 0)
     private int scaleme$shadow(Font font, Component text, float x, float y, int color, boolean shadow, Matrix4f pose,
                                MultiBufferSource buffers, Font.DisplayMode mode, int background, int light, Operation<Integer> original) {

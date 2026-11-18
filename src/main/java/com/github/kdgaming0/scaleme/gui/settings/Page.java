@@ -72,6 +72,7 @@ public record Page(Component title, PreviewMode mode, @Nullable LineupGroup line
         private final List<SettingRow> rows = new ArrayList<>();
         private BooleanSupplier visible = ALWAYS;
         private BooleanSupplier enabled = ALWAYS;
+        private @Nullable String hook;
         private @Nullable LineupGroup lineupGroup;
         private List<LineupGroup> lineupGroups = List.of();
 
@@ -102,7 +103,7 @@ public record Page(Component title, PreviewMode mode, @Nullable LineupGroup line
         }
 
         Builder setting(String field, PreviewTarget target) {
-            Setting setting = Setting.of(field, target);
+            Setting setting = Setting.of(field, target, hook);
             if (setting != null) rows.add(new SettingRow.Single(setting, visible, enabled));
             return this;
         }
@@ -114,7 +115,7 @@ public record Page(Component title, PreviewMode mode, @Nullable LineupGroup line
             List<Setting> settings = new ArrayList<>();
             List<Component> labels = new ArrayList<>();
             for (String suffix : suffixes) {
-                Setting setting = Setting.of(prefix + suffix, target);
+                Setting setting = Setting.of(prefix + suffix, target, hook);
                 if (setting == null) continue;
                 settings.add(setting);
                 labels.add(Component.translatable("scaleme.screen.axis." + suffix.toLowerCase(Locale.ROOT)));
@@ -145,6 +146,18 @@ public record Page(Component title, PreviewMode mode, @Nullable LineupGroup line
             enabled = () -> outer.getAsBoolean() && condition.getAsBoolean();
             rows.accept(this);
             enabled = outer;
+            return this;
+        }
+
+        /**
+         * Settings added inside work through an optional hook of this feature (see HookFeatures), so their tooltip says
+         * when it is turned off.
+         */
+        Builder needsHook(String feature, Consumer<Builder> rows) {
+            String outer = hook;
+            hook = feature;
+            rows.accept(this);
+            hook = outer;
             return this;
         }
 

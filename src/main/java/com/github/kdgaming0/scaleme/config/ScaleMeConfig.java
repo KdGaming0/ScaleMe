@@ -91,6 +91,9 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = SCALE)
     public static boolean nameTagsThroughWalls = true;
 
+    @Entry(category = SCALE)
+    public static boolean showOwnNameTag = false;
+
     @Entry(category = SCALE, isSlider = true, min = 1, max = 64)
     public static int nameTagMaxDistance = 64;
 
@@ -150,20 +153,9 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = HAND)
     public static boolean customHandEnabled = false;
 
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Entry(category = HAND)
     public static boolean hideOffHandItem = false;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Entry(category = HAND, isSlider = true, min = 30, max = 110)
-    public static int handFov = 70;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Entry(category = HAND, isSlider = true, min = 0, max = 100)
-    public static int handSway = 100;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Entry(category = HAND)
-    public static boolean handBobbing = true;
 
     @Comment(category = HAND, centered = true)
     public static Comment mainHand;
@@ -243,38 +235,6 @@ public class ScaleMeConfig extends MidnightConfig {
     public static float offItemRoll = 0.0f;
 
     @Comment(category = HAND, centered = true)
-    public static Comment thirdPersonItems;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Entry(category = HAND)
-    public static boolean splitHeldItemSize = false;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "false")
-    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
-    public static float heldItemSize = 1.0f;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
-    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
-    public static float ownerHeldItemSize = 1.0f;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
-    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
-    public static float othersHeldItemSize = 1.0f;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
-    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
-    public static float npcHeldItemSize = 1.0f;
-
-    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
-    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
-    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
-    public static float mobHeldItemSize = 1.0f;
-
-    @Comment(category = HAND, centered = true)
     public static Comment emptyHand;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
@@ -296,6 +256,21 @@ public class ScaleMeConfig extends MidnightConfig {
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Entry(category = HAND, isSlider = true, min = -1.0f, max = 1.0f)
     public static float emptyHandZ = 0.0f;
+
+    @Comment(category = HAND, centered = true)
+    public static Comment handView;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND, isSlider = true, min = 30, max = 110)
+    public static int handFov = 70;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND, isSlider = true, min = 0, max = 100)
+    public static int handSway = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean handBobbing = true;
 
     @Comment(category = HAND, centered = true)
     public static Comment mainHandAnimation;
@@ -521,6 +496,38 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = HAND)
     public static boolean swingWhileBlocking = false;
 
+    @Comment(category = HAND, centered = true)
+    public static Comment thirdPersonItems;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean splitHeldItemSize = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "false")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float heldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float ownerHeldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float othersHeldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float npcHeldItemSize = 1.0f;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "splitHeldItemSize", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = 0.1f, max = 3.0f)
+    public static float mobHeldItemSize = 1.0f;
+
     @Comment(category = VIEW, centered = true)
     public static Comment viewSettings;
 
@@ -535,9 +542,6 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Entry(category = VIEW)
     public static boolean scrollZoom = true;
-
-    @Entry(category = VIEW)
-    public static boolean showOwnNameTag = false;
 
     @Entry(category = VIEW)
     public static HideOtherPlayers hideOtherPlayersMode = HideOtherPlayers.OFF;
@@ -592,8 +596,11 @@ public class ScaleMeConfig extends MidnightConfig {
     //? if >=1.21.11
     public enum SwingStyle {ITEM_DEFAULT, WHACK, STAB, NONE}
 
+    // Hypixel code only exists on 1.21.9 and newer, so older versions have no Hypixel category.
+    //? if >=1.21.9 {
     @Entry(category = OTHER)
     public static boolean showHypixelNotice = true;
+    //?}
 
     @Hidden
     @Entry(category = OTHER)

@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
@@ -19,9 +20,9 @@ public final class SettingsPages {
     private static final Page OVERRIDE = Page.builder("scaleme.screen.page.hand", PreviewMode.FIRST_PERSON)
             .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
                 handItemRows(rows);
-                thirdPersonRows(rows);
                 animationRows(rows);
                 rows.visibleWhen(() -> ScaleMeConfig.swordBlocking, blocking -> blockingRows(blocking.header("sword_blocking")));
+                thirdPersonRows(rows);
             })
             .build();
 
@@ -44,12 +45,14 @@ public final class SettingsPages {
                 .setting("ownerScale", OWN_PLAYER)
                 .setting("othersScale", OTHER_PLAYER)
                 .setting("npcScale", NPC)
+                .overrideLink(OverrideKind.PLAYERS)
                 .header("mob_size")
                 .setting("hostileMobScale", HOSTILE_MOB)
                 .setting("neutralMobScale", NEUTRAL_MOB)
                 .setting("passiveMobScale", PASSIVE_MOB)
                 .setting("bossMobScale", BOSS_MOB)
                 .setting("otherEntityScale", OTHER_ENTITY)
+                .overrideLink(OverrideKind.MOBS)
                 .header("dropped_items")
                 .setting("droppedItemScale", ITEM)
                 .setting("droppedItemSpin", ITEM)
@@ -57,9 +60,6 @@ public final class SettingsPages {
                         .setting("droppedItemSpinSpeed", ITEM))
                 .setting("droppedItemBobbing", ITEM_BOBBING)
                 .setting("droppedItemsLieFlat", ITEM)
-                .header("overrides")
-                .overrideLink(OverrideKind.PLAYERS)
-                .overrideLink(OverrideKind.MOBS)
                 .build();
     }
 
@@ -79,9 +79,10 @@ public final class SettingsPages {
                         .setting("armorStandNameTagScale", ARMOR_STAND)
                         .setting("itemNameTagScale", ITEM))
                 .header("name_tag_look")
-                .setting("nameTagBackground", ALL)
-                .setting("nameTagShadow", ALL)
-                .setting("nameTagsThroughWalls", ALL)
+                .needsHook(HookFeatures.NAME_TAG_BACKGROUND, rows -> rows.setting("nameTagBackground", ALL))
+                .needsHook(HookFeatures.NAME_TAG_SHADOW, rows -> rows.setting("nameTagShadow", ALL))
+                .needsHook(HookFeatures.NAME_TAGS_THROUGH_WALLS, rows -> rows.setting("nameTagsThroughWalls", ALL))
+                .setting("showOwnNameTag", OWN_PLAYER)
                 .header("name_tag_distance")
                 .setting("nameTagMaxDistance", ALL)
                 .setting("splitNameTagDistanceSize", ALL)
@@ -101,24 +102,25 @@ public final class SettingsPages {
         return Page.builder("scaleme.screen.page.hand", PreviewMode.FIRST_PERSON)
                 .header("hand_general")
                 .setting("customHandEnabled", BOTH_HANDS)
-                .setting("hideOffHandItem", OFF_HAND)
+                .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> rows
+                        .setting("hideOffHandItem", OFF_HAND))
                 .preset()
                 .enabledWhen(() -> ScaleMeConfig.customHandEnabled, rows -> {
                     rows.overrideLink(OverrideKind.ITEMS);
                     handItemRows(rows);
-                    rows.header("hand_view")
-                            .setting("handFov", BOTH_HANDS)
-                            .setting("handSway", BOTH_HANDS)
-                            .setting("handBobbing", BOTH_HANDS);
-                    thirdPersonRows(rows);
                     rows.header("empty_hand")
                             .setting("hideEmptyHand", EMPTY_HAND)
                             .setting("emptyHandSize", EMPTY_HAND)
                             .group("position", EMPTY_HAND, "emptyHand", "X", "Y", "Z");
+                    rows.header("hand_view")
+                            .setting("handFov", BOTH_HANDS)
+                            .setting("handSway", BOTH_HANDS)
+                            .setting("handBobbing", BOTH_HANDS);
                     animationRows(rows);
                     rows.header("sword_blocking")
                             .setting("swordBlocking", SWORD_BLOCKING)
                             .visibleWhen(() -> ScaleMeConfig.swordBlocking, SettingsPages::blockingRows);
+                    thirdPersonRows(rows);
                 })
                 .build();
     }
@@ -205,26 +207,26 @@ public final class SettingsPages {
         return Page.builder("scaleme.screen.page.view", PreviewMode.CAMERA)
                 .header("camera")
                 .setting("perspectiveCycle", NONE)
-                .setting("thirdPersonCrosshair", THIRD_PERSON_CROSSHAIR)
-                .setting("thirdPersonDistance", CAMERA_DISTANCE)
+                .needsHook(HookFeatures.CROSSHAIR, rows -> rows.setting("thirdPersonCrosshair", THIRD_PERSON_CROSSHAIR))
+                .needsHook(HookFeatures.CAMERA_DISTANCE, rows -> rows.setting("thirdPersonDistance", CAMERA_DISTANCE))
                 .setting("scrollZoom", CAMERA_DISTANCE)
-                .setting("showOwnNameTag", OWN_NAME_TAG)
                 .header("other_players")
                 .setting("hideOtherPlayersMode", NONE)
                 .visibleWhen(() -> ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.WITHIN, rows -> rows
                         .setting("hideOtherPlayersDistance", NONE))
                 .header("overlays")
-                .setting("fireOverlayLower", FIRE_OVERLAY)
-                .setting("fireOverlayOpacity", FIRE_OVERLAY)
-                .setting("pumpkinOverlayOpacity", PUMPKIN_OVERLAY)
-                .setting("powderSnowOverlayOpacity", POWDER_SNOW_OVERLAY)
-                .setting("portalOverlayOpacity", PORTAL_OVERLAY)
-                .setting("underwaterOverlayOpacity", UNDERWATER_OVERLAY)
-                .setting("spyglassOverlayOpacity", SPYGLASS_OVERLAY)
+                .needsHook(HookFeatures.FIRE_OVERLAY_HEIGHT, rows -> rows.setting("fireOverlayLower", FIRE_OVERLAY))
+                .needsHook(HookFeatures.FIRE_OVERLAY_OPACITY, rows -> rows.setting("fireOverlayOpacity", FIRE_OVERLAY))
+                .needsHook(HookFeatures.PUMPKIN_OVERLAY_OPACITY, rows -> rows.setting("pumpkinOverlayOpacity", PUMPKIN_OVERLAY))
+                .needsHook(HookFeatures.POWDER_SNOW_OVERLAY_OPACITY, rows -> rows.setting("powderSnowOverlayOpacity", POWDER_SNOW_OVERLAY))
+                .needsHook(HookFeatures.PORTAL_OVERLAY_OPACITY, rows -> rows.setting("portalOverlayOpacity", PORTAL_OVERLAY))
+                .needsHook(HookFeatures.UNDERWATER_OVERLAY_OPACITY, rows -> rows.setting("underwaterOverlayOpacity", UNDERWATER_OVERLAY))
+                .needsHook(HookFeatures.SPYGLASS_OVERLAY_OPACITY, rows -> rows.setting("spyglassOverlayOpacity", SPYGLASS_OVERLAY))
                 .header("totem_animation")
-                .setting("totemAnimationSize", TOTEM_ANIMATION)
-                .setting("totemAnimationDuration", TOTEM_ANIMATION)
-                .setting("totemAnimationHeight", TOTEM_ANIMATION)
+                .needsHook(HookFeatures.TOTEM_ANIMATION, rows -> rows
+                        .setting("totemAnimationSize", TOTEM_ANIMATION)
+                        .setting("totemAnimationDuration", TOTEM_ANIMATION)
+                        .setting("totemAnimationHeight", TOTEM_ANIMATION))
                 .header("hypixel")
                 .setting("showHypixelNotice", NONE)
                 .build();

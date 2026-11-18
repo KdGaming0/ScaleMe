@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
@@ -80,13 +81,13 @@ public abstract class HudMixin {
     *///?}
 
     // Every version draws the pumpkin first (from 1.21.2 any worn item's camera overlay), then powder snow.
-    @CompatHook("Pumpkin overlay opacity")
+    @CompatHook(HookFeatures.PUMPKIN_OVERLAY_OPACITY)
     @ModifyArg(require = 0, method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 0), index = 2)
     private float scaleme$pumpkinOpacity(float alpha) {
         return alpha * ScreenOverlays.pumpkinOpacity();
     }
 
-    @CompatHook("Powder snow overlay opacity")
+    @CompatHook(HookFeatures.POWDER_SNOW_OVERLAY_OPACITY)
     @ModifyArg(require = 0, method = CAMERA_OVERLAYS, at = @At(value = "INVOKE", target = TEXTURE_OVERLAY, ordinal = 1), index = 2)
     private float scaleme$powderSnowOpacity(float alpha) {
         return alpha * ScreenOverlays.powderSnowOpacity();
@@ -121,13 +122,13 @@ public abstract class HudMixin {
     *///?}
 
     //? if >=1.21.10 {
-    @CompatHook("Portal overlay opacity")
+    @CompatHook(HookFeatures.PORTAL_OVERLAY_OPACITY)
     @ModifyArg(require = 0, method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;white(F)I"))
     private float scaleme$portalOpacity(float alpha) {
         return alpha * ScreenOverlays.portalOpacity();
     }
 
-    @CompatHook("Spyglass overlay opacity")
+    @CompatHook(HookFeatures.SPYGLASS_OVERLAY_OPACITY)
     @WrapOperation(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
     private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
                                               int x, int y, float u, float v, int width, int height,
@@ -140,20 +141,20 @@ public abstract class HudMixin {
                 ARGB.white(ScreenOverlays.spyglassOpacity()));
     }
 
-    @CompatHook("Spyglass overlay opacity")
+    @CompatHook(HookFeatures.SPYGLASS_OVERLAY_OPACITY)
     @ModifyArg(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 5)
     private int scaleme$spyglassBarsOpacity(int color) {
         return ScreenOverlays.withOpacity(color, ScreenOverlays.spyglassOpacity());
     }
     //?} else {
-    /*@CompatHook("Portal overlay opacity")
+    /*@CompatHook(HookFeatures.PORTAL_OVERLAY_OPACITY)
     @ModifyArg(require = 0, method = PORTAL, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setColor(FFFF)V", ordinal = 0), index = 3)
     private float scaleme$portalOpacity(float alpha) {
         return alpha * ScreenOverlays.portalOpacity();
     }
 
     // The scope is drawn without blending on 1.20.1, so it is turned on to fade it.
-    @CompatHook("Spyglass overlay opacity")
+    @CompatHook(HookFeatures.SPYGLASS_OVERLAY_OPACITY)
     @WrapOperation(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
     private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int z,
                                               float u, float v, int width, int height, int textureWidth,
@@ -169,7 +170,7 @@ public abstract class HudMixin {
         RenderSystem.disableBlend();
     }
 
-    @CompatHook("Spyglass overlay opacity")
+    @CompatHook(HookFeatures.SPYGLASS_OVERLAY_OPACITY)
     @ModifyArg(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_FILL), index = 6)
     private int scaleme$spyglassBarsOpacity(int color) {
         return ScreenOverlays.withOpacity(color, ScreenOverlays.spyglassOpacity());
@@ -216,7 +217,7 @@ public abstract class HudMixin {
     }
     //?}
 
-    @CompatHook("Third-person crosshair")
+    @CompatHook(HookFeatures.CROSSHAIR)
     @ModifyExpressionValue(require = 0,
             //? if >=26.1 {
             method = "extractCrosshair",

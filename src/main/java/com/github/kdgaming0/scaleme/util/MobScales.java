@@ -17,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 /**
  * Decides a mob's scale: the enabled entity override that matches it most specifically (name > type, list order breaks
@@ -124,8 +123,7 @@ public final class MobScales {
 
     private static boolean nameMatches(MobOverride.Entry entry, String wanted, OverrideFacts.Text name) {
         if (entry.regex) {
-            Pattern pattern = entry.pattern();
-            return pattern != null && pattern.matcher(name.plain()).find();
+            return entry.find(name.plain());
         }
         return name.lower().contains(wanted);
     }

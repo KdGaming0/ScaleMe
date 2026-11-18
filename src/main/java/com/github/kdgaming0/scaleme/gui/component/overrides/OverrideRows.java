@@ -134,7 +134,7 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         EmptyComponent row = row();
         if (entry.isName()) {
             int regexX = removeX - gap - REGEX_BUTTON_WIDTH;
-            EditBoxWidget box = editBox(regexX - gap, kind.text("entry.name.box"), 256, entry.value, entry::isBroken);
+            EditBoxWidget box = editBox(regexX - gap, kind.text("entry.name.box"), OverrideEntry.MAX_LENGTH, entry.value, entry::isBroken);
             box.setHint(kind.text(entry.regex ? "entry.regex.hint" : "entry.name.hint"));
             showTooltip(box, entry);
             // Typing must not rebuild the menu, which would take the focus away from the box.
