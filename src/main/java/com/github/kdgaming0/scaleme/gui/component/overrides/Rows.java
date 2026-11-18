@@ -2,10 +2,10 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.widget.ButtonWidget;
-import com.github.kdgaming0.scaleme.config.HandPresetCode;
-import com.github.kdgaming0.scaleme.config.OverrideCode;
 import com.github.kdgaming0.scaleme.config.OverrideEntry;
 import com.github.kdgaming0.scaleme.config.OverrideList;
+import com.github.kdgaming0.scaleme.config.OverrideLists;
+import com.github.kdgaming0.scaleme.config.ShareCode;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import net.minecraft.client.Minecraft;
@@ -33,20 +33,9 @@ final class Rows {
         return button;
     }
 
-    static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void copy(OverrideCode.Kind<T, E> kind, List<T> overrides, int count) {
-        Minecraft.getInstance().keyboardHandler.setClipboard(OverrideCode.encode(kind, overrides));
-        ScaleMeState.session().notice = Component.translatable(KEY + "code.copied", count);
-    }
-
-    static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void paste(OverrideCode.Kind<T, E> kind) {
-        try {
-            List<T> added = OverrideCode.decode(kind, Minecraft.getInstance().keyboardHandler.getClipboard());
-            int dropped = kind.list().addAll(added);
-            ScaleMeState.session().notice = dropped == 0 ? Component.translatable(KEY + "code.pasted", added.size())
-                    : Component.translatable(KEY + "code.pasted.dropped", added.size(), dropped);
-        } catch (HandPresetCode.InvalidCodeException e) {
-            ScaleMeState.session().notice = Component.translatable(KEY + "code.paste_failed", e.message());
-        }
+    static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void copy(OverrideLists.Kind<T, E> kind, List<T> overrides) {
+        Minecraft.getInstance().keyboardHandler.setClipboard(ShareCode.encode(kind, overrides));
+        ScaleMeState.session().notice = Component.translatable(KEY + "code.copied");
     }
 
     static Component text(String key) {

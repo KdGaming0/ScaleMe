@@ -4,6 +4,7 @@ import com.github.kdgaming0.scaleme.ScaleMe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Mth;
 
@@ -26,6 +27,14 @@ public final class ConfigFiles {
 
     public static Path file(String name) {
         return DIR.resolve(name + ".json");
+    }
+
+    /**
+     * Writes the settings and the override lists. Hand presets save themselves as they change.
+     */
+    public static void saveAll() {
+        MidnightConfig.write(ScaleMe.MOD_ID);
+        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) kind.list().save();
     }
 
     /** Runs before the config is loaded. Never replaces a file already in the folder. */

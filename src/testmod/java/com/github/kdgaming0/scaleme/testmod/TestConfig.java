@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
-import com.github.kdgaming0.scaleme.config.OverrideCode;
+import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.SwordBlocking;
@@ -37,7 +37,7 @@ final class TestConfig {
             for (Map.Entry<Field, Object> setting : DEFAULTS.entrySet()) {
                 setting.getKey().set(null, setting.getValue());
             }
-            for (OverrideCode.Kind<?, ?> kind : OverrideCode.Kind.ALL) kind.list().restore("[]");
+            for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) kind.list().restore("[]");
             ThirdPersonCamera.resetZoom();
             // Only in memory; a scene that saves a preset writes the instance's file, which runTestWorld deletes.
             Field ownPresets = UserHandPresets.class.getDeclaredField("presets");

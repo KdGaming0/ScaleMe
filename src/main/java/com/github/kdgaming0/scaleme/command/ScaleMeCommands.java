@@ -1,19 +1,20 @@
 package com.github.kdgaming0.scaleme.command;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
-import com.github.kdgaming0.scaleme.config.HandPresetCode;
+import com.github.kdgaming0.scaleme.config.ConfigFiles;
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.OverrideCode;
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
-import com.github.kdgaming0.scaleme.config.OverrideList;
+import com.github.kdgaming0.scaleme.config.PasteBackup;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.ShareCode;
+import com.github.kdgaming0.scaleme.config.SharePart;
 import com.github.kdgaming0.scaleme.config.UserHandPreset;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.HandPreset;
 import com.github.kdgaming0.scaleme.util.HandPresets;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import eu.midnightdust.lib.config.MidnightConfig;
@@ -22,9 +23,16 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.StringJoiner;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 //? if >=1.21.10
@@ -40,7 +48,9 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 public final class ScaleMeCommands {
     public static final String HIDE_HYPIXEL_NOTICE = "/scaleme hidehypixelnotice";
     private static final String NAME = "name";
-    private static final String INDEX = "index";
+    private static final String PARTS = "parts";
+    private static final String NAME_WORD = "name";
+    private static final String UNDO = "undo";
 
     private ScaleMeCommands() {
     }
@@ -60,13 +70,10 @@ public final class ScaleMeCommands {
                 .executes(ScaleMeCommands::loadPreset)));
         preset.then(literal("delete").then(argument(NAME, StringArgumentType.greedyString()).suggests(ownNames)
                 .executes(ScaleMeCommands::deletePreset)));
-        preset.then(literal("export").executes(ScaleMeCommands::exportPreset));
-        preset.then(literal("import").executes(ScaleMeCommands::importPreset));
 
-        LiteralArgumentBuilder<FabricClientCommandSource> overrides = literal("overrides");
-        overrides.then(overrideCommands("items", OverrideCode.Kind.ITEMS));
-        overrides.then(overrideCommands("entities", OverrideCode.Kind.MOBS));
-        overrides.then(overrideCommands("players", OverrideCode.Kind.PLAYERS));
+        LiteralArgumentBuilder<FabricClientCommandSource> share = literal("share").executes(context -> share(context, ""));
+        share.then(argument(PARTS, StringArgumentType.greedyString()).suggests(ScaleMeCommands::suggestParts)
+                .executes(context -> share(context, StringArgumentType.getString(context, PARTS))));
 
         //noinspection unused
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
@@ -74,7 +81,9 @@ public final class ScaleMeCommands {
                         .executes(ScaleMeCommands::openMenu)
                         .then(literal("config").executes(ScaleMeCommands::openConfig))
                         .then(preset)
-                        .then(overrides)
+                        .then(share)
+                        .then(literal("import").executes(ScaleMeCommands::importCode))
+                        .then(literal(UNDO).executes(ScaleMeCommands::undo))
                         //? if >=1.21.9
                         .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
         ));
@@ -146,68 +155,98 @@ public final class ScaleMeCommands {
         return preset;
     }
 
-    private static int exportPreset(CommandContext<FabricClientCommandSource> context) {
-        Minecraft.getInstance().keyboardHandler.setClipboard(
-                HandPresetCode.encode(UserHandPreset.of("", new HandSettings().loadFromConfig())));
-        context.getSource().sendFeedback(Component.translatable("scaleme.preset.exported").withStyle(ChatFormatting.GREEN));
-        context.getSource().sendFeedback(Component.translatable("scaleme.preset.exported.how").withStyle(ChatFormatting.GRAY));
-        return 1;
-    }
-
-    private static int importPreset(CommandContext<FabricClientCommandSource> context) {
-        UserHandPreset preset;
-        try {
-            preset = HandPresetCode.decode(Minecraft.getInstance().keyboardHandler.getClipboard());
-        } catch (HandPresetCode.InvalidCodeException e) {
-            context.getSource().sendError(Component.translatable("scaleme.preset.import_failed", e.message()));
+    private static int share(CommandContext<FabricClientCommandSource> context, String input) {
+        List<SharePart> parts = new ArrayList<>();
+        String name = "";
+        String[] words = input.trim().isEmpty() ? new String[0] : input.trim().split("\\s+");
+        for (int i = 0; i < words.length; i++) {
+            if (words[i].equalsIgnoreCase(NAME_WORD)) {
+                name = String.join(" ", Arrays.copyOfRange(words, i + 1, words.length));
+                break;
+            }
+            SharePart part = SharePart.byId(words[i].toLowerCase(Locale.ROOT));
+            if (part == null) {
+                context.getSource().sendError(Component.translatable("scaleme.share.unknown_part", words[i], partIds()));
+                return 0;
+            }
+            if (!parts.contains(part)) parts.add(part);
+        }
+        if (parts.isEmpty()) {
+            for (SharePart part : SharePart.values()) {
+                if (part.currentCount() > 0) parts.add(part);
+            }
+        }
+        parts.removeIf(part -> !part.isTab() && part.currentCount() == 0);
+        if (parts.isEmpty()) {
+            context.getSource().sendError(Component.translatable("scaleme.share.nothing"));
             return 0;
         }
-        UserHandPreset kept = UserHandPresets.addShared(preset);
-        kept.applyToMain();
-        ScaleMeConfig.write(ScaleMe.MOD_ID);
-        context.getSource().sendFeedback(Component.translatable("scaleme.preset.imported", kept.name)
-                .withStyle(ChatFormatting.GRAY));
-        return 1;
-    }
-
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> LiteralArgumentBuilder<FabricClientCommandSource> overrideCommands(
-            String name, OverrideCode.Kind<T, E> kind) {
-        return literal(name)
-                .then(literal("export")
-                        .executes(context -> exportOverrides(context, kind, 0))
-                        .then(argument(INDEX, IntegerArgumentType.integer(1))
-                                .executes(context -> exportOverrides(context, kind, IntegerArgumentType.getInteger(context, INDEX)))))
-                .then(literal("import").executes(context -> importOverrides(context, kind)));
-    }
-
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int exportOverrides(
-            CommandContext<FabricClientCommandSource> context, OverrideCode.Kind<T, E> kind, int index) {
-        List<T> all = kind.list().all();
-        if (all.isEmpty() || index > all.size()) {
-            context.getSource().sendError(all.isEmpty() ? Component.translatable("scaleme.overrides.none")
-                    : Component.translatable("scaleme.overrides.unknown", index, all.size()));
-            return 0;
-        }
-        List<T> exported = index == 0 ? all : List.of(all.get(index - 1));
-        Minecraft.getInstance().keyboardHandler.setClipboard(OverrideCode.encode(kind, exported));
-        context.getSource().sendFeedback(Component.translatable("scaleme.overrides.exported", exported.size())
+        Minecraft.getInstance().keyboardHandler.setClipboard(ShareCode.encode(name, parts));
+        context.getSource().sendFeedback(Component.translatable("scaleme.share.copied", SharePart.titles(parts))
                 .withStyle(ChatFormatting.GREEN));
+        context.getSource().sendFeedback(Component.translatable("scaleme.share.copied.how").withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int importOverrides(
-            CommandContext<FabricClientCommandSource> context, OverrideCode.Kind<T, E> kind) {
-        List<T> added;
+    private static CompletableFuture<Suggestions> suggestParts(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining();
+        int start = remaining.lastIndexOf(' ') + 1;
+        List<String> typed = Arrays.asList(remaining.substring(0, start).trim().split("\\s+"));
+        if (typed.contains(NAME_WORD)) return builder.buildFuture();
+        SuggestionsBuilder word = builder.createOffset(builder.getStart() + start);
+        String prefix = remaining.substring(start).toLowerCase(Locale.ROOT);
+        for (SharePart part : SharePart.values()) {
+            if (!typed.contains(part.id) && part.id.startsWith(prefix)) word.suggest(part.id);
+        }
+        if (start > 0 && NAME_WORD.startsWith(prefix)) word.suggest(NAME_WORD);
+        return word.buildFuture();
+    }
+
+    private static String partIds() {
+        StringJoiner ids = new StringJoiner(", ");
+        for (SharePart part : SharePart.values()) ids.add(part.id);
+        return ids.toString();
+    }
+
+    private static int importCode(CommandContext<FabricClientCommandSource> context) {
+        ShareCode.Contents contents;
         try {
-            added = OverrideCode.decode(kind, Minecraft.getInstance().keyboardHandler.getClipboard());
-        } catch (HandPresetCode.InvalidCodeException e) {
-            context.getSource().sendError(Component.translatable("scaleme.overrides.import_failed", e.message()));
+            contents = ShareCode.read(Minecraft.getInstance().keyboardHandler.getClipboard());
+        } catch (ShareCode.InvalidCodeException e) {
+            context.getSource().sendError(Component.translatable("scaleme.share.paste_failed", e.message()));
             return 0;
         }
-        int dropped = kind.list().addAll(added);
-        kind.list().save();
-        context.getSource().sendFeedback((dropped == 0 ? Component.translatable("scaleme.overrides.imported", added.size())
-                : Component.translatable("scaleme.overrides.imported.dropped", added.size(), dropped)).withStyle(ChatFormatting.GRAY));
+        PasteBackup backup = new PasteBackup();
+        int dropped = 0;
+        for (SharePart part : contents.parts()) dropped += ShareCode.apply(contents, part, backup);
+        ConfigFiles.saveAll();
+        backup.save();
+        Component parts = SharePart.titles(contents.parts());
+        MutableComponent message = (contents.name().isEmpty() ? Component.translatable("scaleme.share.pasted", parts)
+                : Component.translatable("scaleme.share.pasted.named", parts, contents.name())).withStyle(ChatFormatting.GRAY);
+        if (dropped > 0) message.append(" ").append(Component.translatable("scaleme.share.dropped", dropped));
+        message.append(" ").append(Component.translatable("scaleme.share.undo_link").withStyle(style -> style
+                .withColor(ChatFormatting.AQUA)
+                // ClickEvent became a set of records in 1.21.5.
+                //? if >=1.21.5 {
+                .withClickEvent(new ClickEvent.RunCommand("/scaleme " + UNDO))));
+                //?} else
+                //.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/scaleme " + UNDO))));
+        context.getSource().sendFeedback(message);
+        return 1;
+    }
+
+    private static int undo(CommandContext<FabricClientCommandSource> context) {
+        PasteBackup backup = PasteBackup.load();
+        if (backup == null) {
+            context.getSource().sendError(Component.translatable("scaleme.share.nothing_to_undo"));
+            return 0;
+        }
+        Component parts = SharePart.titles(backup.parts());
+        backup.restoreAll();
+        ConfigFiles.saveAll();
+        PasteBackup.delete();
+        context.getSource().sendFeedback(Component.translatable("scaleme.share.undone", parts).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 

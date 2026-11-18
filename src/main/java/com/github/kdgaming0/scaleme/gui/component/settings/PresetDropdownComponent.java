@@ -36,7 +36,7 @@ import java.util.function.IntSupplier;
  * from it. Clicking one loads it into the settings being edited straight away, and the list stays open so several
  * can be tried. The first line, Your Settings, is what was there before the first preset was loaded, and clicking it
  * puts that back. The player's own presets follow the ready-made ones, each with a ✕ that deletes it. Under the field,
- * {@link #addActions} adds the row that saves and shares presets.
+ * {@link #addActions} adds the row that saves presets.
  * <p>
  * Vanilla has no dropdown. The field is drawn like a slider's dark track rather than a button, so it and the tray are
  * one surface, and while open the menu's gold active frame runs around both.
@@ -114,34 +114,18 @@ public class PresetDropdownComponent extends AbstractComponent {
         int gap = ScaleMeStyle.GAP;
         int cancelX = rowWidth - ScaleMeStyle.ROW_HEIGHT;
         Action action = enabled ? presets.action : Action.NONE;
-        boolean captioned = (action == Action.SAVE || action == Action.EXPORT) && presets.actionHint() != null;
+        boolean captioned = action == Action.SAVE && presets.actionHint() != null;
         presets.captionBuilt(captioned);
         int rowY = captioned ? SettingsPanelComponent.GROUP_CAPTION_HEIGHT : 0;
         EmptyComponent row = new EmptyComponent(0, 0, rowWidth, rowY + ScaleMeStyle.ROW_HEIGHT);
         switch (action) {
-            case NONE -> {
-                int width = (rowWidth - gap) / 2;
-                place(row, actionButton(Component.translatable(KEY + ".save_as"), width, "save_as.tooltip",
-                        () -> start(presets, Action.SAVE, rebuild)), 0, enabled);
-                place(row, actionButton(Component.translatable(KEY + ".share"), rowWidth - width - gap, "share.tooltip",
-                        () -> start(presets, Action.SHARE, rebuild)), width + gap, enabled);
-            }
-            case SHARE -> {
-                int width = (cancelX - gap * 2) / 2;
-                place(row, actionButton(Component.translatable(KEY + ".export"), width, "export.tooltip",
-                        () -> start(presets, Action.EXPORT, rebuild)), 0, true);
-                place(row, actionButton(Component.translatable(KEY + ".import"), cancelX - gap * 2 - width, "import.tooltip", () -> {
-                    presets.importCode();
-                    rebuild.run();
-                }), width + gap, true);
-            }
-            case SAVE, EXPORT -> {
-                boolean saving = action == Action.SAVE;
+            case NONE -> place(row, actionButton(Component.translatable(KEY + ".save_as"), rowWidth, "save_as.tooltip",
+                    () -> start(presets, Action.SAVE, rebuild)), 0, enabled);
+            case SAVE -> {
                 Font font = Minecraft.getInstance().font;
                 // Wide enough for the longest label it can show.
-                int confirmWidth = BUTTON_PADDING + (saving
-                        ? Math.max(font.width(Component.translatable(KEY + ".save")), font.width(Component.translatable(KEY + ".replace")))
-                        : font.width(Component.translatable(KEY + ".copy")));
+                int confirmWidth = BUTTON_PADDING + Math.max(font.width(Component.translatable(KEY + ".save")),
+                        font.width(Component.translatable(KEY + ".replace")));
                 int confirmX = cancelX - gap - confirmWidth;
                 EditBoxWidget name = new EditBoxWidget(Minecraft.getInstance().font, 0, 0, confirmX - gap, ScaleMeStyle.ROW_HEIGHT,
                         Component.translatable(KEY + ".name"));
@@ -149,16 +133,15 @@ public class PresetDropdownComponent extends AbstractComponent {
                 name.setValue(presets.draftName);
                 int cursor = presets.takeCursor();
                 if (cursor >= 0) name.moveCursorTo(cursor, false);
-                name.setHint(Component.translatable(KEY + (saving ? ".name" : ".export_name")));
+                name.setHint(Component.translatable(KEY + ".name"));
                 ButtonWidget confirm = actionButton(Component.empty(), confirmWidth, "", () -> {
-                    if (saving) presets.saveCurrent();
-                    else presets.exportCode();
+                    presets.saveCurrent();
                     rebuild.run();
                 });
                 Consumer<String> update = value -> {
                     presets.draftName = value;
                     boolean replaces = presets.replaced() != null;
-                    String key = saving ? replaces ? ".replace" : ".save" : ".copy";
+                    String key = replaces ? ".replace" : ".save";
                     confirm.setMessage(Component.translatable(KEY + key));
                     confirm.setTooltip(Tooltip.create(Component.translatable(KEY + key + ".tooltip")));
                     confirm.active = !UserHandPreset.cleanName(value).isEmpty();

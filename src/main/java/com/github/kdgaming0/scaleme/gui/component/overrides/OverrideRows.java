@@ -95,18 +95,6 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         EmptyComponent createRow = row();
         place(createRow, button(kind.text("new"), rowWidth, kind.text("new.tooltip"), () -> kind.open(screen, kind.create())), 0, enabled);
         list.addComponent(createRow);
-
-        int width = (rowWidth - gap) / 2;
-        EmptyComponent codeRow = row();
-        place(codeRow, button(Rows.text("code.copy_all"), width, "code.copy_all.tooltip", () -> {
-            Rows.copy(kind.code, all, all.size());
-            changed.run();
-        }), 0, enabled && !all.isEmpty());
-        place(codeRow, button(Rows.text("code.paste"), rowWidth - width - gap, "code.paste.tooltip", () -> {
-            Rows.paste(kind.code);
-            changed.run();
-        }), width + gap, enabled);
-        list.addComponent(codeRow);
     }
 
     // Going back is the same small arrow as on an override's own page, beside the list's name.
@@ -221,7 +209,7 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         int width = (rowWidth - gap) / 2;
         EmptyComponent row = row();
         place(row, button(Rows.text("code.copy_one"), width, "code.copy_one.tooltip", () -> {
-            Rows.copy(kind.code, List.of(override), 1);
+            Rows.copy(kind.code, List.of(override));
             screen.refresh();
         }), 0, enabled);
         place(row, button(kind.text("delete"), rowWidth - width - gap, "delete.tooltip", () -> {

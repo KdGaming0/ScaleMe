@@ -1,12 +1,11 @@
 package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.ScaleMe;
-import com.github.kdgaming0.scaleme.config.OverrideCode;
+import com.github.kdgaming0.scaleme.config.ConfigFiles;
+import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import eu.midnightdust.lib.config.MidnightConfig;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -27,7 +26,7 @@ public final class SettingsSnapshot {
 
     public SettingsSnapshot(List<Page> pages) {
         pages.stream().flatMap(Page::settings).forEach(setting -> opened.put(setting, setting.configValue()));
-        for (OverrideCode.Kind<?, ?> kind : OverrideCode.Kind.ALL) openedOverrides.add(kind.list().snapshot());
+        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) openedOverrides.add(kind.list().snapshot());
     }
 
     /**
@@ -40,7 +39,7 @@ public final class SettingsSnapshot {
     private String current(int kind) {
         if (currentOverrides == null) {
             currentOverrides = new ArrayList<>();
-            for (OverrideCode.Kind<?, ?> each : OverrideCode.Kind.ALL) currentOverrides.add(each.list().snapshot());
+            for (OverrideLists.Kind<?, ?> each : OverrideLists.ALL) currentOverrides.add(each.list().snapshot());
         }
         return currentOverrides.get(kind);
     }
@@ -58,11 +57,11 @@ public final class SettingsSnapshot {
 
     public boolean changed(Page page) {
         return page.settings().anyMatch(this::changed)
-                || OverrideCode.Kind.ALL.stream().anyMatch(kind -> pageLinks(page, kind) && changed(kind));
+                || OverrideLists.ALL.stream().anyMatch(kind -> pageLinks(page, kind) && changed(kind));
     }
 
-    public boolean changed(OverrideCode.Kind<?, ?> kind) {
-        int index = OverrideCode.Kind.ALL.indexOf(kind);
+    public boolean changed(OverrideLists.Kind<?, ?> kind) {
+        int index = OverrideLists.ALL.indexOf(kind);
         return !openedOverrides.get(index).equals(current(index));
     }
 
@@ -72,9 +71,9 @@ public final class SettingsSnapshot {
      */
     public int changeCount() {
         int count = (int) opened.keySet().stream().filter(this::changed).count();
-        for (OverrideCode.Kind<?, ?> kind : OverrideCode.Kind.ALL) {
+        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) {
             if (!changed(kind)) continue;
-            int index = OverrideCode.Kind.ALL.indexOf(kind);
+            int index = OverrideLists.ALL.indexOf(kind);
             List<JsonElement> before = elements(openedOverrides.get(index));
             List<JsonElement> after = elements(current(index));
             List<JsonElement> added = new ArrayList<>(after);
@@ -91,7 +90,7 @@ public final class SettingsSnapshot {
         return opened.containsKey(setting) && !Objects.equals(setting.configValue(), opened.get(setting));
     }
 
-    private static boolean pageLinks(Page page, OverrideCode.Kind<?, ?> code) {
+    private static boolean pageLinks(Page page, OverrideLists.Kind<?, ?> code) {
         return page.rows().stream().anyMatch(row -> row instanceof SettingRow.OverrideLink link && link.kind().code == code);
     }
 
@@ -103,13 +102,12 @@ public final class SettingsSnapshot {
 
     public void discard() {
         opened.forEach(Setting::setConfigValue);
-        for (int i = 0; i < openedOverrides.size(); i++) OverrideCode.Kind.ALL.get(i).list().restore(openedOverrides.get(i));
+        for (int i = 0; i < openedOverrides.size(); i++) OverrideLists.ALL.get(i).list().restore(openedOverrides.get(i));
         HandOverrides.setEdited(null);
     }
 
     public void save() {
-        MidnightConfig.write(ScaleMe.MOD_ID);
-        for (OverrideCode.Kind<?, ?> kind : OverrideCode.Kind.ALL) kind.list().save();
+        ConfigFiles.saveAll();
     }
 }
 //?}

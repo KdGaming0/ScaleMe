@@ -18,6 +18,7 @@ import com.github.kdgaming0.scaleme.gui.component.overrides.MobOverrideRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.PlayerOverrideRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverridePageRows;
 import com.github.kdgaming0.scaleme.gui.component.overrides.OverrideRows;
+import com.github.kdgaming0.scaleme.gui.component.share.ShareRows;
 import com.github.kdgaming0.scaleme.gui.settings.Page;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.Setting;
@@ -37,7 +38,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The settings side of the menu: page tabs, the settings list, and Cancel / Done.
+ * The settings side of the menu: page tabs, the settings list, and Reset Page / Share / Cancel / Done.
  */
 public class SettingsPanelComponent extends AbstractComponent {
     private static final int SWAP_BUTTON_WIDTH = 20;
@@ -49,6 +50,9 @@ public class SettingsPanelComponent extends AbstractComponent {
     private static final Component SWAP_TOOLTIP = Component.translatable("scaleme.screen.swap_side");
     private static final Component RESET_PAGE = Component.translatable("scaleme.screen.reset_page");
     private static final Component RESET_PAGE_TOOLTIP = Component.translatable("scaleme.screen.reset_page.tooltip");
+    private static final Component SHARE = Component.translatable("scaleme.screen.share");
+    private static final Component SHARE_TOOLTIP = Component.translatable("scaleme.screen.share.tooltip");
+    private static final int RESET_ICON_SIZE = 16;
     private static final Component DONE_TOOLTIP = Component.translatable("scaleme.screen.done.tooltip");
     private static final Component PRESET_TIP = Component.translatable("scaleme.screen.preset.tip");
     private static final Component CUSTOM_HAND_OFF = Component.translatable("scaleme.screen.override.custom_hand_off");
@@ -88,25 +92,38 @@ public class SettingsPanelComponent extends AbstractComponent {
                 SWAP_TOOLTIP, ScaleMeStyle.ICON_SWAP, SWAP_ICON_SIZE, false, screen::swapSide));
 
         int footerY = height - inset - rowHeight;
-        // Reset Page and Cancel are as wide as their text, so Done has room for the number of changes it saves.
         Font font = Minecraft.getInstance().font;
-        int resetWidth = font.width(RESET_PAGE) + FOOTER_TEXT_ROOM;
+        int shareWidth = font.width(SHARE) + FOOTER_TEXT_ROOM;
         int cancelWidth = font.width(CommonComponents.GUI_CANCEL) + FOOTER_TEXT_ROOM;
+        int doneMinWidth = font.width(Component.translatable("scaleme.screen.done.count", 99)) + DONE_TEXT_ROOM;
+        int resetWidth = font.width(RESET_PAGE) + FOOTER_TEXT_ROOM;
+        boolean resetIcon = innerWidth - resetWidth - shareWidth - cancelWidth - gap * 3 < doneMinWidth;
+        if (resetIcon) resetWidth = rowHeight;
         Page page = pages.get(selectedPage);
         ScaleMeState state = ScaleMeState.session();
         OverrideKind<?, ?> openList = screen.openList();
         ItemOverride openOverride = openList == OverrideKind.ITEMS ? state.openOverride : null;
-        ButtonWidget resetPage = new ButtonWidget(inset, footerY, resetWidth, rowHeight, RESET_PAGE, button -> {
+        Runnable reset = () -> {
             (openOverride != null ? SettingsPages.overridePage() : page).reset();
             screen.commit(PreviewTarget.NONE);
-        });
+        };
+        AbstractWidget resetPage = resetIcon
+                ? new IconButton(inset, footerY, resetWidth, rowHeight, RESET_PAGE, ScaleMeStyle.ICON_RESET, RESET_ICON_SIZE, false, reset)
+                : new ButtonWidget(inset, footerY, resetWidth, rowHeight, RESET_PAGE, button -> reset.run());
         resetPage.setTooltip(Tooltip.create(RESET_PAGE_TOOLTIP));
-        // A list of overrides has no defaults to go back to.
-        resetPage.active = openList == null || openOverride != null;
-        addWidget(resetPage);
-        addWidget(new ButtonWidget(inset + resetWidth + gap, footerY, cancelWidth, rowHeight, CommonComponents.GUI_CANCEL,
+        resetPage.active = !state.share.open && (openList == null || openOverride != null);
+        addWidget((IWidget) resetPage);
+        int shareX = resetWidth + gap;
+        ButtonWidget share = new ButtonWidget(inset + shareX, footerY, shareWidth, rowHeight, SHARE, button -> {
+            if (state.share.open) screen.closeShare();
+            else screen.openShare();
+        });
+        share.setTooltip(Tooltip.create(SHARE_TOOLTIP));
+        addWidget(share);
+        int cancelX = shareX + shareWidth + gap;
+        addWidget(new ButtonWidget(inset + cancelX, footerY, cancelWidth, rowHeight, CommonComponents.GUI_CANCEL,
                 button -> screen.onClose()));
-        int doneX = resetWidth + cancelWidth + gap * 2;
+        int doneX = cancelX + cancelWidth + gap;
         int doneWidth = innerWidth - doneX;
         int changes = screen.changeCount();
         ButtonWidget done = new ButtonWidget(inset + doneX, footerY, doneWidth, rowHeight,
@@ -118,7 +135,8 @@ public class SettingsPanelComponent extends AbstractComponent {
         list = new SettingsList(innerWidth, footerY - gap - listY);
         list.setX(inset);
         list.setY(listY);
-        if (openList != null) addOverrideList(openList, screen);
+        if (state.share.open) ShareRows.add(list, screen, list.rowWidth());
+        else if (openList != null) addOverrideList(openList, screen);
         else addRows(page.rows(), screen);
         list.setScrollAmount(scroll);
         addWidget(list);

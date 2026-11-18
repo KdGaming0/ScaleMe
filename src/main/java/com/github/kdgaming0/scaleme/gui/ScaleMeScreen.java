@@ -5,12 +5,13 @@ import com.daqem.uilib.gui.AbstractScreen;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.OverrideCode;
+import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.SharePart;
 import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
 import com.github.kdgaming0.scaleme.gui.component.preview.HintComponent;
 import com.github.kdgaming0.scaleme.gui.component.preview.ItemPickerComponent;
@@ -23,6 +24,7 @@ import com.github.kdgaming0.scaleme.gui.component.settings.SettingsList;
 import com.github.kdgaming0.scaleme.gui.component.settings.SettingsPanelComponent;
 import com.github.kdgaming0.scaleme.gui.settings.Page;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
+import com.github.kdgaming0.scaleme.gui.settings.SettingRow;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
@@ -484,6 +486,7 @@ public class ScaleMeScreen extends AbstractScreen {
             state.presets.keepTyping();
             rebuild();
         }
+        showSharedPart();
         ScreenOverlays.tickPreview();
     }
 
@@ -553,6 +556,7 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     private void leaveUnconfirmed() {
+        state.share.finish(false);
         snapshot.discard();
         endPreview();
     }
@@ -635,6 +639,7 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     public void selectPage(int page) {
+        state.share.closePage();
         state.closeOverride();
         state.openList = null;
         state.showPage(page);
@@ -678,14 +683,57 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     private void rememberPageScroll() {
-        if (openList() == null && list != null) state.pageScroll = list.scrollAmount();
+        if (openList() == null && !state.share.open && list != null) state.pageScroll = list.scrollAmount();
+    }
+
+    public void openShare() {
+        rememberPageScroll();
+        state.closeOverride();
+        state.openList = null;
+        state.leavePage();
+        state.share.openPage();
+        state.scroll = 0.0D;
+        clearAndInit();
+    }
+
+    public void closeShare() {
+        state.share.closePage();
+        state.leavePage();
+        state.scroll = state.pageScroll;
+        clearAndInit();
+    }
+
+    private void showSharedPart() {
+        SharePart part = state.share.open ? state.share.hovered : null;
+        state.share.hovered = null;
+        if (part == null) return;
+        int page = pageFor(part);
+        LineupGroup group = part == SharePart.ENTITIES ? LineupGroup.MOBS : part == SharePart.PLAYERS ? LineupGroup.PLAYERS
+                : pages.get(page).lineupGroup();
+        if (page == state.page() && (group == null || group == state.lineupGroup)) return;
+        double scroll = list != null ? list.scrollAmount() : 0.0D;
+        state.showPage(page);
+        if (group != null) state.lineupGroup = group;
+        state.scroll = scroll;
+        clearAndInit();
+    }
+
+    private int pageFor(SharePart part) {
+        for (int i = 0; i < pages.size(); i++) {
+            Page page = pages.get(i);
+            boolean holds = part.isTab() ? page.settings().anyMatch(setting -> part.fields().contains(setting.field()))
+                    : part.overrides() != null ? page.rows().stream().anyMatch(row -> row instanceof SettingRow.OverrideLink link && link.kind().code == part.overrides())
+                    : page.rows().stream().anyMatch(row -> row instanceof SettingRow.Preset);
+            if (holds) return i;
+        }
+        return state.page();
     }
 
     public boolean changed(Page page) {
         return snapshot.changed(page);
     }
 
-    public boolean changed(OverrideCode.Kind<?, ?> kind) {
+    public boolean changed(OverrideLists.Kind<?, ?> kind) {
         return snapshot.changed(kind);
     }
 
@@ -736,6 +784,7 @@ public class ScaleMeScreen extends AbstractScreen {
 
     public void cancel() {
         finished = true;
+        state.share.finish(false);
         snapshot.discard();
         close();
     }
@@ -743,6 +792,7 @@ public class ScaleMeScreen extends AbstractScreen {
     public void done() {
         boolean changed = snapshot.hasChanges();
         finished = true;
+        state.share.finish(true);
         snapshot.save();
         close();
         if (changed && minecraft.player != null) {

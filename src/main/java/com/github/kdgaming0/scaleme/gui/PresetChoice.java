@@ -1,7 +1,6 @@
 package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.HandPresetCode;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
@@ -12,7 +11,6 @@ import com.github.kdgaming0.scaleme.util.HandPreset;
 import com.github.kdgaming0.scaleme.util.HandPresets;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
@@ -122,8 +120,8 @@ public final class PresetChoice {
 
     public void startAction(Action next) {
         action = next;
-        focusNameBox = next == Action.SAVE || next == Action.EXPORT;
-        draftName = next == Action.EXPORT && matching() instanceof UserHandPreset own ? own.name : "";
+        focusNameBox = next == Action.SAVE;
+        draftName = "";
     }
 
     /**
@@ -138,8 +136,7 @@ public final class PresetChoice {
      */
     public @Nullable Component actionHint() {
         UserHandPreset replaced = replaced();
-        if (replaced != null) return Component.translatable(KEY + "name_taken", replaced.name);
-        return action == Action.EXPORT ? Component.translatable(KEY + "export_hint") : null;
+        return replaced != null ? Component.translatable(KEY + "name_taken", replaced.name) : null;
     }
 
     public void saveCurrent() {
@@ -156,28 +153,6 @@ public final class PresetChoice {
         notice(Component.translatable(KEY + "deleted", preset.name));
     }
 
-    public void exportCode() {
-        String name = UserHandPreset.cleanName(draftName);
-        if (name.isEmpty()) return;
-        Minecraft.getInstance().keyboardHandler.setClipboard(HandPresetCode.encode(current(name)));
-        startAction(Action.NONE);
-        notice(Component.translatable(KEY + "copied", name));
-    }
-
-    public void importCode() {
-        startAction(Action.NONE);
-        UserHandPreset preset;
-        try {
-            preset = HandPresetCode.decode(Minecraft.getInstance().keyboardHandler.getClipboard());
-        } catch (HandPresetCode.InvalidCodeException e) {
-            notice(Component.translatable(KEY + "paste_failed", e.message()));
-            return;
-        }
-        UserHandPreset kept = UserHandPresets.addShared(preset);
-        load(kept);
-        notice(Component.translatable(KEY + "pasted", kept.name));
-    }
-
     private static UserHandPreset current(String name) {
         ItemOverride override = HandOverrides.edited();
         return UserHandPreset.of(name, override != null ? override.settings : new HandSettings().loadFromConfig());
@@ -189,9 +164,7 @@ public final class PresetChoice {
 
     public enum Action {
         NONE,
-        SHARE,
-        SAVE,
-        EXPORT
+        SAVE
     }
 
     private record Saved(@Nullable ItemOverride override, HandSettings settings, int handFov, int handSway,

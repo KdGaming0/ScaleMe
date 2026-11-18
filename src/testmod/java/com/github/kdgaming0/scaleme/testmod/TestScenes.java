@@ -1,7 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.config.ConfigFiles;
-import com.github.kdgaming0.scaleme.config.HandPresetCode;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
@@ -9,13 +8,15 @@ import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.config.OverrideCode;
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
 import com.github.kdgaming0.scaleme.config.OverrideList;
+import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.PasteBackup;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.ShareCode;
+import com.github.kdgaming0.scaleme.config.SharePart;
 import com.github.kdgaming0.scaleme.config.UserHandPreset;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
@@ -25,6 +26,8 @@ import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.PresetChoice;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
+import com.github.kdgaming0.scaleme.gui.ShareChoice;
+import com.github.kdgaming0.scaleme.gui.settings.Page;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
@@ -34,6 +37,8 @@ import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -139,11 +144,12 @@ public final class TestScenes {
                 "A Techno override (×2) was copied as a code, deleted and pasted back: Technoblade is twice as tall. The log "
                         + "has no SMOKE PROBLEM lines.", () -> {
                     PlayerOverride techno = addPlayer("Techno", 2.0F, 2.0F, new PlayerOverride.Entry("Technoblade"));
-                    String code = OverrideCode.encode(OverrideCode.Kind.PLAYERS, PlayerOverrides.all());
+                    String code = ShareCode.encode(OverrideLists.PLAYERS, PlayerOverrides.all());
+                    if (!code.startsWith("ScaleMe[Players]:")) TestSmoke.problem("share code: a player code starts {}", code.substring(0, 20));
                     PlayerOverrides.list().delete(techno);
-                    pasteCode(OverrideCode.Kind.PLAYERS, code);
-                    expectCodeError(OverrideCode.Kind.MOBS, code, "player code pasted as entities");
-                    expectCodeError(OverrideCode.Kind.PLAYERS, code.substring(0, code.length() / 2), "half a code");
+                    pasteCode(code);
+                    if (!MobOverrides.all().isEmpty()) TestSmoke.problem("share code: a player code added entity overrides");
+                    expectCodeError(code.substring(0, code.length() / 2), "damaged", "half a code");
                 }));
 
         s.add(new Scene("Name tags", "Distance: baseline", NAME_TAGS,
@@ -312,17 +318,17 @@ public final class TestScenes {
                 "An arrow override (×3) was copied as a code, deleted and pasted back: the arrow is three times as long. The log "
                         + "has no SMOKE PROBLEM lines.", () -> {
                     MobOverride arrows = addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
-                    String code = OverrideCode.encode(OverrideCode.Kind.MOBS, List.of(arrows));
+                    String code = ShareCode.encode(OverrideLists.MOBS, List.of(arrows));
                     MobOverrides.list().delete(arrows);
-                    pasteCode(OverrideCode.Kind.MOBS, code);
+                    pasteCode(code);
                 }));
         s.add(new Scene("Entities", "Share code: duplicate", OTHER_ENTITIES,
                 "An arrow override (×3) was pasted while one (×0.5) already covers arrows: the pasted copy loses its arrow "
                         + "entry, so the arrow is half size. The log has no SMOKE PROBLEM lines.", () -> {
                     MobOverride arrows = new MobOverride("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
-                    String code = OverrideCode.encode(OverrideCode.Kind.MOBS, List.of(arrows));
+                    String code = ShareCode.encode(OverrideLists.MOBS, List.of(arrows));
                     addMob("Small arrows", 0.5F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
-                    int dropped = pasteCode(OverrideCode.Kind.MOBS, code);
+                    int dropped = pasteCode(code);
                     if (dropped != 1) TestSmoke.problem("share code: {} entries dropped, expected 1", dropped);
                 }));
         s.add(new Scene("Mobs", "Dragon, baseline", DRAGON,
@@ -384,6 +390,7 @@ public final class TestScenes {
 
         addHandScenes(s);
         addOverrideScenes(s);
+        addShareScenes(s);
 
         s.add(new Scene("View", "Skip front view", PLAYERS,
                 "Press F5 a few times: first person, then back view, with no front view.",
@@ -1206,14 +1213,263 @@ public final class TestScenes {
         //?}
     }
 
-    // The preset after a trip through a share code. Scenes start from the default hand view, which is Small's.
-    private static UserHandPreset sharedCopy(HandPresets preset) {
-        UserHandPreset own = UserHandPreset.of("Shared", preset.build());
-        try {
-            return HandPresetCode.decode(HandPresetCode.encode(own));
-        } catch (HandPresetCode.InvalidCodeException e) {
+    // Share codes: parts, round trips, repair, errors and undo. Codes are read straight from text, never the clipboard.
+    private static void addShareScenes(List<Scene> s) {
+        s.add(new Scene("Share", "Parts match the tabs", PLAYERS,
+                "Nothing changes in the world. The log has no SMOKE PROBLEM lines: every shared setting is in exactly one part, "
+                        + "the notices in none, and each menu tab's settings are in that tab's part.", TestScenes::checkShareParts));
+        s.add(new Scene("Share", "Round trip", PLAYERS,
+                "Every part was copied as one code, everything reset and the code pasted: you are twice as tall, name tags "
+                        + "are one and a half times as large, and Technoblade is three times as tall. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    ScaleMeConfig.nameTagScale = 1.5F;
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemSize = 1.4F;
+                    ScaleMeConfig.fireOverlayOpacity = 40;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
+                    addPlayer("Techno", 3.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                    UserHandPresets.put(UserHandPreset.of("Mine", HandPresets.TINY.build()));
+                    String code = ShareCode.encode("Round trip", List.of(SharePart.values()));
+                    String label = "ScaleMe[Size,NameTags,Hand,View,Items,Entities,Players,Presets]:";
+                    if (!code.startsWith(label)) TestSmoke.problem("share code: the label reads {}", code.substring(0, code.indexOf(':') + 1));
+                    TestConfig.reset();
+                    pasteAll(code);
+                    boolean settings = ScaleMeConfig.ownerScale == 2.0F && ScaleMeConfig.nameTagScale == 1.5F && ScaleMeConfig.customHandEnabled
+                            && ScaleMeConfig.mainItemSize == 1.4F && ScaleMeConfig.fireOverlayOpacity == 40;
+                    if (!settings) TestSmoke.problem("share code: the pasted settings didn't come back");
+                    if (ItemOverrides.all().size() != 1 || MobOverrides.all().size() != 1 || PlayerOverrides.all().size() != 1)
+                        TestSmoke.problem("share code: the pasted lists hold {}, {} and {} overrides, expected 1 each",
+                                ItemOverrides.all().size(), MobOverrides.all().size(), PlayerOverrides.all().size());
+                    // The Hand part also adds the code's name as a preset.
+                    if (UserHandPresets.find("Mine") == null || UserHandPresets.find("Round trip") == null)
+                        TestSmoke.problem("share code: the pasted presets are {}", UserHandPresets.all().stream().map(preset -> preset.name).toList());
+                }));
+        s.add(new Scene("Share", "Only changed values", PLAYERS,
+                "A Size code with only Your Scale 2 was pasted over Other Players' Scale 3 and Name Tag Size 2: you are twice "
+                        + "as tall, the others normal size, and name tags still twice as large. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    String code = ShareCode.encode("", List.of(SharePart.SIZE));
+                    ScaleMeConfig.ownerScale = 1.0F;
+                    ScaleMeConfig.othersScale = 3.0F;
+                    ScaleMeConfig.nameTagScale = 2.0F;
+                    try {
+                        if (ShareCode.read(code).count(SharePart.SIZE) != 1) TestSmoke.problem("share code: Size holds more than the changed value");
+                    } catch (ShareCode.InvalidCodeException e) {
+                        TestSmoke.problem("share code: {}", e.message().getString());
+                    }
+                    pasteAll(code);
+                    if (ScaleMeConfig.ownerScale != 2.0F || ScaleMeConfig.othersScale != 1.0F || ScaleMeConfig.nameTagScale != 2.0F)
+                        TestSmoke.problem("share code: Size pasted as owner {}, others {}, name tags {}",
+                                ScaleMeConfig.ownerScale, ScaleMeConfig.othersScale, ScaleMeConfig.nameTagScale);
+                }));
+        s.add(new Scene("Share", "Chosen parts", PLAYERS,
+                "A Size and View code was pasted with only Size chosen: you are twice as tall and the fire overlay is unchanged. "
+                        + "Unticking Size put Your Scale back. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    ScaleMeConfig.fireOverlayOpacity = 40;
+                    String code = ShareCode.encode("", List.of(SharePart.SIZE, SharePart.VIEW));
+                    TestConfig.reset();
+                    try {
+                        ShareCode.Contents contents = ShareCode.read(code);
+                        PasteBackup backup = new PasteBackup();
+                        ShareCode.apply(contents, SharePart.SIZE, backup);
+                        if (ScaleMeConfig.fireOverlayOpacity != 100) TestSmoke.problem("share code: View was pasted without being chosen");
+                        backup.restore(SharePart.SIZE);
+                        if (ScaleMeConfig.ownerScale != 1.0F) TestSmoke.problem("share code: unticking Size left Your Scale at {}", ScaleMeConfig.ownerScale);
+                        ShareCode.apply(contents, SharePart.SIZE, backup);
+                    } catch (ShareCode.InvalidCodeException e) {
+                        TestSmoke.problem("share code: {}", e.message().getString());
+                    }
+                }));
+        s.add(new Scene("Share", "Hand-edited code", PLAYERS,
+                "A code with Your Scale 99, an unknown setting, a word for a number and an unknown choice was pasted: you are "
+                        + "five times as tall, the largest the slider allows, and nothing else changed. The log has no SMOKE PROBLEM lines.", () -> {
+                    pasteAll(code("{\"version\":1,\"parts\":{\"size\":{\"ownerScale\":99,\"futureScale\":2,\"othersScale\":\"big\"},"
+                            + "\"view\":{\"hideOtherPlayersMode\":\"FUTURE_MODE\"}}}"));
+                    if (ScaleMeConfig.ownerScale != 5.0F || ScaleMeConfig.othersScale != 1.0F
+                            || ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF)
+                        TestSmoke.problem("share code: the hand-edited code gave owner {}, others {}, hide {}",
+                                ScaleMeConfig.ownerScale, ScaleMeConfig.othersScale, ScaleMeConfig.hideOtherPlayersMode);
+                }));
+        s.add(new Scene("Share", "Refused codes", PLAYERS,
+                "Nothing changes. The log lists five codes rejected as expected and has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    String code = ShareCode.encode("", List.of(SharePart.SIZE));
+                    expectCodeError("hello", "not_a_code", "plain text");
+                    expectCodeError(code.substring(0, code.length() / 2), "damaged", "half a code");
+                    expectCodeError(code("{\"version\":2,\"parts\":{\"size\":{}}}"), "newer", "a newer version");
+                    expectCodeError(code("{\"version\":1,\"parts\":{\"future\":{}}}"), "newer", "only an unknown part");
+                    expectCodeError(code("{\"version\":1,\"parts\":{\"items\":[]}}"), "empty", "an empty list");
+                    ScaleMeConfig.ownerScale = 1.0F;
+                }));
+        s.add(new Scene("Share", "Undo last paste", PLAYERS,
+                "A code was pasted, its backup saved, read back and restored: you are one and a half times as tall, the Swords "
+                        + "override is the only one and the pasted preset is gone. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.ownerScale = 3.0F;
+                    ScaleMeConfig.customHandEnabled = true;
+                    add("Staffs", 0.6F, new Entry(Type.NAME, "staff"));
+                    String code = ShareCode.encode("Theirs", List.of(SharePart.SIZE, SharePart.HAND, SharePart.ITEMS));
+                    TestConfig.reset();
+                    ScaleMeConfig.ownerScale = 1.5F;
+                    add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
+                    withoutPasteBackup(() -> {
+                        PasteBackup backup = pasteAll(code);
+                        if (backup == null) return;
+                        backup.save();
+                        PasteBackup saved = PasteBackup.load();
+                        if (saved == null) {
+                            TestSmoke.problem("share code: the saved backup couldn't be read");
+                            return;
+                        }
+                        saved.restoreAll();
+                    });
+                    if (ScaleMeConfig.ownerScale != 1.5F || ScaleMeConfig.customHandEnabled || ItemOverrides.all().size() != 1
+                            || UserHandPresets.find("Theirs") != null)
+                        TestSmoke.problem("share code: after undo owner {}, custom hand {}, {} item overrides, presets {}",
+                                ScaleMeConfig.ownerScale, ScaleMeConfig.customHandEnabled, ItemOverrides.all().size(),
+                                UserHandPresets.all().stream().map(preset -> preset.name).toList());
+                }));
+        //? if >=1.21.10 {
+        addShareMenuScenes(s);
+        //?}
+    }
+
+    //? if >=1.21.10 {
+    private static void addShareMenuScenes(List<Scene> s) {
+        s.add(new Scene("Share", "Menu: copy", PLAYERS,
+                "The footer reads Reset Page, Share, Cancel and Done. Share is open in place of the Size tab's rows: a back "
+                        + "arrow and Share, a Copy a Code section with a name box, then Size (1 changed, ticked), Name Tags "
+                        + "(default), Hand, View, Item, Entity and Player Overrides (none, greyed out, the players one shows 1 "
+                        + "and is ticked) and My Presets (none), then Copy Code, a Paste a Code section and Paste Code. Hover "
+                        + "Hand: the preview shows the hands; hover Size: the lineup again.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    addPlayer("Techno", 2.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                }).menu(0).menuOpened(() -> TestMenu.menu().openShare()));
+        s.add(new Scene("Share", "Menu: paste", PLAYERS,
+                "A Size and Players code named Friends was pasted: you are twice as tall and Technoblade three times. The rows "
+                        + "read \"Friends\" holds:, Size (sets 1, ticked), Player Overrides (adds 1, ticked), then Keep and Discard. "
+                        + "Untick Size: you are normal size again. Discard: Technoblade is normal too and the copy view comes back.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    addPlayer("Techno", 3.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                    String code = ShareCode.encode("Friends", List.of(SharePart.SIZE, SharePart.PLAYERS));
+                    TestConfig.reset();
+                    pasteInMenu(code);
+                }).menu(0).menuOpened(() -> {
+                    TestMenu.menu().openShare();
+                    ScaleMeState.session().share.paste();
+                    restoreClipboard();
+                    TestMenu.rebuild();
+                }));
+        s.add(new Scene("Share", "Menu: discard and cancel", PLAYERS,
+                "Nothing changes in the world. A code was pasted in the menu, a part unticked and the rest discarded, then pasted "
+                        + "again, kept and the menu cancelled: the settings and the pasted preset are gone. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.ownerScale = 2.0F;
+                    ScaleMeConfig.customHandEnabled = true;
+                    String code = ShareCode.encode("Pasted", List.of(SharePart.SIZE, SharePart.HAND));
+                    TestConfig.reset();
+                    pasteInMenu(code);
+                }).menu(0).menuOpened(() -> {
+                    ShareChoice share = ScaleMeState.session().share;
+                    TestMenu.menu().openShare();
+                    share.paste();
+                    share.togglePasted(SharePart.SIZE);
+                    if (ScaleMeConfig.ownerScale != 1.0F) TestSmoke.problem("share menu: unticking Size left Your Scale at {}", ScaleMeConfig.ownerScale);
+                    share.discard();
+                    if (ScaleMeConfig.customHandEnabled || UserHandPresets.find("Pasted") != null)
+                        TestSmoke.problem("share menu: Discard left Custom Hand {} and presets {}", ScaleMeConfig.customHandEnabled,
+                                UserHandPresets.all().stream().map(preset -> preset.name).toList());
+                    share.paste();
+                    share.keep();
+                    restoreClipboard();
+                    TestMenu.menu().cancel();
+                    if (ScaleMeConfig.ownerScale != 1.0F || UserHandPresets.find("Pasted") != null)
+                        TestSmoke.problem("share menu: Cancel left Your Scale at {} and presets {}", ScaleMeConfig.ownerScale,
+                                UserHandPresets.all().stream().map(preset -> preset.name).toList());
+                }));
+    }
+
+    // Menu scenes paste from the clipboard like a player, so the player's own clipboard is put back afterwards.
+    private static String savedClipboard;
+
+    private static void pasteInMenu(String code) {
+        if (savedClipboard == null) savedClipboard = Minecraft.getInstance().keyboardHandler.getClipboard();
+        Minecraft.getInstance().keyboardHandler.setClipboard(code);
+    }
+
+    private static void restoreClipboard() {
+        if (savedClipboard == null) return;
+        Minecraft.getInstance().keyboardHandler.setClipboard(savedClipboard);
+        savedClipboard = null;
+    }
+    //?}
+
+    private static void checkShareParts() {
+        for (Field field : ScaleMeConfig.class.getFields()) {
+            MidnightConfig.Entry entry = field.getAnnotation(MidnightConfig.Entry.class);
+            if (entry == null) continue;
+            SharePart part = SharePart.of(field);
+            boolean other = entry.category().equals(ScaleMeConfig.OTHER);
+            if (other != (part == null)) TestSmoke.problem("share parts: {} is in {}", field.getName(), part);
+            int holders = 0;
+            for (SharePart each : SharePart.values()) {
+                if (each.fields().contains(field)) holders++;
+            }
+            if (holders != (other ? 0 : 1)) TestSmoke.problem("share parts: {} is in {} parts", field.getName(), holders);
+        }
+        //? if >=1.21.10 {
+        List<SharePart> tabs = List.of(SharePart.SIZE, SharePart.NAME_TAGS, SharePart.HAND, SharePart.VIEW);
+        List<Page> pages = SettingsPages.all();
+        for (int i = 0; i < pages.size(); i++) {
+            SharePart tab = tabs.get(i);
+            pages.get(i).settings().forEach(setting -> {
+                SharePart part = SharePart.of(setting.field());
+                // The Hypixel notice sits on the View tab but is the player's own, so it isn't shared.
+                if (part != tab && !setting.field().getName().equals("showHypixelNotice"))
+                    TestSmoke.problem("share parts: {} is on the {} tab but in {}", setting.field().getName(), tab, part);
+            });
+        }
+        //?}
+    }
+
+    // A code holding this JSON, for codes the mod itself would never write.
+    private static String code(String json) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (GZIPOutputStream out = new GZIPOutputStream(bytes)) {
+            out.write(json.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+        return "ScaleMe[Test]:" + Base64.getEncoder().encodeToString(bytes.toByteArray());
+    }
+
+    // Runs with no saved paste backup, then puts the player's own back, so a scene never leaves one behind.
+    private static void withoutPasteBackup(Runnable run) {
+        Path file = configFile("before-paste");
+        try {
+            byte[] before = Files.exists(file) ? Files.readAllBytes(file) : null;
+            Files.deleteIfExists(file);
+            try {
+                run.run();
+            } finally {
+                Files.deleteIfExists(file);
+                if (before != null) Files.write(file, before);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // The preset after a trip through a share code's My Presets part. Scenes start from the default hand view, which is Small's.
+    private static UserHandPreset sharedCopy(HandPresets preset) {
+        UserHandPreset own = UserHandPreset.of("Shared", preset.build());
+        UserHandPresets.put(own);
+        String code = ShareCode.encode("", List.of(SharePart.PRESETS));
+        UserHandPresets.delete(own);
+        pasteAll(code);
+        UserHandPreset pasted = UserHandPresets.find("Shared");
+        if (pasted == null) throw new IllegalStateException("The shared preset wasn't added");
+        return pasted;
     }
 
     // Item overrides and presets. A fresh config has no overrides, so each scene adds what it is about.
@@ -1264,9 +1520,9 @@ public final class TestScenes {
                         + "the sword is much larger, from the code's other entry.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     ItemOverride swords = add("Swords", 1.6F, new Entry(Type.GROUP, "swords"), new Entry(Type.ITEM, "minecraft:stick"));
-                    String code = withUnknownEntryType(OverrideCode.encode(OverrideCode.Kind.ITEMS, List.of(swords)), "ITEM");
+                    String code = withUnknownEntryType(ShareCode.encode(OverrideLists.ITEMS, List.of(swords)), "ITEM");
                     ItemOverrides.all().clear();
-                    pasteCode(OverrideCode.Kind.ITEMS, code);
+                    pasteCode(code);
                     expectNoUnknownEntries();
                 }).hands(sword, shield));
         s.add(new Scene("Overrides", "Hand-edited file", PLAYERS,
@@ -1292,7 +1548,7 @@ public final class TestScenes {
                         + "empty: the sword is normal size and nothing crashes.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     add("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
-                    for (OverrideCode.Kind<?, ?> kind : OverrideCode.Kind.ALL) expectKeptAsBroken(kind.list());
+                    for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) expectKeptAsBroken(kind.list());
                     Path presets = configFile("hand-presets");
                     withFile(presets, BROKEN_JSON, () -> {
                         forget(UserHandPresets.class, null, "presets");
@@ -1381,7 +1637,7 @@ public final class TestScenes {
                 }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: own presets", PLAYERS,
                 "Hand tab. The open tray lists Your Settings, a line, the six presets, another line, then Big Sword "
-                        + "and Small Hands, each with a ✕ at its right end. Under the field: Save as Preset and Share.", () -> {
+                        + "and Small Hands, each with a ✕ at its right end. Under the field: a full-width Save as Preset.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     HandSettings big = new HandSettings();
                     big.mainItemSize = 1.8F;
@@ -1405,27 +1661,6 @@ public final class TestScenes {
                     UserHandPresets.put(UserHandPreset.of("Big Sword", new HandSettings()));
                     ScaleMeState.session().presets.startAction(PresetChoice.Action.SAVE);
                     ScaleMeState.session().presets.draftName = "Big Sword";
-                }).hands(sword, shield).menu(2));
-        s.add(new Scene("Overrides", "Menu: share", PLAYERS,
-                "Hand tab. Under the Presets field: Export Code, Import Code and a ✕.", () -> {
-                    ScaleMeConfig.customHandEnabled = true;
-                    ScaleMeState.session().presets.startAction(PresetChoice.Action.SHARE);
-                }).hands(sword, shield).menu(2));
-        s.add(new Scene("Overrides", "Menu: export", PLAYERS,
-                "Hand tab. A focused, empty name box, a greyed-out Copy Code button and a ✕. A grey line above the "
-                        + "box reads Name the preset your friends will get; the preview shows no such hint.", () -> {
-                    ScaleMeConfig.customHandEnabled = true;
-                    ScaleMeState.session().presets.startAction(PresetChoice.Action.EXPORT);
-                }).hands(sword, shield).menu(2));
-        s.add(new Scene("Overrides", "Menu: export own preset", PLAYERS,
-                "Hand tab. The settings equal your saved preset Big Sword, which was never loaded. Export's name box "
-                        + "already reads Big Sword and Copy Code is active.", () -> {
-                    ScaleMeConfig.customHandEnabled = true;
-                    HandSettings big = new HandSettings().loadFromConfig();
-                    big.mainItemSize = 1.8F;
-                    UserHandPresets.put(UserHandPreset.of("Big Sword", big));
-                    big.writeToConfig();
-                    ScaleMeState.session().presets.startAction(PresetChoice.Action.EXPORT);
                 }).hands(sword, shield).menu(2));
         s.add(new Scene("Overrides", "Menu: create button", PLAYERS,
                 "Hand tab. Under the item picker a button reads Create Override for Held Item; the picker says Uses: Main Settings.",
@@ -1531,22 +1766,44 @@ public final class TestScenes {
         for (int i = 0; i < Math.abs(notches); i++) ThirdPersonCamera.scroll(Math.signum(notches));
     }
 
-    // Returns how many entries were dropped as already covered, or -1 if the code was refused.
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int pasteCode(OverrideCode.Kind<T, E> kind, String code) {
+    // Applies every part of a code, as /scaleme import does but without saving. Null if the code was refused.
+    private static PasteBackup pasteAll(String code) {
         try {
-            return kind.list().addAll(OverrideCode.decode(kind, code));
-        } catch (HandPresetCode.InvalidCodeException e) {
+            ShareCode.Contents contents = ShareCode.read(code);
+            PasteBackup backup = new PasteBackup();
+            for (SharePart part : contents.parts()) ShareCode.apply(contents, part, backup);
+            return backup;
+        } catch (ShareCode.InvalidCodeException e) {
+            TestSmoke.problem("share code: {}", e.message().getString());
+            return null;
+        }
+    }
+
+    // Returns how many entries were dropped as already covered, or -1 if the code was refused.
+    private static int pasteCode(String code) {
+        try {
+            ShareCode.Contents contents = ShareCode.read(code);
+            PasteBackup backup = new PasteBackup();
+            int dropped = 0;
+            for (SharePart part : contents.parts()) dropped += ShareCode.apply(contents, part, backup);
+            return dropped;
+        } catch (ShareCode.InvalidCodeException e) {
             TestSmoke.problem("share code: {}", e.message().getString());
             return -1;
         }
     }
 
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void expectCodeError(OverrideCode.Kind<T, E> kind, String code, String what) {
+    private static void expectCodeError(String code, String reason, String what) {
         try {
-            OverrideCode.decode(kind, code);
+            ShareCode.read(code);
             TestSmoke.problem("share code: {} was accepted", what);
-        } catch (HandPresetCode.InvalidCodeException e) {
-            LOGGER.info("Share code rejected as expected ({}): {}", what, e.message().getString());
+        } catch (ShareCode.InvalidCodeException e) {
+            String expected = Component.translatable("scaleme.share.code." + reason).getString();
+            if (!e.message().getString().equals(expected)) {
+                TestSmoke.problem("share code: {} was refused with \"{}\", expected \"{}\"", what, e.message().getString(), expected);
+            } else {
+                LOGGER.info("Share code rejected as expected ({}): {}", what, expected);
+            }
         }
     }
 
@@ -1602,13 +1859,13 @@ public final class TestScenes {
     // Sets every override file aside first, one kind per call, so nothing is left for a later run.
     //? if >=1.21.10 {
     private static void saveReadBackCancel(int kind) {
-        List<OverrideCode.Kind<?, ?>> kinds = OverrideCode.Kind.ALL;
+        List<OverrideLists.Kind<?, ?>> kinds = OverrideLists.ALL;
         if (kind < kinds.size()) {
             withFile(configFile(kinds.get(kind).list().kind() + "-overrides"), "[]", () -> saveReadBackCancel(kind + 1));
             return;
         }
         List<String> saved = new ArrayList<>();
-        for (OverrideCode.Kind<?, ?> each : kinds) saved.add(each.list().snapshot());
+        for (OverrideLists.Kind<?, ?> each : kinds) saved.add(each.list().snapshot());
         new SettingsSnapshot(SettingsPages.all()).save();
         for (int i = 0; i < kinds.size(); i++) {
             OverrideList<?, ?> list = kinds.get(i).list();
@@ -1622,7 +1879,7 @@ public final class TestScenes {
         if (opened.hasChanges()) TestSmoke.problem("a menu that was just opened has changes to cancel");
         List<Object> deleted = new ArrayList<>();
         List<Integer> revisions = new ArrayList<>();
-        for (OverrideCode.Kind<?, ?> each : kinds) {
+        for (OverrideLists.Kind<?, ?> each : kinds) {
             deleted.add(each.list().all());
             each.list().all().clear();
             each.list().changed();
@@ -1689,7 +1946,8 @@ public final class TestScenes {
     // Swaps one entry type in a share code for one this version doesn't know, as a code from a newer version could hold.
     private static String withUnknownEntryType(String code, String type) {
         try {
-            byte[] packed = Base64.getDecoder().decode(code.substring(OverrideCode.PREFIX.length()));
+            int start = code.indexOf("]:") + 2;
+            byte[] packed = Base64.getDecoder().decode(code.substring(start));
             String json;
             try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(packed))) {
                 json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -1698,7 +1956,7 @@ public final class TestScenes {
             try (GZIPOutputStream out = new GZIPOutputStream(bytes)) {
                 out.write(json.replace("\"type\":\"" + type + "\"", "\"type\":\"FUTURE\"").getBytes(StandardCharsets.UTF_8));
             }
-            return OverrideCode.PREFIX + Base64.getEncoder().encodeToString(bytes.toByteArray());
+            return code.substring(0, start) + Base64.getEncoder().encodeToString(bytes.toByteArray());
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }

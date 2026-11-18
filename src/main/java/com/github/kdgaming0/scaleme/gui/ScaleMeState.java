@@ -37,6 +37,7 @@ public final class ScaleMeState {
     public boolean groupPickerOpen;
     public Component notice;
     public final PresetChoice presets = new PresetChoice();
+    public final ShareChoice share = new ShareChoice();
     private int page;
     private PreviewTarget target = PreviewTarget.NONE;
 

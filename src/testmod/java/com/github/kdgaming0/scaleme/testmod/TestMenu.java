@@ -68,7 +68,13 @@ final class TestMenu {
         ScaleMeState.session().closeOverride();
         ScaleMeState.session().openList = null;
         ScaleMeState.session().presetTip = false;
+        ScaleMeState.session().share.finish(false);
         ScaleMeState.session().leavePage();
+    }
+
+    static ScaleMeScreen menu() {
+        if (screen(Minecraft.getInstance()) instanceof ScaleMeScreen menu) return menu;
+        throw new IllegalStateException("The menu isn't open");
     }
 
     // Rebuilds the open menu, as a change made in it does, for scenes that change settings after the menu opened.
