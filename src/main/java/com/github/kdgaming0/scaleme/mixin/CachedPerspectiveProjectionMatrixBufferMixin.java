@@ -1,7 +1,9 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 //? if >=1.21.10 <26.1 {
-/*import com.github.kdgaming0.scaleme.util.PreviewViewport;
+/*import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
+import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -23,7 +25,8 @@ public abstract class CachedPerspectiveProjectionMatrixBufferMixin {
     @Unique
     private int scaleme$viewportGeneration;
 
-    @Inject(method = "getBuffer", at = @At("HEAD"))
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @Inject(require = 0, method = "getBuffer", at = @At("HEAD"))
     private void scaleme$rebuildOnViewportChange(int width, int height, float fov, CallbackInfoReturnable<GpuBufferSlice> cir) {
         int generation = PreviewViewport.generation();
         if (scaleme$viewportGeneration == generation) return;
@@ -31,7 +34,8 @@ public abstract class CachedPerspectiveProjectionMatrixBufferMixin {
         this.width = -1;
     }
 
-    @WrapOperation(
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @WrapOperation(require = 0,
             method = "createProjectionMatrix",
             at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;perspective(FFFF)Lorg/joml/Matrix4f;")
     )

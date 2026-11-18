@@ -5,7 +5,8 @@ import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
-import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -62,7 +63,7 @@ public final class HandPreview {
         LocalPlayer player = player();
         if (player == null) return null;
         if (!ScaleMeConfig.customHandEnabled) return hint("custom_hand_off");
-        ItemOverride edited = HandOverrides.edited();
+        ItemOverride edited = MenuPreview.edited();
         if (edited != null && !edited.enabled) return hint("override_off");
         ItemStack main = shownItem();
         boolean mainEmpty = main.isEmpty();

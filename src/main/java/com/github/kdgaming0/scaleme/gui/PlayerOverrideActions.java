@@ -4,15 +4,9 @@ package com.github.kdgaming0.scaleme.gui;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverride.Entry;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
-import com.github.kdgaming0.scaleme.util.EntityScales;
-import com.github.kdgaming0.scaleme.util.OverrideFacts;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,19 +23,6 @@ public final class PlayerOverrideActions {
         PlayerOverrides.all().add(override);
         PlayerOverrides.changed();
         return override;
-    }
-
-    public static @Nullable Player targetedPlayer() {
-        Entity entity = Minecraft.getInstance().crosshairPickEntity;
-        return entity instanceof Player player && player != Minecraft.getInstance().player ? player : null;
-    }
-
-    public static String nameOf(Player player) {
-        if (EntityScales.isNpc(player)) {
-            String label = OverrideFacts.of(player).newestLabel();
-            if (label != null) return label;
-        }
-        return player.getName().getString();
     }
 
     public static boolean addName(PlayerOverride override, String name) {

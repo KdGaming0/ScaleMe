@@ -3,7 +3,6 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.EntityScales;
-import com.github.kdgaming0.scaleme.util.PlayerScales;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -109,7 +108,6 @@ public record LineupSlot(Entity entity, Component label, @Nullable Component nam
         RemotePlayer you = withId(new RemotePlayer(level, self.getGameProfile()), nextId);
         RemotePlayer other = withId(new RemotePlayer(level, new GameProfile(uuidWithVersion(4), "Steve")), nextId);
         RemotePlayer npc = withId(new RemotePlayer(level, new GameProfile(uuidWithVersion(NPC_UUID_VERSION), "NPC")), nextId);
-        PlayerScales.previewOwner(you);
 
         List<LineupSlot> slots = new ArrayList<>();
         slots.add(new LineupSlot(you, label("you"), self.getDisplayName(), PreviewTarget.OWN_PLAYER));

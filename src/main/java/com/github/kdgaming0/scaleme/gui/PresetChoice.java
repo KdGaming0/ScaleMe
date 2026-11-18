@@ -6,9 +6,9 @@ import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.UserHandPreset;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
-import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HandPreset;
 import com.github.kdgaming0.scaleme.util.HandPresets;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -46,7 +46,7 @@ public final class PresetChoice {
     public @Nullable HandPreset matching() {
         HandPreset loaded = loaded();
         if (loaded != null) return loaded;
-        ItemOverride override = HandOverrides.edited();
+        ItemOverride override = MenuPreview.edited();
         JsonElement current = GSON.toJsonTree(override != null ? override.settings : new HandSettings().loadFromConfig());
         List<HandPreset> presets = new ArrayList<>(List.of(HandPresets.values()));
         presets.addAll(UserHandPresets.all());
@@ -58,7 +58,7 @@ public final class PresetChoice {
     }
 
     public void load(HandPreset preset) {
-        ItemOverride override = HandOverrides.edited();
+        ItemOverride override = MenuPreview.edited();
         if (before == null) before = Saved.of(override);
         if (override != null) override.settings = preset.build();
         else preset.applyToMain();
@@ -154,7 +154,7 @@ public final class PresetChoice {
     }
 
     private static UserHandPreset current(String name) {
-        ItemOverride override = HandOverrides.edited();
+        ItemOverride override = MenuPreview.edited();
         return UserHandPreset.of(name, override != null ? override.settings : new HandSettings().loadFromConfig());
     }
 

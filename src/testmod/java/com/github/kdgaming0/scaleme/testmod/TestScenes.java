@@ -32,7 +32,8 @@ import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsPages;
 import com.github.kdgaming0.scaleme.gui.settings.SettingsSnapshot;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
-import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 //?}
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import eu.midnightdust.lib.config.MidnightConfig;
@@ -535,6 +536,10 @@ public final class TestScenes {
                         + "You, Player and NPC stand on one floor line with their name tags and reach the dashed Normal size line. "
                         + "Every ↺ button is greyed out.",
                 () -> {}).menu(0));
+        s.add(new Scene("Menu", "Preview hook warning", PLAYERS,
+                "As Size: players, plus a red ⚠ in the preview's top right corner. Hovering it shows a tooltip saying another "
+                        + "mod changes how parts of this preview are drawn and that your settings still work.",
+                () -> TestConfig.forceHookOff(MenuPreview.VIEW_HOOK, true)).menu(0));
         s.add(new Scene("Menu", "Size: players changed", PLAYERS,
                 "You are twice as tall, Player is half size, the NPC three times as tall. The lineup zooms out so the NPC "
                         + "and its tag fit, ×2.00, ×0.50 and ×3.00 show under the labels, and the three scale ↺ buttons are active.", () -> {

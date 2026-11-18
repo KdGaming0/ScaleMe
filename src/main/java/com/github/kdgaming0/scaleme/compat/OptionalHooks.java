@@ -45,6 +45,8 @@ public final class OptionalHooks implements IMixinConfigPlugin {
     // Read by the test mod's smoke run, which counts a skipped hook as a problem and zero checks as a broken check.
     private static final AtomicInteger CHECKED = new AtomicInteger();
     private static final List<String> SKIPPED = new CopyOnWriteArrayList<>();
+    // The features turned off, by their CompatHook name.
+    private static final Set<String> OFF = ConcurrentHashMap.newKeySet();
     // Per thread, the class it transformed last, waiting until every extension is done with it. Classes load on more
     // than one thread, so a thread only checks its own.
     private static final Map<Thread, Finished> FINISHED = new ConcurrentHashMap<>();
@@ -114,18 +116,27 @@ public final class OptionalHooks implements IMixinConfigPlugin {
         }
     }
 
+    /**
+     * Whether a hook of this feature found nothing to hook, so the feature is turned off.
+     */
+    public static boolean isOff(String feature) {
+        checkFinished();
+        return OFF.contains(feature);
+    }
+
     private record Finished(ClassNode targetClass, List<String[]> hooks) {
         void check() {
             for (String[] hook : hooks) {
                 CHECKED.incrementAndGet();
                 if (isCalled(targetClass, hook[0])) continue;
                 SKIPPED.add(targetClass.name + "#" + hook[0]);
+                OFF.add(hook[1]);
                 String target = targetClass.name.substring(targetClass.name.lastIndexOf('/') + 1);
                 // In development no other mod is the likely cause, but a target that changed in this version.
                 if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
                     LOGGER.error("Scale Me: optional hook {} found nothing to hook in {}; check its target ('{}').", hook[0], target, hook[1]);
                 } else {
-                    LOGGER.warn("Scale Me: '{}' is turned off because another mod changed {}. The rest of Scale Me still works.", hook[1], target);
+                    LOGGER.warn("Scale Me turned off '{}' because another installed mod changes the same part of the game ({}) in a way Scale Me can't work alongside. This prevents a crash. The rest of Scale Me still works.", hook[1], target);
                 }
             }
         }

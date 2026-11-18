@@ -1,8 +1,9 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.compat.CompatHook;
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
+import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -12,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
-import com.github.kdgaming0.scaleme.util.PreviewViewport;
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -131,7 +132,7 @@ public abstract class HudMixin {
     private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
                                               int x, int y, float u, float v, int width, int height,
                                               int textureWidth, int textureHeight, Operation<Void> original) {
-        if (ScaleMeConfig.spyglassOverlayOpacity == 100) {
+        if (ScreenOverlays.spyglassOpacity() == 1.0F) {
             original.call(graphics, pipeline, texture, x, y, u, v, width, height, textureWidth, textureHeight);
             return;
         }
@@ -157,7 +158,7 @@ public abstract class HudMixin {
     private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int z,
                                               float u, float v, int width, int height, int textureWidth,
                                               int textureHeight, Operation<Void> original) {
-        if (ScaleMeConfig.spyglassOverlayOpacity == 100) {
+        if (ScreenOverlays.spyglassOpacity() == 1.0F) {
             original.call(graphics, texture, x, y, z, u, v, width, height, textureWidth, textureHeight);
             return;
         }
@@ -194,10 +195,10 @@ public abstract class HudMixin {
     @Shadow
     protected abstract void extractTextureOverlay(GuiGraphicsExtractor graphics, Identifier texture, float alpha);
 
-    @CompatHook("Overlay previews in the settings menu")
+    @CompatHook(MenuPreview.OVERLAY_HOOK)
     @Inject(require = 0, method = CAMERA_OVERLAYS, at = @At("RETURN"))
     private void scaleme$previewOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        switch (ScreenOverlays.preview()) {
+        switch (MenuPreview.overlay()) {
             case PUMPKIN -> {
                 if (Minecraft.getInstance().options.getCameraType().isFirstPerson())
                     extractTextureOverlay(graphics, SCALEME$PUMPKIN_BLUR, ScreenOverlays.pumpkinOpacity());
@@ -224,15 +225,7 @@ public abstract class HudMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/CameraType;isFirstPerson()Z")
     )
     private boolean scaleme$thirdPersonCrosshair(boolean firstPerson) {
-        if (firstPerson) return true;
-
-        boolean front = Minecraft.getInstance().options.getCameraType().isMirrored();
-        return switch (ScaleMeConfig.thirdPersonCrosshair) {
-            case OFF -> false;
-            case BACK -> !front;
-            case FRONT -> front;
-            case BOTH -> true;
-        };
+        return firstPerson || ThirdPersonCamera.showsCrosshair(Minecraft.getInstance().options.getCameraType().isMirrored());
     }
 
     // The settings menu's preview: the whole HUD is moved into the preview area and, through
@@ -240,7 +233,7 @@ public abstract class HudMixin {
     // the items the menu shows in your hands, and the vignette is left out.
     // 26.1 renamed the HUD's render methods to extract.
     //? if >=1.21.10 {
-    @CompatHook("HUD in the settings menu preview")
+    @CompatHook(MenuPreview.HUD_HOOK)
     //? if >=26.1 {
     @WrapMethod(require = 0, method = "extractRenderState")
             //?} else
@@ -261,7 +254,7 @@ public abstract class HudMixin {
         }
     }
 
-    @CompatHook("HUD in the settings menu preview")
+    @CompatHook(MenuPreview.HUD_HOOK)
     @ModifyExpressionValue(require = 0,
             //? if >=26.1 {
             method = "extractItemHotbar",
@@ -273,7 +266,7 @@ public abstract class HudMixin {
         return PreviewHeldItem.slot(selected);
     }
 
-    @CompatHook("HUD in the settings menu preview")
+    @CompatHook(MenuPreview.HUD_HOOK)
     @WrapOperation(require = 0,
             //? if >=26.1 {
             method = "extractItemHotbar",
@@ -285,7 +278,7 @@ public abstract class HudMixin {
         return PreviewHeldItem.hotbarItem(index, original.call(inventory, index));
     }
 
-    @CompatHook("HUD in the settings menu preview")
+    @CompatHook(MenuPreview.HUD_HOOK)
     @WrapOperation(require = 0,
             //? if >=26.1 {
             method = "extractItemHotbar",
@@ -298,7 +291,7 @@ public abstract class HudMixin {
     }
 
     // Stop the vignette from darkening the preview area.
-    @CompatHook("HUD in the settings menu preview")
+    @CompatHook(MenuPreview.HUD_HOOK)
     @WrapWithCondition(require = 0,
             //? if >=26.2 {
             method = "extractCameraOverlays",

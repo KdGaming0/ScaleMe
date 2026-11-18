@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.util;
+package com.github.kdgaming0.scaleme.preview;
 
 import org.joml.Matrix4f;
 

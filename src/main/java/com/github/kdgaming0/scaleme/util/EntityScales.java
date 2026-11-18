@@ -12,6 +12,7 @@ import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.InLevelHolder;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -38,7 +39,7 @@ public final class EntityScales {
 
     // Your player, or the menu's stand-in for you.
     private static boolean isOwner(Entity entity) {
-        return entity == Minecraft.getInstance().player || PlayerScales.isOwnerPreview(entity);
+        return entity == Minecraft.getInstance().player || MenuPreview.isOwnerStandIn(entity);
     }
 
     public static boolean isNpc(Player player) {
@@ -149,7 +150,7 @@ public final class EntityScales {
 
         // A menu preview's size stands in for the override's, under the same limits.
         if (holder instanceof Player player) {
-            Float preview = PlayerScales.previewHeldItemScale(player);
+            Float preview = MenuPreview.heldItemScale(player);
             if (isResizableNpc(player)) {
                 if (HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON) return 1.0F;
                 if (preview != null) return preview;
@@ -164,7 +165,7 @@ public final class EntityScales {
 
         if (holder instanceof Mob mob) {
             if (isLimitedZone()) return 1.0F;
-            Float preview = MobScales.previewHeldItemScale(mob);
+            Float preview = MenuPreview.heldItemScale(mob);
             if (preview != null) return preview;
             MobOverride override = MobScales.overrideFor(mob);
             return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.MOB);
@@ -220,8 +221,8 @@ public final class EntityScales {
                 ? ScaleMeConfig.ownerHeldItemSize > 1.0F || ScaleMeConfig.othersHeldItemSize > 1.0F
                 || ScaleMeConfig.npcHeldItemSize > 1.0F || ScaleMeConfig.mobHeldItemSize > 1.0F
                 : ScaleMeConfig.heldItemSize > 1.0F) return true;
-        return !ItemOverrides.all().isEmpty() || HandOverrides.edited() != null || PlayerOverrides.anyEnabled()
-                || MobOverrides.anyEnabled() || PlayerScales.hasPreview() || MobScales.hasPreview();
+        return !ItemOverrides.all().isEmpty() || MenuPreview.edited() != null || PlayerOverrides.anyEnabled()
+                || MobOverrides.anyEnabled() || MenuPreview.showsSizes();
     }
 
     // Whether a held item size other than your own is set, before Hypixel limits.
@@ -255,7 +256,7 @@ public final class EntityScales {
 
     public static float nameTagScale(Entity entity) {
         if (isTagSizeLimited(entity)) return 1.0F;
-        if (entity instanceof Player player && player != Minecraft.getInstance().player) {
+        if (entity instanceof Player player && !isOwner(player)) {
             Float override = PlayerScales.tagScale(player);
             if (override != null) return override;
         }
@@ -293,7 +294,7 @@ public final class EntityScales {
 
     private static int splitDistanceSize(Entity entity) {
         if (entity instanceof Player player) {
-            if (player == Minecraft.getInstance().player) return ScaleMeConfig.ownerTagDistanceSize;
+            if (isOwner(player)) return ScaleMeConfig.ownerTagDistanceSize;
             return isNpc(player) ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.othersTagDistanceSize;
         }
         if (entity instanceof ItemEntity) return ScaleMeConfig.itemTagDistanceSize;
@@ -353,7 +354,7 @@ public final class EntityScales {
 
     private static float splitNameTagScale(Entity entity) {
         if (entity instanceof Player player) {
-            if (player == Minecraft.getInstance().player) return ScaleMeConfig.ownerNameTagScale;
+            if (isOwner(player)) return ScaleMeConfig.ownerNameTagScale;
             return isNpc(player) ? ScaleMeConfig.npcNameTagScale : ScaleMeConfig.othersNameTagScale;
         }
         if (entity instanceof ItemEntity) return ScaleMeConfig.itemNameTagScale;
@@ -428,7 +429,7 @@ public final class EntityScales {
 
     // Whether any name tag could be drawn larger, checked before reading an entity's name.
     private static boolean canEnlargeTags() {
-        if (usesDistanceSize() || PlayerOverrides.anyEnabled() || PlayerScales.hasPreview()) return true;
+        if (usesDistanceSize() || PlayerOverrides.anyEnabled() || MenuPreview.showsSizes()) return true;
         if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale > 1.0F;
         return ScaleMeConfig.ownerNameTagScale > 1.0F || ScaleMeConfig.othersNameTagScale > 1.0F
                 || ScaleMeConfig.npcNameTagScale > 1.0F || ScaleMeConfig.itemNameTagScale > 1.0F

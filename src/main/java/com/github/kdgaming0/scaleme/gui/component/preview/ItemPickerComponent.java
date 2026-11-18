@@ -8,7 +8,7 @@ import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.IconButton;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
-import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

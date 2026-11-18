@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
-import com.github.kdgaming0.scaleme.util.ScreenOverlays;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +42,6 @@ final class TestOverlays {
 
     // Faked through the menu's preview (26.1 and newer), so the station stays dry.
     static void underwater(Minecraft client) {
-        ScreenOverlays.setPreview(ScreenOverlays.Preview.UNDERWATER);
+        MenuPreview.setOverlay(MenuPreview.Overlay.UNDERWATER);
     }
 }

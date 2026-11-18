@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >=1.21.11
-import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 *///?}
 
 @Mixin(LivingEntity.class)

@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.util;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -15,8 +16,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 
-import java.util.*;
-import java.util.function.DoubleSupplier;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -25,10 +25,6 @@ import java.util.regex.Pattern;
  * Entities slider.
  */
 public final class MobScales {
-    // The menu's preview mobs, which show a set scale whatever the rules say. Empty outside the menu.
-    private static final Map<Entity, DoubleSupplier> PREVIEW = new IdentityHashMap<>();
-    private static final Map<Entity, DoubleSupplier> PREVIEW_HELD_ITEM = new IdentityHashMap<>();
-
     private MobScales() {
     }
 
@@ -66,54 +62,17 @@ public final class MobScales {
     }
 
     public static float scale(Mob mob) {
-        if (!PREVIEW.isEmpty()) {
-            DoubleSupplier preview = PREVIEW.get(mob);
-            if (preview != null) return (float) preview.getAsDouble();
-        }
+        Float preview = MenuPreview.scale(mob);
+        if (preview != null) return preview;
         if (!configured()) return 1.0F;
         MobOverride override = overrideFor(mob);
         return override != null ? override.scale : categoryScale(category(mob));
     }
 
-    /**
-     * Shows a menu preview mob at the given scale, read every frame so a slider shows at once. Cleared with
-     * {@link #clearPreview()}, which the menu calls whenever it rebuilds or closes.
-     */
-    public static void preview(Entity entity, DoubleSupplier scale) {
-        PREVIEW.put(entity, scale);
-    }
-
-    /**
-     * Also gives the preview entity a held item size, as an open override's page does.
-     */
-    public static void preview(Entity entity, DoubleSupplier scale, DoubleSupplier heldItem) {
-        PREVIEW.put(entity, scale);
-        PREVIEW_HELD_ITEM.put(entity, heldItem);
-    }
-
-    /**
-     * The held item size a menu preview mob was given, or null for any other mob.
-     */
-    public static Float previewHeldItemScale(Mob mob) {
-        DoubleSupplier preview = PREVIEW_HELD_ITEM.isEmpty() ? null : PREVIEW_HELD_ITEM.get(mob);
-        return preview == null ? null : (float) preview.getAsDouble();
-    }
-
-    public static boolean hasPreview() {
-        return !PREVIEW_HELD_ITEM.isEmpty();
-    }
-
-    public static void clearPreview() {
-        PREVIEW.clear();
-        PREVIEW_HELD_ITEM.clear();
-    }
-
     public static float otherScale(Entity entity) {
         if (entity instanceof FishingHook) return 1.0F;
-        if (!PREVIEW.isEmpty()) {
-            DoubleSupplier preview = PREVIEW.get(entity);
-            if (preview != null) return (float) preview.getAsDouble();
-        }
+        Float preview = MenuPreview.scale(entity);
+        if (preview != null) return preview;
         float slider = entity instanceof Display ? 1.0F : ScaleMeConfig.otherEntityScale;
         if (!MobOverrides.anyEnabled()) return slider;
         MobOverride override = overrideFor(entity);

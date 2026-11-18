@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -87,20 +88,20 @@ public abstract class ScreenEffectRendererMixin {
     *///?}
 
     //? if >=26.3 {
-    @CompatHook("Overlay previews in the settings menu")
+    @CompatHook(MenuPreview.OVERLAY_HOOK)
     @ModifyExpressionValue(method = "submit", at = @At(value = "FIELD",
             target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;isOnFire:Z"), require = 0)
     private boolean scaleme$previewFire(boolean onFire) {
         return onFire || scaleme$firePreviewed();
     }
     //?} elif >=26.2 {
-    /*@CompatHook("Overlay previews in the settings menu")
+    /*@CompatHook(MenuPreview.OVERLAY_HOOK)
     @ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"), require = 0)
     private boolean scaleme$previewFire(boolean onFire) {
         return onFire || scaleme$firePreviewed();
     }
     *///?} elif >=26.1 {
-    /*@CompatHook("Overlay previews in the settings menu")
+    /*@CompatHook(MenuPreview.OVERLAY_HOOK)
     @ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"), require = 0)
     private boolean scaleme$previewFire(boolean onFire) {
         return onFire || scaleme$firePreviewed();
@@ -113,7 +114,7 @@ public abstract class ScreenEffectRendererMixin {
             target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;waterOverlay:Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;"),
             require = 0)
     private PlayerRenderState.WaterOverlay scaleme$underwater(PlayerRenderState.WaterOverlay overlay) {
-        if (overlay == null && ScreenOverlays.preview() == ScreenOverlays.Preview.UNDERWATER)
+        if (overlay == null && MenuPreview.overlay() == MenuPreview.Overlay.UNDERWATER)
             overlay = new PlayerRenderState.WaterOverlay(ARGB.colorFromFloat(0.1F, 1.0F, 1.0F, 1.0F), 0.0F, 0.0F);
         if (overlay == null || ScaleMeConfig.underwaterOverlayOpacity == 100) return overlay;
         return new PlayerRenderState.WaterOverlay(ScreenOverlays.withOpacity(overlay.color(), ScreenOverlays.underwaterOpacity()),
@@ -131,16 +132,16 @@ public abstract class ScreenEffectRendererMixin {
     *///?}
 
     //? if >=26.2 <26.3 {
-    /*@CompatHook("Overlay previews in the settings menu")
+    /*@CompatHook(MenuPreview.OVERLAY_HOOK)
     @ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"), require = 0)
     private boolean scaleme$previewUnderwater(boolean inWater) {
-        return inWater || ScreenOverlays.preview() == ScreenOverlays.Preview.UNDERWATER;
+        return inWater || MenuPreview.overlay() == MenuPreview.Overlay.UNDERWATER;
     }
     *///?} elif >=26.1 <26.2 {
-    /*@CompatHook("Overlay previews in the settings menu")
+    /*@CompatHook(MenuPreview.OVERLAY_HOOK)
     @ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"), require = 0)
     private boolean scaleme$previewUnderwater(boolean inWater) {
-        return inWater || ScreenOverlays.preview() == ScreenOverlays.Preview.UNDERWATER;
+        return inWater || MenuPreview.overlay() == MenuPreview.Overlay.UNDERWATER;
     }
     *///?}
 
@@ -200,6 +201,6 @@ public abstract class ScreenEffectRendererMixin {
 
     @Unique
     private static boolean scaleme$firePreviewed() {
-        return ScreenOverlays.preview() == ScreenOverlays.Preview.FIRE;
+        return MenuPreview.overlay() == MenuPreview.Overlay.FIRE;
     }
 }

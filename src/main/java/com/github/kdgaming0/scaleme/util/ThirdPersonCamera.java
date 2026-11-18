@@ -1,7 +1,10 @@
 package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import net.minecraft.client.CameraType;
 import net.minecraft.util.Mth;
+
+import java.util.function.UnaryOperator;
 
 public final class ThirdPersonCamera {
     public static final float VANILLA_DISTANCE = 4.0F;
@@ -25,6 +28,30 @@ public final class ThirdPersonCamera {
     public static void scroll(double amount) {
         float from = ScaleMeConfig.thirdPersonDistance;
         zoom = clamp(from + zoom - (float) amount * ZOOM_STEP) - from;
+    }
+
+    /**
+     * The view F5 moves to: vanilla's next one, past the one Perspective Cycle skips. First person ends the zoom.
+     */
+    public static CameraType next(CameraType cycled, UnaryOperator<CameraType> cycle) {
+        CameraType skipped = switch (ScaleMeConfig.perspectiveCycle) {
+            case VANILLA -> null;
+            case SKIP_FRONT -> CameraType.THIRD_PERSON_FRONT;
+            case SKIP_BACK -> CameraType.THIRD_PERSON_BACK;
+        };
+        CameraType shown = cycled == skipped ? cycle.apply(cycled) : cycled;
+        if (shown.isFirstPerson()) resetZoom();
+        return shown;
+    }
+
+    // Whether the crosshair shows in third person, seen from the front or the back.
+    public static boolean showsCrosshair(boolean front) {
+        return switch (ScaleMeConfig.thirdPersonCrosshair) {
+            case OFF -> false;
+            case BACK -> !front;
+            case FRONT -> front;
+            case BOTH -> true;
+        };
     }
 
     public static void resetZoom() {

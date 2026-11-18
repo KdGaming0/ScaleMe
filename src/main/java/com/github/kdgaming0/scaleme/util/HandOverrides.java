@@ -4,6 +4,9 @@ import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.duck.HeldItemFactsHolder;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
+//? if >=1.21.10
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -28,8 +31,6 @@ public final class HandOverrides {
     private static int newest;
     private static boolean mainStale = true;
 
-    private static ItemOverride edited;
-
     private HandOverrides() {
     }
 
@@ -38,6 +39,7 @@ public final class HandOverrides {
     }
 
     public static HandSettings forStack(ItemStack stack) {
+        ItemOverride edited = MenuPreview.edited();
         if (edited != null) return edited.settings;
         ItemOverride override = overrideFor(stack);
         return override != null ? override.settings : mainSettings();
@@ -65,15 +67,9 @@ public final class HandOverrides {
         DRAWING[hand.ordinal()] = null;
     }
 
-    public static ItemOverride edited() {
-        return edited;
-    }
-
-    public static void setEdited(ItemOverride override) {
-        edited = override;
-    }
-
+    // The settings the menu's Hand rows edit: the open item override's, else the main ones.
     public static HandSettings editedSettings() {
+        ItemOverride edited = MenuPreview.edited();
         return edited != null ? edited.settings : mainSettings();
     }
 
@@ -83,6 +79,7 @@ public final class HandOverrides {
 
     public static ItemOverride heldOverride(LivingEntity holder, int slot, ItemStack stack) {
         if (stack.isEmpty()) return null;
+        ItemOverride edited = MenuPreview.editedFor(holder);
         if (edited != null) return edited;
         if (ItemOverrides.all().isEmpty()) return null;
         HeldItemFactsHolder.Facts facts = ((HeldItemFactsHolder) holder).scaleme$heldItemFacts(slot);

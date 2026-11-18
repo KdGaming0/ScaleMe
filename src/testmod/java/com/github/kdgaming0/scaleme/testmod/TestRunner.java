@@ -2,7 +2,6 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
-import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -112,8 +111,6 @@ final class TestRunner {
         sceneIndex = Math.floorMod(index, SCENES.size());
         Scene scene = SCENES.get(sceneIndex);
         sceneTicks = 0;
-        ScreenOverlays.setPreview(ScreenOverlays.Preview.NONE);
-
         // Closed first, so it restores the camera and HUD before the next scene sets them.
         //? if >=1.21.10
         TestMenu.close(client);

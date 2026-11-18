@@ -1,12 +1,12 @@
 package com.github.kdgaming0.scaleme.util;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.gui.MobOverrideActions;
-import com.github.kdgaming0.scaleme.gui.PlayerOverrideActions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -31,10 +31,18 @@ public final class LookedAt {
         }
         // Only what you look at in the world counts; the menu's preview cameras would otherwise pick their own targets.
         if (level == null || screenOpen(minecraft)) return;
-        Player player = PlayerOverrideActions.targetedPlayer();
-        if (player != null) playerName = PlayerOverrideActions.nameOf(player);
-        Entity entity = MobOverrideActions.targetedEntity();
-        if (entity != null) entityType = entity.getType();
+        Entity target = minecraft.crosshairPickEntity;
+        if (target instanceof Player player && player != minecraft.player) playerName = nameOf(player);
+        else if (target != null && !(target instanceof Player || target instanceof ItemEntity || target instanceof ArmorStand))
+            entityType = target.getType();
+    }
+
+    private static String nameOf(Player player) {
+        if (EntityScales.isNpc(player)) {
+            String label = OverrideFacts.of(player).newestLabel();
+            if (label != null) return label;
+        }
+        return player.getName().getString();
     }
 
     public static @Nullable String playerName() {

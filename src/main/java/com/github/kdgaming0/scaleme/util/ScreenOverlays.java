@@ -1,9 +1,6 @@
 package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /**
  * The rules for the first-person screen overlays and the Totem of Undying animation. In Hypixel minigames the pumpkin
@@ -14,12 +11,6 @@ public final class ScreenOverlays {
     private static final float FIRE_DEPTH = 0.5F;
     private static final int TOTEM_TICKS = 40;
     private static final float TOTEM_HALF_SIZE = 0.6F;
-    private static final int PREVIEW_PAUSE_TICKS = 10;
-
-    public enum Preview {NONE, FIRE, PUMPKIN, POWDER_SNOW, PORTAL, UNDERWATER, SPYGLASS, TOTEM}
-
-    private static Preview preview = Preview.NONE;
-    private static int previewTicks;
 
     private ScreenOverlays() {
     }
@@ -98,31 +89,5 @@ public final class ScreenOverlays {
 
     private static boolean limited() {
         return HypixelLocation.zone() == HypixelLocation.Zone.MINIGAME;
-    }
-
-    public static Preview preview() {
-        return preview;
-    }
-
-    public static void setPreview(Preview shown) {
-        if (preview != Preview.TOTEM && shown == Preview.TOTEM) previewTicks = Integer.MAX_VALUE;
-        if (preview == Preview.TOTEM && shown != Preview.TOTEM) resetTotem();
-        preview = shown;
-    }
-
-    public static void tickPreview() {
-        if (preview != Preview.TOTEM || Minecraft.getInstance().player == null) return;
-        if (previewTicks++ < totemTicks() + PREVIEW_PAUSE_TICKS) return;
-        previewTicks = 0;
-        //? if >=26.3 {
-        Minecraft.getInstance().player.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
-        //?} else
-        //Minecraft.getInstance().gameRenderer.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
-    }
-
-    private static void resetTotem() {
-        //? if >=26.3 {
-        if (Minecraft.getInstance().player != null) Minecraft.getInstance().player.resetItemActivation();
-        //?}
     }
 }

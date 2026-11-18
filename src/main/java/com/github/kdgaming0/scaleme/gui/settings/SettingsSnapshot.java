@@ -3,7 +3,7 @@ package com.github.kdgaming0.scaleme.gui.settings;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.ConfigFiles;
 import com.github.kdgaming0.scaleme.config.OverrideLists;
-import com.github.kdgaming0.scaleme.util.HandOverrides;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import org.jspecify.annotations.Nullable;
@@ -103,7 +103,7 @@ public final class SettingsSnapshot {
     public void discard() {
         opened.forEach(Setting::setConfigValue);
         for (int i = 0; i < openedOverrides.size(); i++) OverrideLists.ALL.get(i).list().restore(openedOverrides.get(i));
-        HandOverrides.setEdited(null);
+        MenuPreview.setEdited(null);
     }
 
     public void save() {

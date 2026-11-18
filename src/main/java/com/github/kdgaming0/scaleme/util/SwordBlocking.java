@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
@@ -33,7 +34,6 @@ public final class SwordBlocking {
 
     private static boolean useReached;
 
-    private static boolean preview;
     private static float armBase;
 
     private static ItemStack checkedStack;
@@ -47,10 +47,6 @@ public final class SwordBlocking {
         if (hand == InteractionHand.MAIN_HAND) useReached = true;
     }
 
-    public static void setPreview(boolean shown) {
-        preview = shown;
-    }
-
     public static boolean firstPerson(InteractionHand hand) {
         return hand == InteractionHand.MAIN_HAND && blocks(HandOverrides.stackFor(hand));
     }
@@ -62,7 +58,7 @@ public final class SwordBlocking {
     public static boolean thirdPerson(Entity entity) {
         Minecraft client = Minecraft.getInstance();
         if (entity == client.player) return blocks(client.player.getMainHandItem());
-        return preview && PlayerScales.isOwnerPreview(entity) && entity instanceof LivingEntity holder
+        return MenuPreview.blockPose() && MenuPreview.isOwnerStandIn(entity) && entity instanceof LivingEntity holder
                 && allowed(holder.getMainHandItem());
     }
 
@@ -94,7 +90,7 @@ public final class SwordBlocking {
     }
 
     private static boolean held() {
-        if (preview) return true;
+        if (MenuPreview.blockPose()) return true;
         Minecraft client = Minecraft.getInstance();
         if (!client.options.keyUse.isDown()) {
             useReached = false;

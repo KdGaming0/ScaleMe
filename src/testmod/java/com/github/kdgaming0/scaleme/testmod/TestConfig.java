@@ -1,9 +1,10 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.compat.OptionalHooks;
 import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.UserHandPresets;
-import com.github.kdgaming0.scaleme.util.SwordBlocking;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 
 import java.lang.reflect.Field;
@@ -11,6 +12,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 // Remembers the default of every primitive or enum setting, so new ones need no changes here. Only changes the values
 // in memory. runTestWorld deletes the instance's config first, so the values read at startup are the defaults. Override
@@ -43,7 +45,8 @@ final class TestConfig {
             Field ownPresets = UserHandPresets.class.getDeclaredField("presets");
             ownPresets.setAccessible(true);
             ownPresets.set(null, new ArrayList<>());
-            showBlockPose(false);
+            MenuPreview.clear();
+            forceHookOff(MenuPreview.VIEW_HOOK, false);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -51,10 +54,18 @@ final class TestConfig {
 
     // Shows the sword block pose as if right-click were held, through the settings menu's preview flag.
     static void showBlockPose(boolean shown) {
+        MenuPreview.setBlockPose(shown);
+    }
+
+    // Marks an optional hook's feature as turned off, as if another mod had changed its target.
+    @SuppressWarnings("unchecked")
+    static void forceHookOff(String feature, boolean off) {
         try {
-            Field preview = SwordBlocking.class.getDeclaredField("preview");
-            preview.setAccessible(true);
-            preview.setBoolean(null, shown);
+            Field field = OptionalHooks.class.getDeclaredField("OFF");
+            field.setAccessible(true);
+            Set<String> features = (Set<String>) field.get(null);
+            if (off) features.add(feature);
+            else features.remove(feature);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }

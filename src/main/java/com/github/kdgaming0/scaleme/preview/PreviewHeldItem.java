@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.util;
+package com.github.kdgaming0.scaleme.preview;
 
 //? if >=1.21.10 {
 import net.minecraft.client.Minecraft;

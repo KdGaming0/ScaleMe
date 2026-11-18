@@ -8,7 +8,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.util.PreviewViewport;
+import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
+import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -49,7 +51,8 @@ public abstract class GameRendererMixin {
     @Final
     private Projection hudProjection;
 
-    @Inject(method = "<init>", at = @At("TAIL"))
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @Inject(require = 0, method = "<init>", at = @At("TAIL"))
     private void scaleme$rememberHandProjection(CallbackInfo ci) {
         PreviewViewport.setHandProjection(hudProjection);
     }
@@ -58,12 +61,14 @@ public abstract class GameRendererMixin {
     @Final
     private CachedPerspectiveProjectionMatrixBuffer hud3dProjectionMatrixBuffer;
 
-    @Inject(method = "<init>", at = @At("TAIL"))
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @Inject(require = 0, method = "<init>", at = @At("TAIL"))
     private void scaleme$rememberHandProjection(CallbackInfo ci) {
         PreviewViewport.setHandProjection(hud3dProjectionMatrixBuffer);
     }
 
-    @WrapOperation(
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @WrapOperation(require = 0,
             method = "getProjectionMatrix(F)Lorg/joml/Matrix4f;",
             at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;perspective(FFFF)Lorg/joml/Matrix4f;")
     )

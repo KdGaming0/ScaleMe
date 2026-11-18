@@ -5,6 +5,7 @@ import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import eu.midnightdust.lib.config.MidnightConfig;
 import eu.midnightdust.lib.config.MidnightConfig.Entry;
 import net.minecraft.client.gui.components.Tooltip;
@@ -90,8 +91,8 @@ public final class Setting {
 
     private @Nullable Object owner() {
         if (fixedOwner != null) return fixedOwner;
-        if (overrideField == null || HandOverrides.edited() == null) return null;
-        return HandOverrides.edited().settings;
+        if (overrideField == null || MenuPreview.edited() == null) return null;
+        return MenuPreview.edited().settings;
     }
 
     public PreviewTarget target() {

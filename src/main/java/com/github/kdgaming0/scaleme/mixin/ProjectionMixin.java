@@ -1,7 +1,9 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 //? if >=26.1 {
-import com.github.kdgaming0.scaleme.util.PreviewViewport;
+import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.preview.MenuPreview;
+import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.Projection;
@@ -21,7 +23,8 @@ public abstract class ProjectionMixin {
     @Unique
     private int scaleme$viewportGeneration;
 
-    @Inject(method = "setupPerspective(FFFFF)V", at = @At("HEAD"))
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @Inject(require = 0, method = "setupPerspective(FFFFF)V", at = @At("HEAD"))
     private void scaleme$rebuildOnViewportChange(float zNear, float zFar, float fov, float width, float height, CallbackInfo ci) {
         int generation = PreviewViewport.generation();
         if (scaleme$viewportGeneration == generation) return;
@@ -29,7 +32,8 @@ public abstract class ProjectionMixin {
         isMatrixDirty = true;
     }
 
-    @WrapOperation(
+    @CompatHook(MenuPreview.VIEW_HOOK)
+    @WrapOperation(require = 0,
             method = "getMatrix(Lorg/joml/Matrix4f;)Lorg/joml/Matrix4f;",
             at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;setPerspective(FFFFZ)Lorg/joml/Matrix4f;")
     )

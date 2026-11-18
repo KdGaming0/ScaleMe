@@ -14,9 +14,9 @@ public abstract class NameTagStorageMixin {
     @CompatHook("Name tag background")
     @ModifyExpressionValue(method = "add", at = @At(value = "INVOKE",
             //? if >=26.1 {
-            /^target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;getBackgroundOpacity(F)F"),
-            ^///?} else
-            target = "Lnet/minecraft/client/Options;getBackgroundOpacity(F)F"),
+            target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;getBackgroundOpacity(F)F"),
+            //?} else
+            //target = "Lnet/minecraft/client/Options;getBackgroundOpacity(F)F"),
             require = 0)
     private float scaleme$backgroundOpacity(float opacity) {
         return NameTagStyle.backgroundOpacity(opacity);

@@ -5,15 +5,10 @@ import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverride.Entry;
 import com.github.kdgaming0.scaleme.config.MobOverride.Type;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
@@ -39,11 +34,6 @@ public final class MobOverrideActions {
 
     public static Entry typeEntry(EntityType<?> type) {
         return new Entry(Type.TYPE, BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
-    }
-
-    public static @Nullable Entity targetedEntity() {
-        Entity entity = Minecraft.getInstance().crosshairPickEntity;
-        return entity == null || entity instanceof Player || entity instanceof ItemEntity || entity instanceof ArmorStand ? null : entity;
     }
 
     public static @Nullable EntityType<?> type(Entry entry) {

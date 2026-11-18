@@ -53,6 +53,7 @@
   "scaleme.screen.preview.normal_size": "Normal size",
   "scaleme.screen.preview.hidden": "Hidden in game",
   "scaleme.screen.hint.peaceful_mobs": "Hostile mobs and bosses can't be previewed on Peaceful.",
+  "scaleme.screen.preview_hooks_off": "Another mod you have installed changes how the game draws this preview. Scale Me tries to work alongside it, but where that wasn't possible it turned off parts of the preview to avoid a crash, so the preview may not look exactly like the game. Your settings still work.",
   "scaleme.screen.hint.custom_hand_off": "Turn on Custom Hand to change how your hand and items look.",
   "scaleme.screen.hint.held_items_custom_hand": "Held Item Size needs Custom Hand, at the top of the Hand tab.",
   "scaleme.screen.hint.off_hand_empty": "Hold something in your off-hand to see these settings.",
