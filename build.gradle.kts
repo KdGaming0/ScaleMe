@@ -196,6 +196,9 @@ tasks {
         doFirst {
             val instance = rootProject.file(testInstanceDir)
             instance.resolve("config/scaleme.json").delete()
+            instance.resolve("config/scaleme/settings.json").delete()
+            // -PlegacyConfig=<file> starts from a 3.x config instead, to test carrying it over.
+            findProperty("legacyConfig")?.let { rootProject.file(it.toString()).copyTo(instance.resolve("config/scaleme.json")) }
             instance.resolve("options.txt").takeUnless(File::exists)?.run {
                 parentFile.mkdirs()
                 writeText("onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\n")

@@ -2,6 +2,8 @@ package com.github.kdgaming0.scaleme.config;
 
 import eu.midnightdust.lib.config.MidnightConfig;
 
+import java.nio.file.Path;
+
 @SuppressWarnings("unused")
 public class ScaleMeConfig extends MidnightConfig {
     public static final String SCALE = "scale";
@@ -591,4 +593,17 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Entry(category = OTHER)
     public static boolean showHypixelNotice = true;
+
+    @Hidden
+    @Entry(category = OTHER)
+    public static boolean showUpdateNotice = false;
+
+    @Hidden
+    @Entry(category = OTHER)
+    public static boolean showWelcomeNotice = true;
+
+    @Override
+    public Path getJsonFilePath() {
+        return ConfigFiles.file("settings");
+    }
 }

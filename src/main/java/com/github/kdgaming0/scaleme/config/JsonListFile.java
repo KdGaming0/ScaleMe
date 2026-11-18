@@ -4,7 +4,6 @@ import com.github.kdgaming0.scaleme.ScaleMe;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -63,6 +62,6 @@ final class JsonListFile<T> {
     }
 
     private Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve(ScaleMe.MOD_ID + "-" + name + ".json");
+        return ConfigFiles.file(name);
     }
 }

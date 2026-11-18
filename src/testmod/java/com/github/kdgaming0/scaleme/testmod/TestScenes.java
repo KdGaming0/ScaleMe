@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.config.ConfigFiles;
 import com.github.kdgaming0.scaleme.config.HandPresetCode;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ItemOverride;
@@ -32,7 +33,6 @@ import com.github.kdgaming0.scaleme.util.PreviewHeldItem;
 //?}
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import eu.midnightdust.lib.config.MidnightConfig;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -1577,7 +1577,7 @@ public final class TestScenes {
             """;
 
     private static Path configFile(String name) {
-        return FabricLoader.getInstance().getConfigDir().resolve("scaleme-" + name + ".json");
+        return ConfigFiles.file(name);
     }
 
     // Puts the text in the file while it is read, then puts the file back as it was, so nothing is left for a later run.

@@ -90,6 +90,11 @@
   "scaleme.screen.view.third_person": "Third Person",
   "scaleme.hypixel.limited": "Scale Me: Some of your settings have been limited here to keep things fair.",
   "scaleme.hypixel.hide": "[Don't show again]",
+  "scaleme.welcome.title": "Thanks for installing Scale Me",
+  "scaleme.welcome.text": "To use the mod, type %s in chat. From there you can resize players, mobs and items, change how your hands look, and more.",
+  "scaleme.notice.open": "Click to open the settings menu",
+  "scaleme.update.title": "Scale Me 4.0",
+  "scaleme.update.text": "Thanks for updating to Scale Me 4.0! This update is a complete rewrite of the mod, plus many new features. Your 3.x settings have been carried over, but since the code changed, things may not look exactly the same. Type %s to adjust them and explore all the new options in the new and improved settings menu, with a live preview of every setting.",
   "scaleme.hypixel.hidden": "Scale Me: This message won't show again. You can turn it back on in the mod settings.",
 
   "scaleme.midnightconfig.category.scale": "Entity Scale",
