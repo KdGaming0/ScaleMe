@@ -35,11 +35,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 final class TestSmoke {
     private static final Logger LOGGER = LoggerFactory.getLogger("ScaleMe Smoke");
     private static final boolean ENABLED = Boolean.getBoolean("scaleme.test.smoke");
+    // A scene shows at least this long; one with a script stays until its script has played through once.
     private static final int TICKS_PER_SCENE = 30;
     private static final int FIRST_SCENE_TICK = 100;
 
     private static int scenesDone;
     private static int problems;
+    // Set once the last scene is reported: the client still ticks once after it is told to stop.
+    private static boolean finished;
 
     private TestSmoke() {}
 
@@ -50,7 +53,8 @@ final class TestSmoke {
     }
 
     static void tick(Minecraft client, int ticksInWorld) {
-        if (!ENABLED || ticksInWorld < FIRST_SCENE_TICK || ticksInWorld % TICKS_PER_SCENE != 0) return;
+        if (!ENABLED || finished || ticksInWorld < FIRST_SCENE_TICK || TestRunner.sceneTicks() < TICKS_PER_SCENE) return;
+        if (ScriptPlayer.hasScript() && !ScriptPlayer.playedOnce()) return;
 
         report(client);
         scenesDone++;
@@ -61,6 +65,7 @@ final class TestSmoke {
             // Last, because Carpet looks names up online and the players arrive a few seconds after the build.
             checkPlayers(client);
             checkOptionalHooks();
+            finished = true;
             LOGGER.info("SMOKE DONE scenes={} problems={}", scenesDone, problems);
             client.stop();
         }

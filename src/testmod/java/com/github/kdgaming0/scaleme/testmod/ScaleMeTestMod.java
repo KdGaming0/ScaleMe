@@ -5,6 +5,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.TitleScreen;
+// The HUD element registry replaced the HUD render callback in Fabric API for 1.21.6.
+//? if >=1.21.10 {
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.resources.Identifier;
+//?} else
+//import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
 // Dev-only: runs through ./gradlew :<version>:runTestWorld and never ships in the mod jar.
 public class ScaleMeTestMod implements ClientModInitializer {
@@ -14,8 +20,6 @@ public class ScaleMeTestMod implements ClientModInitializer {
         ScaleMeConfig.showWelcomeNotice = false;
         TestConfig.captureDefaults();
         TestKeys.init();
-        // The only test command sets the Hypixel zone, and Hypixel code only exists on 1.21.9 and newer.
-        //? if >=1.21.9
         TestCommands.register();
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -23,6 +27,12 @@ public class ScaleMeTestMod implements ClientModInitializer {
             //? if >=1.21.10
             TestMenu.onInit(client, screen);
         });
+        // Before Minecraft handles this tick's key presses, so the script sees your own clicks too.
+        ClientTickEvents.START_CLIENT_TICK.register(ScriptPlayer::beforeTick);
         ClientTickEvents.END_CLIENT_TICK.register(TestRunner::tick);
+        //? if >=1.21.10 {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("scaleme-testmod", "panel"), (graphics, delta) -> TestPanel.draw(graphics));
+        //?} else
+        //HudRenderCallback.EVENT.register((graphics, delta) -> TestPanel.draw(graphics));
     }
 }

@@ -137,6 +137,10 @@ loom {
             configName = "Test World"
             findProperty("smoke")?.let { vmArg("-Dscaleme.test.smoke=true") }
             findProperty("group")?.let { vmArg("-Dscaleme.test.group=$it") }
+            findProperty("scene")?.let { vmArg("-Dscaleme.test.scene=$it") }
+            // A large window, so the test panel and chat don't overlap. -Pwindow=1280x720 picks another size.
+            val (width, height) = (findProperty("window")?.toString() ?: "1920x1080").split("x")
+            programArgs("--width", width, "--height", height)
         }
         // The test world on a fixed route, for the IDE's profiler. See "Profiling" in CLAUDE.md.
         register("profileWorld") {

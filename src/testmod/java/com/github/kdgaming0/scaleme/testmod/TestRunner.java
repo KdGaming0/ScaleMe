@@ -4,6 +4,7 @@ import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,11 +14,20 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiPredicate;
 
-// Drives a session: opens the world, builds it once chunks are loaded, then moves between scenes.
+/**
+ * Drives a session: opens the world, builds it once chunks are loaded, then shows one scene at a time.
+ * <p>
+ * Which scenes: {@code -Pgroup=Hand,View} keeps whole groups, {@code -Pscene=...} keeps single scenes by number or by
+ * part of their name ({@code -Pscene="hide off-hand,12,totem"}). Given both, a scene must match both. A name that
+ * matches nothing logs a warning and keeps everything, so a typo never gives an empty run.
+ * <p>
+ * Keys: arrows move between scenes and groups, Home rebuilds the world, P switches the script between auto and
+ * manual, Y and N write a verdict to results.md, H hides the panel.
+ */
 final class TestRunner {
     private static final int BUILD_DELAY_TICKS = 40;
-    private static final int LABEL_REFRESH_TICKS = 40;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("ScaleMe Test");
     private static final List<Scene> SCENES = selectedScenes();
@@ -28,28 +38,49 @@ final class TestRunner {
     private static int sceneIndex;
     private static int sceneTicks;
     private static Station currentStation;
+    private static boolean showing;
 
     private TestRunner() {}
 
-    // -Pgroup=Hand (or a comma-separated list) keeps only those groups. Unknown names keep every scene.
     private static List<Scene> selectedScenes() {
         if (TestProfile.ENABLED) return TestProfile.scenes();
-        List<Scene> all = TestScenes.all();
-        String option = System.getProperty("scaleme.test.group", "").trim();
-        if (option.isEmpty()) return all;
+        List<Scene> scenes = filter(TestScenes.all(), "scaleme.test.group", (scene, group) -> scene.group.equalsIgnoreCase(group));
+        return filter(scenes, "scaleme.test.scene", TestRunner::matchesScene);
+    }
 
-        List<String> groups = new ArrayList<>();
-        for (String group : option.split(",")) groups.add(group.trim().toLowerCase(Locale.ROOT));
+    // Keeps the scenes matching any comma-separated token of the property. No property, or no match, keeps them all.
+    private static List<Scene> filter(List<Scene> scenes, String property, BiPredicate<Scene, String> matches) {
+        String option = System.getProperty(property, "").trim();
+        if (option.isEmpty()) return scenes;
 
+        List<String> tokens = new ArrayList<>();
+        for (String token : option.split(",")) {
+            if (!token.isBlank()) tokens.add(token.trim().toLowerCase(Locale.ROOT));
+        }
         List<Scene> selected = new ArrayList<>();
-        for (Scene scene : all) {
-            if (groups.contains(scene.group.toLowerCase(Locale.ROOT))) selected.add(scene);
+        for (Scene scene : scenes) {
+            if (tokens.stream().anyMatch(token -> matches.test(scene, token))) selected.add(scene);
         }
         if (selected.isEmpty()) {
-            LOGGER.warn("No test scenes in group(s) '{}', showing all scenes", option);
-            return all;
+            LOGGER.warn("No test scenes match {}='{}', keeping all {} scenes", property, option, scenes.size());
+            return scenes;
         }
+        LOGGER.info("{}='{}' keeps {} scenes", property, option, selected.size());
         return selected;
+    }
+
+    // A number is a scene's place in the full list; anything else is part of "group: name", ignoring case.
+    private static boolean matchesScene(Scene scene, String token) {
+        if (token.chars().allMatch(Character::isDigit)) return scene.number == Integer.parseInt(token);
+        return (scene.group + ": " + scene.name).toLowerCase(Locale.ROOT).contains(token);
+    }
+
+    // For the results.md header: what this launch was asked to show.
+    static String selection() {
+        String group = System.getProperty("scaleme.test.group", "");
+        String scene = System.getProperty("scaleme.test.scene", "");
+        if (group.isEmpty() && scene.isEmpty()) return "all scenes";
+        return (group.isEmpty() ? "" : "group=" + group + " ") + (scene.isEmpty() ? "" : "scene=" + scene);
     }
 
     static void onTitleScreen() {
@@ -58,6 +89,7 @@ final class TestRunner {
 
     static void tick(Minecraft client) {
         if (client.level == null || client.player == null) {
+            showing = false;
             ticksInWorld = 0;
             if (titleScreenReached && !worldOpened && overlayGone(client)) {
                 worldOpened = true;
@@ -85,13 +117,48 @@ final class TestRunner {
         while (TestKeys.NEXT_GROUP.consumeClick()) showScene(client, groupStart(1));
         while (TestKeys.PREVIOUS_GROUP.consumeClick()) showScene(client, groupStart(-1));
         while (TestKeys.REBUILD.consumeClick()) rebuild(client);
+        while (TestKeys.PAUSE_SCRIPT.consumeClick()) ScriptPlayer.togglePause(client);
+        while (TestKeys.TOGGLE_PANEL.consumeClick()) TestPanel.toggle();
+        while (TestKeys.PASS.consumeClick()) verdict(client, true, "");
+        while (TestKeys.FAIL.consumeClick()) openFailNote(client);
 
-        if (ticksInWorld % LABEL_REFRESH_TICKS == 0) showLabel(client);
         keepBurningOrFrozen(client, server);
         sceneTicks++;
         SCENES.get(sceneIndex).everyTick.accept(client);
+        ScriptPlayer.tick(client);
         TestSmoke.tick(client, ticksInWorld);
         TestProfile.tick(client, ticksInWorld);
+    }
+
+    // Whether a scene is shown, so the panel has something to show.
+    static boolean showing() {
+        return showing;
+    }
+
+    /**
+     * Y, N or /scenetest: writes the verdict for the shown scene to results.md and moves on to the next scene.
+     */
+    static void verdict(Minecraft client, boolean pass, String note) {
+        if (!showing) return;
+        Scene scene = scene();
+        if (pass) TestResults.pass(client, scene);
+        else TestResults.fail(client, scene, note);
+        send(client, Component.literal((pass ? "Passed: " : "Failed: ") + label() + " (written to "
+                + TestResults.file(client).getFileName() + ")").withStyle(pass ? ChatFormatting.GREEN : ChatFormatting.RED), false);
+        showScene(client, sceneIndex + 1);
+    }
+
+    // N: opens chat with the fail command typed, so the note is all that's left to write.
+    private static void openFailNote(Minecraft client) {
+        // ChatScreen takes a second argument from 1.21.10; the screen moved to Gui in 26.2.
+        //? if >=1.21.10 {
+        ChatScreen screen = new ChatScreen("/scenetest fail ", false);
+        //?} else
+        //ChatScreen screen = new ChatScreen("/scenetest fail ");
+        //? if >=26.2 {
+        client.gui.setScreen(screen);
+        //?} else
+        //client.setScreen(screen);
     }
 
     static int sceneCount() {
@@ -111,6 +178,7 @@ final class TestRunner {
         sceneIndex = Math.floorMod(index, SCENES.size());
         Scene scene = SCENES.get(sceneIndex);
         sceneTicks = 0;
+        showing = true;
         // Closed first, so it restores the camera and HUD before the next scene sets them.
         //? if >=1.21.10
         TestMenu.close(client);
@@ -123,15 +191,16 @@ final class TestRunner {
         client.options.setCameraType(scene.camera);
         if (scene.station != currentStation) teleport(client, scene.station);
         equip(client, scene);
+        ScriptKeys.selectSlot(client.player.getInventory(), 0);
+        ScriptPlayer.start(client, scene);
 
-        // Only the current scene's text stays in chat, so it doesn't cover the view.
+        // The panel shows the scene, so chat only keeps what the mod and the scene itself say from now on.
         // The chat moved to Gui.hud in 26.2.
         //? if >=26.2 {
         client.gui.hud.getChat().clearMessages(false);
         //?} else
         //client.gui.getChat().clearMessages(false);
-        send(client, Component.literal(scene.expected).withStyle(ChatFormatting.WHITE), false);
-        showLabel(client);
+        LOGGER.info("Scene {}", label());
         //? if >=1.21.10 {
         if (scene.menuPage >= 0) {
             TestMenu.open(client, scene.menuPage);
@@ -163,7 +232,7 @@ final class TestRunner {
         return index;
     }
 
-    private static void rebuild(Minecraft client) {
+    static void rebuild(Minecraft client) {
         IntegratedServer server = client.getSingleplayerServer();
         if (server != null) server.execute(() -> TestWorld.build(server));
     }
@@ -187,6 +256,11 @@ final class TestRunner {
             TestWorld.command(server, "item replace entity " + name + " weapon.mainhand with " + scene.mainHand);
             TestWorld.command(server, "item replace entity " + name + " weapon.offhand with " + scene.offHand);
             TestWorld.command(server, "item replace entity " + name + " armor.head with " + scene.head);
+            // Slot 0 holds the main hand; the rest of the hotbar is what the scene's script can switch to.
+            for (int slot = 1; slot < 9; slot++) {
+                String item = slot <= scene.hotbar.length ? scene.hotbar[slot - 1] : "air";
+                TestWorld.command(server, "item replace entity " + name + " hotbar." + slot + " with " + item);
+            }
             StationBuilder.FAKE_PLAYER_ITEMS.forEach(command -> TestWorld.command(server, command));
             ServerPlayer player = server.getPlayerList().getPlayerByName(name);
             if (player != null) {
@@ -217,13 +291,11 @@ final class TestRunner {
         });
     }
 
+    // "#12 Hand: Swing off (3/40)": the number is the scene's place in the full list, as -Pscene takes it.
     static String label() {
         Scene scene = SCENES.get(sceneIndex);
-        return "[" + (sceneIndex + 1) + "/" + SCENES.size() + "] " + scene.group + ": " + scene.name;
-    }
-
-    private static void showLabel(Minecraft client) {
-        send(client, Component.literal(label()).withStyle(ChatFormatting.YELLOW), true);
+        String number = scene.number > 0 ? "#" + scene.number + " " : "";
+        return number + scene.group + ": " + scene.name + " (" + (sceneIndex + 1) + "/" + SCENES.size() + ")";
     }
 
     private static void send(Minecraft client, Component message, boolean actionBar) {

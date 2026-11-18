@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 //? if >=1.21.9
 import net.minecraft.resources.Identifier;
 
-// The keys that move between scenes. TestRunner reads them every tick.
+// The test world's keys: moving between scenes, the script, verdicts and the panel. TestRunner reads them every tick.
 final class TestKeys {
     // Categories became objects in 1.21.9.
     //? if >=1.21.9 {
@@ -22,6 +22,12 @@ final class TestKeys {
     static final KeyMapping NEXT_GROUP = register("next_group", InputConstants.KEY_UP);
     static final KeyMapping PREVIOUS_GROUP = register("previous_group", InputConstants.KEY_DOWN);
     static final KeyMapping REBUILD = register("rebuild", InputConstants.KEY_HOME);
+    // Auto mode (the script plays) or manual mode (each step waits for you), see ScriptPlayer.
+    static final KeyMapping PAUSE_SCRIPT = register("pause_script", InputConstants.KEY_P);
+    // Verdicts for results.md, see TestResults.
+    static final KeyMapping PASS = register("pass", InputConstants.KEY_Y);
+    static final KeyMapping FAIL = register("fail", InputConstants.KEY_N);
+    static final KeyMapping TOGGLE_PANEL = register("toggle_panel", InputConstants.KEY_H);
 
     private TestKeys() {}
 

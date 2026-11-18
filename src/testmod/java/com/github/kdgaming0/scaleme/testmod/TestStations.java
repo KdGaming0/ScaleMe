@@ -120,6 +120,9 @@ public final class TestStations {
         b.otherPlayer("Grian", 4);
     });
 
+    // A horse in front of you for Steps.ride, with nothing else near it, so "nearest horse" is always this one.
+    public static final Station RIDING = new Station("Riding", -76, b -> b.mob("horse", null, 0, 1.5D));
+
     public static final Station HELD_ITEMS = new Station("Held items", -66, b -> {
         // A player, an NPC and a husk (it doesn't burn in daylight), each with a sword and a shield.
         // Kept off the centre, where your own player would hide them.
@@ -157,7 +160,7 @@ public final class TestStations {
 
     private static List<Station> all() {
         List<Station> all = new ArrayList<>(List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
-                CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES, HELD_ITEMS, OTHER_ENTITIES));
+                CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES, HELD_ITEMS, OTHER_ENTITIES, RIDING));
         if (TestProfile.ENABLED) all.add(CROWD);
         return all;
     }

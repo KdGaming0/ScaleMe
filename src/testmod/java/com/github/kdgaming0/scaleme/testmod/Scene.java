@@ -4,6 +4,7 @@ import com.github.kdgaming0.scaleme.util.HypixelLocation;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 // One step of the test: settings to apply, where to stand, and what should be visible.
@@ -26,6 +27,12 @@ public final class Scene {
     int classicMenuTab = -1;
     Consumer<Minecraft> everyTick = client -> {};
     Boolean blocking;
+    // Place in the full scene list, 1-based, set by TestScenes.all().
+    int number;
+    // What the player or the world does while the scene is shown, looped. Empty: nothing happens by itself.
+    List<Step> script = List.of();
+    // Items for hotbar slots 1 to 8, for scripts that switch slots. Slot 0 is the main hand.
+    String[] hotbar = new String[0];
     String hookOff;
 
     public Scene(String group, String name, Station station, String expected, Runnable settings) {
@@ -99,6 +106,21 @@ public final class Scene {
     // Treats this optional hook feature (a HookFeatures name) as turned off by another mod, for the scene only.
     public Scene hookOff(String feature) {
         this.hookOff = feature;
+        return this;
+    }
+
+    /**
+     * What happens during the scene, step by step, looped: built with {@link Steps}. Auto mode performs every step;
+     * press P to do them yourself instead.
+     */
+    public Scene script(Step... steps) {
+        this.script = List.of(steps);
+        return this;
+    }
+
+    // Items for hotbar slots 1, 2, ... (slot 0 holds the main hand item), so a script can switch to them.
+    public Scene hotbar(String... items) {
+        this.hotbar = items;
         return this;
     }
 

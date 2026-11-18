@@ -4,5 +4,9 @@
   "key.scaleme-testmod.previous_scene": "Previous scene",
   "key.scaleme-testmod.next_group": "Next group",
   "key.scaleme-testmod.previous_group": "Previous group",
-  "key.scaleme-testmod.rebuild": "Rebuild test world"
+  "key.scaleme-testmod.rebuild": "Rebuild test world",
+  "key.scaleme-testmod.pause_script": "Script: auto / do it yourself",
+  "key.scaleme-testmod.pass": "Mark scene passed",
+  "key.scaleme-testmod.fail": "Mark scene failed (with a note)",
+  "key.scaleme-testmod.toggle_panel": "Show / hide test panel"
 }
