@@ -151,35 +151,49 @@ public final class SettingsPages {
                         .setting("mobHeldItemSize", HOSTILE_MOB));
     }
 
-    // The settings most people change come first in each section.
     private static void animationRows(Page.Builder rows) {
         rows.header("main_hand_animation")
-                .setting("mainSwingStyle", MAIN_HAND)
-                .setting("mainSwingSpeed", MAIN_HAND)
-                .setting("mainSwingStrength", MAIN_HAND)
                 .setting("mainEquipAnimation", MAIN_HAND)
                 .setting("lowerOnAttackCooldown", MAIN_HAND)
                 .setting("mainLowerAfterUse", MAIN_HAND)
-                .setting("mainSwingFollowsSize", MAIN_HAND)
-                .visibleWhen(() -> !HandOverrides.editedSettings().mainSwingFollowsSize,
-                        movement -> movement.setting("mainSwingMovement", MAIN_HAND))
+                .setting("mainSwingStyle", MAIN_HAND)
+                .setting("mainSwingSpeed", MAIN_HAND)
                 .setting("mainIgnoreHaste", MAIN_HAND)
                 .setting("mainIgnoreMiningFatigue", MAIN_HAND)
-                .setting("finishSwingBeforeRestart", BOTH_HANDS)
+                .setting("mainAdvancedSwing", MAIN_HAND)
+                .visibleWhen(() -> HandOverrides.editedSettings().mainAdvancedSwing, advanced -> advancedSwingRows(advanced, "main", MAIN_HAND))
+                .visibleWhen(() -> !HandOverrides.editedSettings().mainAdvancedSwing, simple -> simpleSwingRows(simple, "main", MAIN_HAND))
+                .setting("repeatedSwings", BOTH_HANDS)
 
                 .header("off_hand_animation")
                 .setting("offHandSameAnimation", OFF_HAND)
                 .visibleWhen(() -> !HandOverrides.editedSettings().offHandSameAnimation, offHand -> offHand
-                        .setting("offSwingStyle", OFF_HAND)
-                        .setting("offSwingSpeed", OFF_HAND)
-                        .setting("offSwingStrength", OFF_HAND)
                         .setting("offEquipAnimation", OFF_HAND)
                         .setting("offLowerAfterUse", OFF_HAND)
-                        .setting("offSwingFollowsSize", OFF_HAND)
-                        .visibleWhen(() -> !HandOverrides.editedSettings().offSwingFollowsSize,
-                                movement -> movement.setting("offSwingMovement", OFF_HAND))
+                        .setting("offSwingStyle", OFF_HAND)
+                        .setting("offSwingSpeed", OFF_HAND)
                         .setting("offIgnoreHaste", OFF_HAND)
-                        .setting("offIgnoreMiningFatigue", OFF_HAND));
+                        .setting("offIgnoreMiningFatigue", OFF_HAND)
+                        .setting("offAdvancedSwing", OFF_HAND)
+                        .visibleWhen(() -> HandOverrides.editedSettings().offAdvancedSwing, advanced -> advancedSwingRows(advanced, "off", OFF_HAND))
+                        .visibleWhen(() -> !HandOverrides.editedSettings().offAdvancedSwing, simple -> simpleSwingRows(simple, "off", OFF_HAND)));
+    }
+
+    private static void simpleSwingRows(Page.Builder rows, String hand, PreviewTarget target) {
+        boolean main = hand.equals("main");
+        rows.setting(hand + "SwingStrength", target)
+                .setting(hand + "SwingFollowsSize", target)
+                .visibleWhen(() -> !(main ? HandOverrides.editedSettings().mainSwingFollowsSize : HandOverrides.editedSettings().offSwingFollowsSize),
+                        movement -> movement.setting(hand + "SwingMovement", target));
+    }
+
+    private static void advancedSwingRows(Page.Builder rows, String hand, PreviewTarget target) {
+        for (String field : new String[]{"SwingTurnX", "SwingTurnY", "SwingTurnZ", "SwingFollowsSize", "SwingMoveX", "SwingMoveY", "SwingMoveZ", "SwingAngle"}) {
+            rows.setting(hand + field, target);
+        }
+        boolean main = hand.equals("main");
+        rows.visibleWhen(() -> (main ? HandOverrides.editedSettings().mainSwingAngle : HandOverrides.editedSettings().offSwingAngle) != 0,
+                turnBack -> turnBack.setting(hand + "SwingTurnBack", target));
     }
 
     private static void blockingRows(Page.Builder rows) {

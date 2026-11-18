@@ -802,6 +802,7 @@ public final class TestScenes {
         String spear = "iron_spear";
         String shield = "shield";
         String stone = "stone";
+        String pickaxe = "iron_pickaxe";
 
         // Position
         s.add(new Scene("Hand", "Baseline", PLAYERS,
@@ -942,9 +943,15 @@ public final class TestScenes {
                 //"Click fast: each slow sword swing finishes before the next starts. Right-click the floor late in a swing: the left hand takes over and swings.",
                 () -> {
                     ScaleMeConfig.customHandEnabled = true;
-                    ScaleMeConfig.finishSwingBeforeRestart = true;
+                    ScaleMeConfig.repeatedSwings = ScaleMeConfig.RepeatedSwings.FINISH_FIRST;
                     ScaleMeConfig.mainSwingSpeed = 25;
                 }).hands(sword, stone));
+        s.add(new Scene("Hand", "Hold at bottom", PLAYERS,
+                "Hold left click on the floor: the pickaxe swings down once and stays down while it keeps breaking blocks, until you let go (Home rebuilds them). Click fast in the air instead: every click swings as normal.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.repeatedSwings = ScaleMeConfig.RepeatedSwings.HOLD_AT_BOTTOM;
+                }).hands(pickaxe, shield));
         s.add(new Scene("Hand", "Haste and Fatigue, vanilla", PLAYERS,
                 "With Haste and Mining Fatigue, click: the swing is faster than normal, because Haste wins.",
                 () -> {}).hands(sword, shield).effects("haste", "mining_fatigue"));
@@ -985,6 +992,58 @@ public final class TestScenes {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeConfig.mainSwingStrength = 200;
                 }).hands(sword, shield));
+        s.add(new Scene("Hand", "Advanced swing, vanilla values", PLAYERS,
+                "Advanced Swing is on with every value at its default, and Swing Strength is 0 but hidden. Click: a normal vanilla swing.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainAdvancedSwing = true;
+                    ScaleMeConfig.mainSwingStrength = 0;
+                    ScaleMeConfig.mainSwingMovement = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Advanced swing, pitch only", PLAYERS,
+                "Click: the sword only tilts forward, with no sideways turn or twist, and doesn't move across the screen.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainAdvancedSwing = true;
+                    ScaleMeConfig.mainSwingTurnY = 0;
+                    ScaleMeConfig.mainSwingTurnZ = 0;
+                    ScaleMeConfig.mainSwingMoveX = 0;
+                    ScaleMeConfig.mainSwingMoveY = 0;
+                    ScaleMeConfig.mainSwingMoveZ = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Advanced swing, flipped sideways", PLAYERS,
+                "Click: the sword swings toward the outside of the screen instead of the middle, and moves outward.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainAdvancedSwing = true;
+                    ScaleMeConfig.mainSwingTurnY = -100;
+                    ScaleMeConfig.mainSwingTurnZ = -100;
+                    ScaleMeConfig.mainSwingMoveX = -100;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Advanced swing, 1.8 angle", PLAYERS,
+                "The sword is turned 45° toward the middle at rest. Click: it swings from there and stays turned after the swing.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainAdvancedSwing = true;
+                    ScaleMeConfig.mainSwingTurnBack = false;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Advanced swing, straight down", PLAYERS,
+                "Swing Angle is 0°. Click: the sword chops straight down instead of diagonally.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainAdvancedSwing = true;
+                    ScaleMeConfig.mainSwingAngle = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Advanced swing follows size", PLAYERS,
+                "The sword is half size and Up / Down is 0%. Click: it moves half as far sideways and forward and not up at all; the turn is unchanged.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainItemSize = 0.5F;
+                    ScaleMeConfig.mainSwingFollowsSize = true;
+                    ScaleMeConfig.mainAdvancedSwing = true;
+                    ScaleMeConfig.mainSwingMoveY = 0;
+                }).hands(sword, shield));
+        s.add(new Scene("Hand", "Off-hand advanced swing", PLAYERS,
+                "Click: a normal sword swing. Right-click the floor with the stone: the left hand chops straight down, mirrored like the right hand would.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.offHandSameAnimation = false;
+                    ScaleMeConfig.offAdvancedSwing = true;
+                    ScaleMeConfig.offSwingAngle = 0;
+                }).hands(sword, stone));
         //? if >=1.21.11 {
         s.add(new Scene("Hand", "Stab without turn", PLAYERS,
                 "Click with the spear: it stabs straight forward, with no tilt during the stab.", () -> {

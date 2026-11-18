@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -69,17 +70,61 @@ public final class HandAnimations {
     public static float swingMovement(InteractionHand hand) {
         HandSettings settings = HandOverrides.forHand(hand);
         boolean main = usesMain(hand, settings);
-        if (main ? settings.mainSwingFollowsSize : settings.offSwingFollowsSize) {
-            return hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition ? settings.mainItemSize : settings.offItemSize;
-        }
+        float scale = sizeMovement(hand, settings, main);
+        if (scale >= 0.0F) return scale;
         return (main ? settings.mainSwingMovement : settings.offSwingMovement) / 100.0F;
     }
 
-    public static boolean finishSwingBeforeRestart(InteractionHand hand) {
-        return ScaleMeConfig.customHandEnabled && HandOverrides.forHand(hand).finishSwingBeforeRestart;
+    public static boolean advancedSwing(InteractionHand hand) {
+        if (!ScaleMeConfig.customHandEnabled) return false;
+        HandSettings settings = HandOverrides.forHand(hand);
+        return usesMain(hand, settings) ? settings.mainAdvancedSwing : settings.offAdvancedSwing;
     }
 
-    // The attack cooldown isn't tied to one hand, so it follows the main hand's item.
+    public static float swingTurn(InteractionHand hand, Direction.Axis axis) {
+        HandSettings settings = HandOverrides.forHand(hand);
+        boolean main = usesMain(hand, settings);
+        return switch (axis) {
+            case X -> main ? settings.mainSwingTurnX : settings.offSwingTurnX;
+            case Y -> main ? settings.mainSwingTurnY : settings.offSwingTurnY;
+            case Z -> main ? settings.mainSwingTurnZ : settings.offSwingTurnZ;
+        } / 100.0F;
+    }
+
+    public static float swingMove(InteractionHand hand, Direction.Axis axis) {
+        if (!ScaleMeConfig.customHandEnabled) return 1.0F;
+        HandSettings settings = HandOverrides.forHand(hand);
+        boolean main = usesMain(hand, settings);
+        if (!(main ? settings.mainAdvancedSwing : settings.offAdvancedSwing)) return swingMovement(hand);
+        float size = sizeMovement(hand, settings, main);
+        float move = switch (axis) {
+            case X -> main ? settings.mainSwingMoveX : settings.offSwingMoveX;
+            case Y -> main ? settings.mainSwingMoveY : settings.offSwingMoveY;
+            case Z -> main ? settings.mainSwingMoveZ : settings.offSwingMoveZ;
+        } / 100.0F;
+        return size >= 0.0F ? move * size : move;
+    }
+
+    public static float swingAngle(InteractionHand hand) {
+        HandSettings settings = HandOverrides.forHand(hand);
+        return usesMain(hand, settings) ? settings.mainSwingAngle : settings.offSwingAngle;
+    }
+
+    public static boolean swingTurnBack(InteractionHand hand) {
+        HandSettings settings = HandOverrides.forHand(hand);
+        return usesMain(hand, settings) ? settings.mainSwingTurnBack : settings.offSwingTurnBack;
+    }
+
+    public static ScaleMeConfig.RepeatedSwings repeatedSwings(InteractionHand hand) {
+        if (!ScaleMeConfig.customHandEnabled) return ScaleMeConfig.RepeatedSwings.RESTART;
+        return HandOverrides.forHand(hand).repeatedSwings;
+    }
+
+    private static float sizeMovement(InteractionHand hand, HandSettings settings, boolean main) {
+        if (!(main ? settings.mainSwingFollowsSize : settings.offSwingFollowsSize)) return -1.0F;
+        return hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition ? settings.mainItemSize : settings.offItemSize;
+    }
+
     public static boolean lowerOnAttackCooldown() {
         return !ScaleMeConfig.customHandEnabled || HandOverrides.forHand(InteractionHand.MAIN_HAND).lowerOnAttackCooldown;
     }

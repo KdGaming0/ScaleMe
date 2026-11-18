@@ -329,6 +329,51 @@ public class ScaleMeConfig extends MidnightConfig {
     public static boolean mainIgnoreMiningFatigue = false;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Entry(category = HAND)
+    public static boolean mainAdvancedSwing = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int mainSwingTurnX = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int mainSwingTurnY = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int mainSwingTurnZ = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int mainSwingMoveX = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int mainSwingMoveY = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int mainSwingMoveZ = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -180, max = 180)
+    public static int mainSwingAngle = 45;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND)
+    public static boolean mainSwingTurnBack = true;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "false")
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int mainSwingStrength = 100;
 
@@ -338,12 +383,13 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Condition(requiredOption = "mainSwingFollowsSize", requiredValue = "false")
+    @Condition(requiredOption = "mainAdvancedSwing", requiredValue = "false")
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int mainSwingMovement = 100;
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Entry(category = HAND)
-    public static boolean finishSwingBeforeRestart = false;
+    public static RepeatedSwings repeatedSwings = RepeatedSwings.RESTART;
 
     @Comment(category = HAND, centered = true)
     public static Comment offHandAnimation;
@@ -386,6 +432,60 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Entry(category = HAND)
+    public static boolean offAdvancedSwing = false;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int offSwingTurnX = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int offSwingTurnY = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int offSwingTurnZ = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int offSwingMoveX = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int offSwingMoveY = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -200, max = 200)
+    public static int offSwingMoveZ = 100;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND, isSlider = true, min = -180, max = 180)
+    public static int offSwingAngle = 45;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "true")
+    @Entry(category = HAND)
+    public static boolean offSwingTurnBack = true;
+
+    @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
+    @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "false")
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int offSwingStrength = 100;
 
@@ -397,6 +497,7 @@ public class ScaleMeConfig extends MidnightConfig {
     @Condition(requiredOption = "customHandEnabled", requiredValue = "true", visibleButLocked = true)
     @Condition(requiredOption = "offHandSameAnimation", requiredValue = "false")
     @Condition(requiredOption = "offSwingFollowsSize", requiredValue = "false")
+    @Condition(requiredOption = "offAdvancedSwing", requiredValue = "false")
     @Entry(category = HAND, isSlider = true, min = 0, max = 200)
     public static int offSwingMovement = 100;
 
@@ -482,6 +583,8 @@ public class ScaleMeConfig extends MidnightConfig {
     public enum HideOtherPlayers {OFF, EVERYWHERE, WITHIN}
 
     public enum BlockPose {AUTO, ALWAYS, NEVER}
+
+    public enum RepeatedSwings {RESTART, FINISH_FIRST, HOLD_AT_BOTTOM}
 
     //? if >=1.21.11
     public enum SwingStyle {ITEM_DEFAULT, WHACK, STAB, NONE}

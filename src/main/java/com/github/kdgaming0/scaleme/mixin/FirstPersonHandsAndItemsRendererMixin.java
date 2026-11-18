@@ -13,8 +13,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.function.Consumer;
-
 //? if >=26.3 {
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -26,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import org.objectweb.asm.Opcodes;
 //?} else {
 /*import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.world.entity.LivingEntity;
@@ -131,7 +130,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private void scaleme$swingShape(FirstPersonHandsAndItemsRenderer renderer, float animation, PoseStack poseStack, int invert, HumanoidArm arm,
                                     Operation<Void> original, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
-        scaleme$scaleSwing(poseStack, hand, swingPose -> original.call(renderer, animation, swingPose, invert, arm));
+        SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(renderer, animation, swingPose, invert, arm));
     }
 
     @WrapOperation(
@@ -143,7 +142,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private void scaleme$stabShape(float attack, PoseStack poseStack, int invert, HumanoidArm arm,
                                    Operation<Void> original, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
-        scaleme$scaleSwing(poseStack, hand, swingPose -> original.call(attack, swingPose, invert, arm));
+        SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(attack, swingPose, invert, arm));
     }
 
     @WrapOperation(
@@ -162,7 +161,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         // inverseArmHeight is how far the arm is lowered for the equip animation.
         float lowered = HandAnimations.startDrawing(hand, itemStack, inverseArmHeight);
         try {
-            original.call(renderer, playerState, state, partialTicks, xRot, hand, attack, itemStack, lowered, poseStack, submitNodeCollector, lightCoords);
+            original.call(renderer, playerState, state, partialTicks, xRot, hand, SwingRepeats.progress(hand, attack), itemStack, lowered, poseStack, submitNodeCollector, lightCoords);
         } finally {
             HandOverrides.stopDrawing(hand);
         }
@@ -281,7 +280,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private void scaleme$swingShape(ItemInHandRenderer renderer, float animation, PoseStack poseStack, int invert, HumanoidArm arm,
                                     Operation<Void> original, @Local(argsOnly = true) InteractionHand hand) {
-        scaleme$scaleSwing(poseStack, hand, swingPose -> original.call(renderer, animation, swingPose, invert, arm));
+        SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(renderer, animation, swingPose, invert, arm));
     }
 
     @WrapOperation(
@@ -293,7 +292,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     private void scaleme$stabShape(float attack, PoseStack poseStack, int invert, HumanoidArm arm,
                                    Operation<Void> original, @Local(argsOnly = true) InteractionHand hand) {
-        scaleme$scaleSwing(poseStack, hand, swingPose -> original.call(attack, swingPose, invert, arm));
+        SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(attack, swingPose, invert, arm));
     }
     //?} else {
     /^// Before 1.21.11 the swing moves the arm, then applies the equip transform, then turns it, so the move
@@ -323,8 +322,9 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     ¹^///?}
     private void scaleme$swingMove(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
-        float movement = ScaleMeConfig.customHandEnabled ? HandAnimations.swingMovement(scaleme$drawnHand) : 1.0F;
-        original.call(poseStack, x * movement, y * movement, z * movement);
+        original.call(poseStack, x * HandAnimations.swingMove(scaleme$drawnHand, Direction.Axis.X),
+                y * HandAnimations.swingMove(scaleme$drawnHand, Direction.Axis.Y),
+                z * HandAnimations.swingMove(scaleme$drawnHand, Direction.Axis.Z));
     }
 
     //? if >=1.21.10 {
@@ -345,13 +345,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     )
     ¹^///?}
     private void scaleme$swingTurn(ItemInHandRenderer renderer, PoseStack poseStack, HumanoidArm arm, float attack, Operation<Void> original) {
-        float strength = ScaleMeConfig.customHandEnabled ? HandAnimations.swingStrength(scaleme$drawnHand) : 1.0F;
-        if (strength == 1.0F) {
-            original.call(renderer, poseStack, arm, attack);
-            return;
-        }
-
-        SwingShape.apply(poseStack, strength, 1.0F, swingPose -> original.call(renderer, swingPose, arm, attack));
+        SwingShape.apply(poseStack, scaleme$drawnHand, arm, false, swingPose -> original.call(renderer, swingPose, arm, attack));
     }
     ^///?}
 
@@ -371,7 +365,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         // inverseArmHeight is how far the arm is lowered for the equip animation.
         float lowered = HandAnimations.startDrawing(hand, stack, inverseArmHeight);
         try {
-            original.call(renderer, player, frameInterp, xRot, hand, attack, stack, lowered, poseStack, submitNodeCollector, lightCoords);
+            original.call(renderer, player, frameInterp, xRot, hand, SwingRepeats.progress(hand, attack), stack, lowered, poseStack, submitNodeCollector, lightCoords);
         } finally {
             HandOverrides.stopDrawing(hand);
         }
@@ -392,23 +386,11 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         // inverseArmHeight is how far the arm is lowered for the equip animation.
         float lowered = HandAnimations.startDrawing(hand, stack, inverseArmHeight);
         try {
-            original.call(renderer, player, frameInterp, xRot, hand, attack, stack, lowered, poseStack, bufferSource, lightCoords);
+            original.call(renderer, player, frameInterp, xRot, hand, SwingRepeats.progress(hand, attack), stack, lowered, poseStack, bufferSource, lightCoords);
         } finally {
             HandOverrides.stopDrawing(hand);
         }
     }
     ^///?}
     *///?}
-
-    @Unique
-    private static void scaleme$scaleSwing(PoseStack poseStack, InteractionHand hand, Consumer<PoseStack> vanillaSwing) {
-        float strength = ScaleMeConfig.customHandEnabled ? HandAnimations.swingStrength(hand) : 1.0F;
-        float movement = ScaleMeConfig.customHandEnabled ? HandAnimations.swingMovement(hand) : 1.0F;
-        if (strength == 1.0F && movement == 1.0F) {
-            vanillaSwing.accept(poseStack);
-            return;
-        }
-
-        SwingShape.apply(poseStack, strength, movement, vanillaSwing);
-    }
 }

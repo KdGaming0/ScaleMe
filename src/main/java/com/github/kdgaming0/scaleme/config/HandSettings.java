@@ -53,7 +53,16 @@ public final class HandSettings {
     public int mainSwingStrength = 100;
     public boolean mainSwingFollowsSize = false;
     public int mainSwingMovement = 100;
-    public boolean finishSwingBeforeRestart = false;
+    public ScaleMeConfig.RepeatedSwings repeatedSwings = ScaleMeConfig.RepeatedSwings.RESTART;
+    public boolean mainAdvancedSwing = false;
+    public int mainSwingTurnX = 100;
+    public int mainSwingTurnY = 100;
+    public int mainSwingTurnZ = 100;
+    public int mainSwingMoveX = 100;
+    public int mainSwingMoveY = 100;
+    public int mainSwingMoveZ = 100;
+    public int mainSwingAngle = 45;
+    public boolean mainSwingTurnBack = true;
 
     public boolean offHandSameAnimation = true;
     public int offEquipAnimation = 100;
@@ -66,6 +75,15 @@ public final class HandSettings {
     public int offSwingStrength = 100;
     public boolean offSwingFollowsSize = false;
     public int offSwingMovement = 100;
+    public boolean offAdvancedSwing = false;
+    public int offSwingTurnX = 100;
+    public int offSwingTurnY = 100;
+    public int offSwingTurnZ = 100;
+    public int offSwingMoveX = 100;
+    public int offSwingMoveY = 100;
+    public int offSwingMoveZ = 100;
+    public int offSwingAngle = 45;
+    public boolean offSwingTurnBack = true;
 
     public ScaleMeConfig.BlockPose blockPose = ScaleMeConfig.BlockPose.AUTO;
     public boolean swingWhileBlocking = false;

@@ -63,6 +63,11 @@ public final class HeldItemTransform {
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 
+        float restYaw = mirror * SwingShape.restAngle(hand);
+        //? if >=26.3 {
+        if (restYaw != 0.0F) poseStack.rotateDegrees(Axis.YP, restYaw);
+        //?} else
+        //if (restYaw != 0.0F) poseStack.mulPose(Axis.YP.rotationDegrees(restYaw));
         poseStack.translate(mirror * (main ? settings.mainItemX : settings.offItemX),
                 main ? settings.mainItemY : settings.offItemY, -(main ? settings.mainItemZ : settings.offItemZ));
         float pitch = main ? settings.mainItemPitch : settings.offItemPitch;
