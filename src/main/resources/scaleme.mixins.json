@@ -32,14 +32,14 @@
     "LeashRendererMixin",
     "LivingEntityMixin",
     "LivingEntityRendererMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin",
     "NameTagFeatureRendererMixin",
     "NameTagStorageMixin",
     "PlayerItemInHandLayerMixin",
     "ProjectionMixin",
     "ScreenEffectRendererMixin",
     "SubmitNodeCollectionMixin",
-    "WindowMixin",
-    "MinecraftMixin",
-    "MouseHandlerMixin"
+    "WindowMixin"
   ]
 }

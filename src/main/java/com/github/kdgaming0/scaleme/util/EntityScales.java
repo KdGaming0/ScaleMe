@@ -261,14 +261,49 @@ public final class EntityScales {
             if (override != null) return override;
         }
 
-        return ScaleMeConfig.splitNameTagScale ? splitNameTagScale(entity) : ScaleMeConfig.nameTagScale;
+        return configuredTagScale(tagKind(entity));
+    }
+
+    public enum TagKind {OWNER, OTHERS, NPC, ARMOR_STAND, ITEM, OTHER}
+
+    private static final TagKind[] TAG_KINDS = TagKind.values();
+
+    private static TagKind tagKind(Entity entity) {
+        if (entity instanceof Player player) return isOwner(player) ? TagKind.OWNER : isNpc(player) ? TagKind.NPC : TagKind.OTHERS;
+        if (entity instanceof ItemEntity) return TagKind.ITEM;
+        return entity instanceof ArmorStand ? TagKind.ARMOR_STAND : TagKind.OTHER;
+    }
+
+    // Before Hypixel limits and player overrides.
+    public static float configuredTagScale(TagKind kind) {
+        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale;
+        return switch (kind) {
+            case OWNER -> ScaleMeConfig.ownerNameTagScale;
+            case OTHERS -> ScaleMeConfig.othersNameTagScale;
+            case NPC -> ScaleMeConfig.npcNameTagScale;
+            case ARMOR_STAND -> ScaleMeConfig.armorStandNameTagScale;
+            case ITEM -> ScaleMeConfig.itemNameTagScale;
+            case OTHER -> ScaleMeConfig.otherNameTagScale;
+        };
+    }
+
+    public static int configuredDistanceSize(TagKind kind) {
+        if (!ScaleMeConfig.splitNameTagDistanceSize) return ScaleMeConfig.nameTagDistanceSize;
+        return switch (kind) {
+            case OWNER -> ScaleMeConfig.ownerTagDistanceSize;
+            case OTHERS -> ScaleMeConfig.othersTagDistanceSize;
+            case NPC -> ScaleMeConfig.npcTagDistanceSize;
+            case ARMOR_STAND -> ScaleMeConfig.armorStandTagDistanceSize;
+            case ITEM -> ScaleMeConfig.itemTagDistanceSize;
+            case OTHER -> ScaleMeConfig.otherTagDistanceSize;
+        };
     }
 
     // Past this distance a tag stops shrinking, as far as Name Tag Size at Distance asks.
     private static final double KEEP_SIZE_FROM = 8.0D;
 
     public static float distanceTagScale(Entity entity) {
-        return distanceTagScale(entity, ScaleMeConfig.splitNameTagDistanceSize ? splitDistanceSize(entity) : ScaleMeConfig.nameTagDistanceSize);
+        return distanceTagScale(entity, configuredDistanceSize(tagKind(entity)));
     }
 
     public static float distanceTagScale(Entity entity, int strength) {
@@ -280,26 +315,16 @@ public final class EntityScales {
     }
 
     private static boolean usesDistanceSize() {
-        if (!ScaleMeConfig.splitNameTagDistanceSize) return ScaleMeConfig.nameTagDistanceSize > 0;
-        return ScaleMeConfig.ownerTagDistanceSize > 0 || ScaleMeConfig.othersTagDistanceSize > 0
-                || ScaleMeConfig.npcTagDistanceSize > 0 || ScaleMeConfig.otherTagDistanceSize > 0
-                || ScaleMeConfig.armorStandTagDistanceSize > 0 || ScaleMeConfig.itemTagDistanceSize > 0;
+        for (TagKind kind : TAG_KINDS) {
+            if (configuredDistanceSize(kind) > 0) return true;
+        }
+        return false;
     }
 
     private static boolean isTagSizeLimited(Entity entity) {
         HypixelLocation.Zone zone = HypixelLocation.zone();
         return zone == HypixelLocation.Zone.MINIGAME
                 || zone == HypixelLocation.Zone.DUNGEON && (!(entity instanceof Player player) || isNpc(player));
-    }
-
-    private static int splitDistanceSize(Entity entity) {
-        if (entity instanceof Player player) {
-            if (isOwner(player)) return ScaleMeConfig.ownerTagDistanceSize;
-            return isNpc(player) ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.othersTagDistanceSize;
-        }
-        if (entity instanceof ItemEntity) return ScaleMeConfig.itemTagDistanceSize;
-        if (entity instanceof ArmorStand) return ScaleMeConfig.armorStandTagDistanceSize;
-        return ScaleMeConfig.otherTagDistanceSize;
     }
 
     private static boolean isInLevel(Entity entity) {
@@ -350,16 +375,6 @@ public final class EntityScales {
         if (labelsChanged || HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON) return labelsChanged;
 
         return ScaleMeConfig.ownerNameTagScale != 1.0F || ScaleMeConfig.othersNameTagScale != 1.0F;
-    }
-
-    private static float splitNameTagScale(Entity entity) {
-        if (entity instanceof Player player) {
-            if (isOwner(player)) return ScaleMeConfig.ownerNameTagScale;
-            return isNpc(player) ? ScaleMeConfig.npcNameTagScale : ScaleMeConfig.othersNameTagScale;
-        }
-        if (entity instanceof ItemEntity) return ScaleMeConfig.itemNameTagScale;
-        if (entity instanceof ArmorStand) return ScaleMeConfig.armorStandNameTagScale;
-        return ScaleMeConfig.otherNameTagScale;
     }
 
     //? if <1.21.2 {
@@ -430,10 +445,10 @@ public final class EntityScales {
     // Whether any name tag could be drawn larger, checked before reading an entity's name.
     private static boolean canEnlargeTags() {
         if (usesDistanceSize() || PlayerOverrides.anyEnabled() || MenuPreview.showsSizes()) return true;
-        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale > 1.0F;
-        return ScaleMeConfig.ownerNameTagScale > 1.0F || ScaleMeConfig.othersNameTagScale > 1.0F
-                || ScaleMeConfig.npcNameTagScale > 1.0F || ScaleMeConfig.itemNameTagScale > 1.0F
-                || ScaleMeConfig.armorStandNameTagScale > 1.0F || ScaleMeConfig.otherNameTagScale > 1.0F;
+        for (TagKind kind : TAG_KINDS) {
+            if (configuredTagScale(kind) > 1.0F) return true;
+        }
+        return false;
     }
 
     private static double nameTagHalfWidth(Entity entity, float tagScale) {

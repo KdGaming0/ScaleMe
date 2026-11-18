@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.util;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.EntityScales.TagKind;
 import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -27,15 +28,12 @@ public final class ArmorStandNameTags {
 
     // Returns the stand's layout with tagScale and tagYOffset filled in, or null if it needs no change.
     public static StandLayoutHolder.Layout resolve(ArmorStand stand) {
-        boolean splitNameTagScale = ScaleMeConfig.splitNameTagScale;
-        boolean splitDistance = ScaleMeConfig.splitNameTagDistanceSize;
         float npcScale = EntityScales.npcScale();
         // An NPC's labels follow the NPC's distance setting, so the stack grows with the NPC's own tag.
-        float npcDistanceScale = EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.npcTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
-        float npcTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.npcNameTagScale : ScaleMeConfig.nameTagScale)
-                * npcDistanceScale;
-        float standTagScale = EntityScales.labelTagScale(splitNameTagScale ? ScaleMeConfig.armorStandNameTagScale : ScaleMeConfig.nameTagScale)
-                * EntityScales.distanceTagScale(stand, splitDistance ? ScaleMeConfig.armorStandTagDistanceSize : ScaleMeConfig.nameTagDistanceSize);
+        float npcDistanceScale = EntityScales.distanceTagScale(stand, EntityScales.configuredDistanceSize(TagKind.NPC));
+        float npcTagScale = EntityScales.labelTagScale(EntityScales.configuredTagScale(TagKind.NPC)) * npcDistanceScale;
+        float standTagScale = EntityScales.labelTagScale(EntityScales.configuredTagScale(TagKind.ARMOR_STAND))
+                * EntityScales.distanceTagScale(stand, EntityScales.configuredDistanceSize(TagKind.ARMOR_STAND));
         boolean moveTagWithNpcScale = ScaleMeConfig.moveNameTagWithScale && npcScale != 1.0F;
 
         // A player override can give one NPC, and so its labels, its own sizes.
@@ -97,13 +95,9 @@ public final class ArmorStandNameTags {
 
     // Whether resolve could change any stand, from the settings alone, checked before reading a stand's name.
     private static boolean canChangeLabels() {
-        boolean split = ScaleMeConfig.splitNameTagScale;
-        boolean splitDistance = ScaleMeConfig.splitNameTagDistanceSize;
-        return (split ? ScaleMeConfig.npcNameTagScale != 1.0F || ScaleMeConfig.armorStandNameTagScale != 1.0F
-                : ScaleMeConfig.nameTagScale != 1.0F)
-                || (splitDistance ? ScaleMeConfig.npcTagDistanceSize != 0 || ScaleMeConfig.armorStandTagDistanceSize != 0
-                : ScaleMeConfig.nameTagDistanceSize != 0)
-                || ScaleMeConfig.moveNameTagWithScale && ScaleMeConfig.npcScale != 1.0F
+        return EntityScales.configuredTagScale(TagKind.NPC) != 1.0F || EntityScales.configuredTagScale(TagKind.ARMOR_STAND) != 1.0F
+                || EntityScales.configuredDistanceSize(TagKind.NPC) != 0 || EntityScales.configuredDistanceSize(TagKind.ARMOR_STAND) != 0
+                || ScaleMeConfig.moveNameTagWithScale && EntityScales.npcScale() != 1.0F
                 || PlayerOverrides.anyEnabled() || linkMobs();
     }
 

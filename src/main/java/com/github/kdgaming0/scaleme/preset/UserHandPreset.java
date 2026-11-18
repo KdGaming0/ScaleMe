@@ -1,7 +1,7 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.preset;
 
-import com.github.kdgaming0.scaleme.util.HandPreset;
-import com.github.kdgaming0.scaleme.util.HandPresets;
+import com.github.kdgaming0.scaleme.config.HandSettings;
+import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -68,7 +68,7 @@ public final class UserHandPreset implements HandPreset {
     }
 
     // Fixes a preset read from a hand-edited file or code.
-    void repair() {
+    public void repair() {
         name = cleanName(name);
         if (settings == null) settings = new HandSettings();
         settings.repair();

@@ -15,8 +15,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 
-final class JsonListFile<T> {
-    static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+public final class JsonListFile<T> {
+    public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final String name;
     private final Type listType;
@@ -24,7 +24,7 @@ final class JsonListFile<T> {
     /**
      * @param name names the file
      */
-    JsonListFile(String name, Type listType) {
+    public JsonListFile(String name, Type listType) {
         this.name = name;
         this.listType = listType;
     }
@@ -33,7 +33,7 @@ final class JsonListFile<T> {
      * @return the list as written, which a hand-edited file can leave with nulls in it, or null when there is no file
      * or it can't be read
      */
-    List<T> read() {
+    public List<T> read() {
         Path file = file();
         if (!Files.exists(file)) return null;
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -49,7 +49,7 @@ final class JsonListFile<T> {
         }
     }
 
-    void write(List<T> list) {
+    public void write(List<T> list) {
         try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
             GSON.toJson(list, listType, writer);
         } catch (IOException e) {

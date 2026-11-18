@@ -9,7 +9,7 @@ import com.daqem.uilib.gui.widget.EditBoxWidget;
 import com.github.kdgaming0.scaleme.config.PasteBackup;
 import com.github.kdgaming0.scaleme.config.ShareCode;
 import com.github.kdgaming0.scaleme.config.SharePart;
-import com.github.kdgaming0.scaleme.config.UserHandPreset;
+import com.github.kdgaming0.scaleme.preset.UserHandPreset;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;

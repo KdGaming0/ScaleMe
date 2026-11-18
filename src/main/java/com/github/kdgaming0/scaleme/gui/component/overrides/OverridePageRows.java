@@ -7,7 +7,6 @@ import com.github.kdgaming0.scaleme.config.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
 import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.gui.OverrideActions;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
@@ -55,7 +54,7 @@ public final class OverridePageRows {
         rows.place(row, button(text("add_held"), width, "add_held.tooltip", () -> {
             ItemStack item = HandPreview.shownItem();
             if (item.isEmpty()) return;
-            rows.notice(ItemOverrides.list().addEntry(override, OverrideActions.entryFor(item)), item.getHoverName());
+            rows.notice(ItemOverrides.list().addEntry(override, Entry.of(item)), item.getHoverName());
             rows.screen.refresh();
         }), 0, rows.enabled && !HandPreview.shownItem().isEmpty());
         rows.place(row, button(text("add_group"), width, "add_group.tooltip", () -> {

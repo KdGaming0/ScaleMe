@@ -1,5 +1,6 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.preset;
 
+import com.github.kdgaming0.scaleme.config.JsonListFile;
 import com.google.gson.reflect.TypeToken;
 
 import java.util.ArrayList;

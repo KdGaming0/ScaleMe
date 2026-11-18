@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.util;
+package com.github.kdgaming0.scaleme.preset;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;

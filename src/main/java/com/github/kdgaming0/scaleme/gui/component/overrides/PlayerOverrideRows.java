@@ -5,7 +5,6 @@ import com.daqem.uilib.gui.component.EmptyComponent;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverride.Entry;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
-import com.github.kdgaming0.scaleme.gui.PlayerOverrideActions;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.settings.SectionHeaderComponent;
@@ -45,8 +44,10 @@ public final class PlayerOverrideRows {
         EmptyComponent row = rows.row();
         rows.place(row, button(text("add_targeted"), width, targeted == null ? text("add_targeted.none")
                 : Component.translatable(KEY + "add_targeted.tooltip", targeted), () -> {
-            ScaleMeState.session().notice = PlayerOverrideActions.addName(override, targeted) ? null
-                    : Component.translatable(KEY + "add_targeted.already", targeted);
+            Entry entry = new Entry(targeted);
+            ScaleMeState.session().notice = PlayerOverrides.list().has(override, entry)
+                    ? Component.translatable(KEY + "add_targeted.already", targeted) : null;
+            PlayerOverrides.list().addEntry(override, entry);
             rows.screen.refresh();
         }), 0, targeted != null);
         rows.place(row, button(text("add_name"), rows.rowWidth - width - gap, text("add_name.tooltip"), () -> {

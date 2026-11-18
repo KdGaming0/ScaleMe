@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.util;
+package com.github.kdgaming0.scaleme.compat;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.compat.midnightlib.EntryInfoAccessor;

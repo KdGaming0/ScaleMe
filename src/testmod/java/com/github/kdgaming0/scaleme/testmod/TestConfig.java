@@ -3,7 +3,7 @@ package com.github.kdgaming0.scaleme.testmod;
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
 import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.config.UserHandPresets;
+import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 

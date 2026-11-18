@@ -188,11 +188,16 @@ tasks {
         }
 
         val mixinLevel = "JAVA_${requiredJava.majorVersion}"
-        val excludedMixinLines = excludedMixins.map { "\"$it\"," }.toSet()
         inputs.property("mixin_level", mixinLevel)
         inputs.property("excluded_mixins", excludedMixins.joinToString(","))
-        filesMatching("*.mixins.json") {
-            filter { line -> line.takeUnless { it.trim() in excludedMixinLines }?.replace("\"JAVA_25\"", "\"$mixinLevel\"") }
+        doLast {
+            destinationDir.listFiles { file -> file.name.endsWith(".mixins.json") }?.forEach { file ->
+                @Suppress("UNCHECKED_CAST")
+                val json = groovy.json.JsonSlurper().parse(file) as MutableMap<String, Any?>
+                for (side in listOf("mixins", "client", "server")) (json[side] as? MutableList<*>)?.removeAll(excludedMixins)
+                json["compatibilityLevel"] = mixinLevel
+                file.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)))
+            }
         }
     }
 

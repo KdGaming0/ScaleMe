@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * What an item or mob override entry shares: its text, and whether that text is a regex. Gson writes a subclass's own
+ * What every override entry shares: its text, and whether that text is a regex. Gson writes a subclass's own
  * fields first, so the subclass's type still comes first in the file.
  */
 public abstract class OverrideEntry {

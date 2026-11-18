@@ -155,7 +155,7 @@ public final class HandSettings {
      * Fills in missing values and keeps every slider within its {@code @Entry} range, for settings read from a share code
      * or the presets file, which may have been edited by hand.
      */
-    void repair() {
+    public void repair() {
         fillMissing();
         for (int i = 0; i < OWN.length; i++) {
             MidnightConfig.Entry entry = CONFIG[i].getAnnotation(MidnightConfig.Entry.class);

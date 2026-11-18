@@ -20,6 +20,13 @@ import java.util.function.Consumer;
  */
 public final class SwingShape {
     private static final float VANILLA_ANGLE = 45.0F;
+    // Reused, as the hands are drawn every frame on the render thread only.
+    private static final PoseStack SWING = new PoseStack();
+    private static final Vector3f MOVE = new Vector3f();
+    private static final Quaternionf TURN = new Quaternionf();
+    private static final Quaternionf SWING_TURN = new Quaternionf();
+    private static final AxisAngle4f ANGLE = new AxisAngle4f();
+    private static final Matrix3f MATRIX = new Matrix3f();
 
     private SwingShape() {
     }
@@ -40,19 +47,19 @@ public final class SwingShape {
             return;
         }
 
-        PoseStack swing = new PoseStack();
-        vanillaSwing.accept(swing);
-        Matrix4f pose = swing.last().pose();
+        SWING.setIdentity();
+        vanillaSwing.accept(SWING);
+        Matrix4f pose = SWING.last().pose();
 
-        Vector3f move = pose.getTranslation(new Vector3f()).mul(moveX, moveY, moveZ);
-        Quaternionf turn = pose.getNormalizedRotation(new Quaternionf());
+        Vector3f move = pose.getTranslation(MOVE).mul(moveX, moveY, moveZ);
+        Quaternionf turn = pose.getNormalizedRotation(TURN);
         if (advanced) {
-            turn = perAxisTurn(turn, hand, arm);
+            perAxisTurn(turn, hand, arm);
         } else if (strength != 1.0F) {
-            AxisAngle4f angle = new AxisAngle4f().set(turn);
-            if (angle.angle > Math.PI) angle.angle -= (float) (2.0 * Math.PI);
-            angle.angle *= strength;
-            turn.set(angle);
+            ANGLE.set(turn);
+            if (ANGLE.angle > Math.PI) ANGLE.angle -= (float) (2.0 * Math.PI);
+            ANGLE.angle *= strength;
+            turn.set(ANGLE);
         }
 
         poseStack.translate(move.x, move.y, move.z);
@@ -74,22 +81,20 @@ public final class SwingShape {
         return HandAnimations.swingAngle(hand);
     }
 
-    private static Quaternionf perAxisTurn(Quaternionf vanilla, InteractionHand hand, HumanoidArm arm) {
+    // Replaces turn, vanilla's swing turn, with the per-axis one.
+    private static void perAxisTurn(Quaternionf turn, InteractionHand hand, HumanoidArm arm) {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         float vanillaAngle = side * VANILLA_ANGLE * Mth.DEG_TO_RAD;
-        Quaternionf swing = new Quaternionf().rotationY(-vanillaAngle).mul(vanilla).rotateY(vanillaAngle);
-
-        Matrix3f m = new Matrix3f().set(swing);
+        Matrix3f m = MATRIX.set(SWING_TURN.rotationY(-vanillaAngle).mul(turn).rotateY(vanillaAngle));
         float z = (float) Math.asin(Mth.clamp(m.m01, -1.0F, 1.0F));
         float y = (float) Math.atan2(-m.m02, m.m00);
         float x = (float) Math.atan2(-m.m21, m.m11);
 
         float angle = side * HandAnimations.swingAngle(hand) * Mth.DEG_TO_RAD;
-        Quaternionf turn = new Quaternionf().rotationY(angle)
+        turn.rotationY(angle)
                 .rotateY(y * HandAnimations.swingTurn(hand, Direction.Axis.Y))
                 .rotateZ(z * HandAnimations.swingTurn(hand, Direction.Axis.Z))
                 .rotateX(x * HandAnimations.swingTurn(hand, Direction.Axis.X))
                 .rotateY(-angle);
-        return turn;
     }
 }

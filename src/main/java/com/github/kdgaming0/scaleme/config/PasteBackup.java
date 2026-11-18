@@ -1,6 +1,8 @@
 package com.github.kdgaming0.scaleme.config;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
+import com.github.kdgaming0.scaleme.preset.UserHandPreset;
+import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

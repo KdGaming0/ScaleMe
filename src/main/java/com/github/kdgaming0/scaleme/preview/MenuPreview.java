@@ -32,6 +32,7 @@ public final class MenuPreview {
     private static boolean blockPose;
     private static Overlay overlay = Overlay.NONE;
     private static int totemTicks;
+    private static boolean totemResetPending;
 
     private MenuPreview() {
     }
@@ -133,7 +134,15 @@ public final class MenuPreview {
     private static void resetTotem() {
         //? if >=26.3 {
         if (Minecraft.getInstance().player != null) Minecraft.getInstance().player.resetItemActivation();
-        //?}
+        //?} else
+        //totemResetPending = true;
+    }
+
+    // Before 26.3 the totem hook clears the animation, which ScreenEffectRenderer keeps privately.
+    public static boolean takeTotemReset() {
+        boolean pending = totemResetPending;
+        totemResetPending = false;
+        return pending;
     }
 
     /**

@@ -406,7 +406,7 @@ public class ScaleMeScreen extends AbstractScreen {
     private void addMobOverrideLineup(Frame frame) {
         MobOverride open = state.openMobOverride;
         List<LineupSlot> slots = open == null ? List.of()
-                : LineupSlot.forTypes(minecraft, MobOverrideActions.types(open), MOB_OVERRIDE_LINEUP_SIZE);
+                : LineupSlot.forTypes(minecraft, open.entityTypes(), MOB_OVERRIDE_LINEUP_SIZE);
         // A name-only override could match any mob, so it shows the usual mobs.
         addOverrideLineup(frame, slots.isEmpty() ? lineup.get(LineupGroup.MOBS) : slots, PreviewTarget.MOB_OVERRIDE,
                 open == null ? null : new OpenOverride(() -> open.scale, null, () -> open.heldItemScale,
@@ -416,7 +416,7 @@ public class ScaleMeScreen extends AbstractScreen {
     private void addPlayerOverrideLineup(Frame frame) {
         PlayerOverride open = state.openPlayerOverride;
         List<LineupSlot> slots = open == null ? List.of()
-                : LineupSlot.forNames(minecraft, PlayerOverrideActions.names(open), PLAYER_OVERRIDE_LINEUP_SIZE);
+                : LineupSlot.forNames(minecraft, open.names(), PLAYER_OVERRIDE_LINEUP_SIZE);
         addOverrideLineup(frame, slots.isEmpty() ? lineup.get(LineupGroup.PLAYERS).subList(1, 3) : slots, PreviewTarget.PLAYER_OVERRIDE,
                 open == null ? null : new OpenOverride(() -> open.scale, () -> open.nameTagScale, () -> open.heldItemScale,
                         () -> open.visibility == OverrideVisibility.HIDE), () -> null);
@@ -537,7 +537,7 @@ public class ScaleMeScreen extends AbstractScreen {
                 }, () -> HandPreview.shownItem().isEmpty(), () -> {
                     ItemStack item = HandPreview.shownItem();
                     ItemOverride override = HandOverrides.anyOverrideFor(item);
-                    openOverride(override != null ? override : OverrideActions.create(item));
+                    openOverride(override != null ? override : ItemOverrides.create(item));
                 });
     }
 

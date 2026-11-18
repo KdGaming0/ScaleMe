@@ -6,7 +6,7 @@ import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.MobOverride.Entry;
 import com.github.kdgaming0.scaleme.config.MobOverride.Type;
 import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.gui.MobOverrideActions;
+import com.github.kdgaming0.scaleme.gui.MobOverrideDisplay;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.settings.SectionHeaderComponent;
@@ -47,7 +47,7 @@ public final class MobOverrideRows {
         EmptyComponent row = rows.row();
         rows.place(row, button(text("add_targeted"), width, targeted == null ? text("add_targeted.none")
                 : Component.translatable(KEY + "add_targeted.tooltip", targeted.getDescription()), () -> {
-            rows.notice(MobOverrides.list().addEntry(override, MobOverrideActions.typeEntry(targeted)), targeted.getDescription());
+            rows.notice(MobOverrides.list().addEntry(override, Entry.of(targeted)), targeted.getDescription());
             rows.screen.refresh();
         }), 0, targeted != null);
         rows.place(row, button(text("add_type"), width, text("add_type.tooltip"), () -> {
@@ -64,8 +64,8 @@ public final class MobOverrideRows {
 
     private static void addTypePicker(OverrideRows<MobOverride, Entry> rows, MobOverride override) {
         GroupPickerComponent picker = new GroupPickerComponent(rows.rowWidth);
-        for (EntityType<?> type : MobOverrideActions.pickableTypes()) {
-            rows.addPickerOption(picker, override, MobOverrideActions.typeEntry(type), MobOverrideActions.typeIcon(type),
+        for (EntityType<?> type : MobOverrideDisplay.pickableTypes()) {
+            rows.addPickerOption(picker, override, Entry.of(type), MobOverrideDisplay.typeIcon(type),
                     type.getDescription(), "type");
         }
         rows.list.addComponent(picker);

@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * A list of overrides saved to its own file, with the edits the item and mob overrides share. Call {@link #changed()}
+ * A list of overrides saved to its own file, with the edits every kind of override shares. Call {@link #changed()}
  * after editing entries, order or the on/off switch.
  */
 public final class OverrideList<T extends OverrideList.Listed<E>, E extends OverrideEntry> {
@@ -144,6 +144,13 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
         override.entries().add(entry);
         changed();
         return owner;
+    }
+
+    public T add(T override, String name) {
+        override.setName(uniqueName(name));
+        all().add(override);
+        changed();
+        return override;
     }
 
     public void delete(T override) {

@@ -1,5 +1,11 @@
 package com.github.kdgaming0.scaleme.config;
 
+import com.github.kdgaming0.scaleme.util.HandOverrides;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+//? if >=1.21
+import net.minecraft.core.component.DataComponents;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +59,16 @@ public final class ItemOverride implements OverrideList.Listed<ItemOverride.Entr
         public Entry(Type type, String value) {
             this.type = type;
             this.value = value;
+        }
+
+        // A renamed item is matched by its name, any other by its id.
+        public static Entry of(ItemStack item) {
+            //? if >=1.21 {
+            boolean renamed = item.has(DataComponents.CUSTOM_NAME);
+            //?} else
+            //boolean renamed = item.hasCustomHoverName();
+            return renamed ? new Entry(Type.NAME, HandOverrides.plainName(item))
+                    : new Entry(Type.ITEM, BuiltInRegistries.ITEM.getKey(item.getItem()).toString());
         }
 
         public static Entry regex(String value) {

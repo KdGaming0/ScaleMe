@@ -19,10 +19,10 @@ import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.ShareCode;
 import com.github.kdgaming0.scaleme.config.SharePart;
-import com.github.kdgaming0.scaleme.config.UserHandPreset;
-import com.github.kdgaming0.scaleme.config.UserHandPresets;
+import com.github.kdgaming0.scaleme.preset.UserHandPreset;
+import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
-import com.github.kdgaming0.scaleme.util.HandPresets;
+import com.github.kdgaming0.scaleme.preset.HandPresets;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.OverrideKind;

@@ -56,6 +56,14 @@ public final class PlayerOverride implements OverrideList.Listed<PlayerOverride.
         return entries;
     }
 
+    public List<String> names() {
+        List<String> names = new ArrayList<>();
+        for (Entry entry : entries) {
+            if (!entry.regex && !entry.value.isBlank()) names.add(entry.value.trim());
+        }
+        return names;
+    }
+
     /**
      * A player's name, or a regex. Without regex it must match the whole name, ignoring capitals.
      */

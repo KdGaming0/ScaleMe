@@ -160,6 +160,7 @@ public abstract class ScreenEffectRendererMixin {
     @CompatHook(HookFeatures.TOTEM_ANIMATION)
     @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true, require = 0)
     private void scaleme$totemHidden(CallbackInfo ci, @Local(argsOnly = true) float partialTick) {
+        if (MenuPreview.takeTotemReset()) itemActivationTicks = 0;
         if (itemActivationTicks > 0 && ScreenOverlays.totemHidden(itemActivationTicks, partialTick)) ci.cancel();
     }
 

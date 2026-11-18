@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.ItemOverrides;
 import com.github.kdgaming0.scaleme.config.MobOverride;
 import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.OverrideEntry;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -22,29 +24,30 @@ import java.util.function.Supplier;
  */
 public final class OverrideKind<T extends OverrideList.Listed<E>, E extends OverrideEntry> {
     public static final OverrideKind<ItemOverride, ItemOverride.Entry> ITEMS = new OverrideKind<>(OverrideLists.ITEMS,
-            "scaleme.screen.override.", OverrideActions::icon, OverrideActions::describe,
-            () -> OverrideActions.create(ItemStack.EMPTY), ScaleMeScreen::openOverride);
+            "scaleme.screen.override.", ItemOverrideDisplay::icon, ItemOverrideDisplay::describe,
+            ItemOverrides::fromMain, ScaleMeScreen::openOverride);
     public static final OverrideKind<MobOverride, MobOverride.Entry> MOBS = new OverrideKind<>(OverrideLists.MOBS,
-            "scaleme.screen.mob_override.", MobOverrideActions::icon, MobOverrideActions::describe,
-            MobOverrideActions::create, ScaleMeScreen::openMobOverride);
+            "scaleme.screen.mob_override.", MobOverrideDisplay::icon, MobOverrideDisplay::describe,
+            MobOverride::new, ScaleMeScreen::openMobOverride);
     public static final OverrideKind<PlayerOverride, PlayerOverride.Entry> PLAYERS = new OverrideKind<>(OverrideLists.PLAYERS,
-            "scaleme.screen.player_override.", PlayerOverrideActions::icon, PlayerOverrideActions::describe,
-            PlayerOverrideActions::create, ScaleMeScreen::openPlayerOverride);
+            "scaleme.screen.player_override.", entry -> new ItemStack(entry.regex ? Items.NAME_TAG : Items.PLAYER_HEAD),
+            entry -> Component.empty(), PlayerOverride::new, ScaleMeScreen::openPlayerOverride);
 
     public final OverrideLists.Kind<T, E> code;
     public final String key;
     private final Function<E, ItemStack> icon;
+    // Entries other than names, which every kind describes alike.
     private final Function<E, Component> describe;
-    private final Supplier<T> create;
+    private final Supplier<T> blank;
     private final BiConsumer<ScaleMeScreen, T> open;
 
     private OverrideKind(OverrideLists.Kind<T, E> code, String key, Function<E, ItemStack> icon, Function<E, Component> describe,
-                         Supplier<T> create, BiConsumer<ScaleMeScreen, T> open) {
+                         Supplier<T> blank, BiConsumer<ScaleMeScreen, T> open) {
         this.code = code;
         this.key = key;
         this.icon = icon;
         this.describe = describe;
-        this.create = create;
+        this.blank = blank;
         this.open = open;
     }
 
@@ -61,11 +64,12 @@ public final class OverrideKind<T extends OverrideList.Listed<E>, E extends Over
     }
 
     public Component describe(E entry) {
-        return describe.apply(entry);
+        if (!entry.isName()) return describe.apply(entry);
+        return Component.translatable(key + (entry.regex ? "entry.regex" : "entry.name"), entry.value);
     }
 
     public T create() {
-        return create.get();
+        return list().add(blank.get(), text("new_name").getString());
     }
 
     public void open(ScaleMeScreen screen, T override) {

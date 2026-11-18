@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.preset.HandPresets;
 
 /**
  * The rules for the first-person screen overlays and the Totem of Undying animation. In Hypixel minigames the pumpkin
