@@ -18,7 +18,7 @@ val excludedMixins = buildList {
     if (sc.current.parsed < "1.21.2") addAll(listOf("ArmedEntityRenderStateMixin", "ArmorStandRendererMixin", "EntityRenderStateMixin"))
     if (sc.current.parsed < "26.1") add("ProjectionMixin")
     if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1") add("CachedPerspectiveProjectionMatrixBufferMixin")
-    if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "WindowMixin"))
+    if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "PreviewHudMixin", "WindowMixin"))
     if (sc.current.parsed < "26.3") add("ItemActivationMixin")
     // Name tag style hooks, one class per drawing path
     if (sc.current.parsed < "26.2") add("SubmitNodeCollectionMixin")

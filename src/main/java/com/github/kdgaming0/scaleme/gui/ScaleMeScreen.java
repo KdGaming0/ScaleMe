@@ -33,6 +33,7 @@ import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
+import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -136,7 +137,7 @@ public class ScaleMeScreen extends AbstractScreen {
         if (fromTop) state.showPage(Mth.clamp(page, 0, pages.size() - 1));
         lineup = LineupSlot.create(minecraft);
         openedCamera = minecraft.options.getCameraType();
-        openedHudHidden = hudHidden(minecraft);
+        openedHudHidden = Screens.hudHidden();
         ThirdPersonCamera.resetZoom();
     }
 
@@ -280,10 +281,10 @@ public class ScaleMeScreen extends AbstractScreen {
 
         confirming = true;
         boolean[] answered = {false};
-        show(new ConfirmScreen(discard -> {
+        Screens.open(new ConfirmScreen(discard -> {
             answered[0] = true;
             if (discard) cancel();
-            else show(this);
+            else Screens.open(this);
         }, UNSAVED_TITLE, UNSAVED_MESSAGE, DISCARD, KEEP_EDITING) {
             @Override
             public void removed() {
@@ -298,7 +299,7 @@ public class ScaleMeScreen extends AbstractScreen {
         super.removed();
         rememberScroll();
         minecraft.options.setCameraType(openedCamera);
-        setHudHidden(openedHudHidden);
+        Screens.setHudHidden(openedHudHidden);
         MenuPreview.clear();
         if (!confirming && !finished) leaveUnconfirmed();
     }
@@ -339,7 +340,7 @@ public class ScaleMeScreen extends AbstractScreen {
 
     private void close() {
         endPreview();
-        show(null);
+        Screens.open(null);
     }
 
     private void rebuild() {
@@ -569,7 +570,7 @@ public class ScaleMeScreen extends AbstractScreen {
     private void applyGameView() {
         Page.PreviewMode mode = mode();
         boolean lineupShown = mode == Page.PreviewMode.LINEUP || mode == Page.PreviewMode.HELD_ITEMS;
-        setHudHidden(lineupShown || openedHudHidden);
+        Screens.setHudHidden(lineupShown || openedHudHidden);
         if (handPageShown()) PreviewHeldItem.show(state.presetItems);
         else PreviewHeldItem.clear();
         MenuPreview.setEdited(openList() == OverrideKind.ITEMS ? state.openOverride : null);
@@ -652,32 +653,8 @@ public class ScaleMeScreen extends AbstractScreen {
         minecraft.options.setCameraType(camera);
     }
 
-    private static boolean hudHidden(Minecraft minecraft) {
-        //? if >=26.2 {
-        return minecraft.gui.hud.isHidden();
-        //?} else
-        //return minecraft.options.hideGui;
-    }
-
-    private void setHudHidden(boolean hidden) {
-        //? if >=26.2 {
-        if (minecraft.gui.hud.isHidden() != hidden) minecraft.gui.hud.toggle();
-        //?} else
-        //minecraft.options.hideGui = hidden;
-    }
-
-    private void show(@Nullable Screen screen) {
-        //? if >=26.2 {
-        minecraft.gui.setScreen(screen);
-        //?} else
-        //minecraft.setScreen(screen);
-    }
-
     private boolean isOpen() {
-        //? if >=26.2 {
-        return minecraft.gui.screen() == this;
-        //?} else
-        //return minecraft.screen == this;
+        return Screens.current() == this;
     }
 
     // ---- Navigation, called by the panel ----

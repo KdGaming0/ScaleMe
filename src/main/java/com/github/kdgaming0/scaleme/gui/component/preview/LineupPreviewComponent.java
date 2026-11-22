@@ -9,6 +9,7 @@ import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
 import com.github.kdgaming0.scaleme.util.DroppedItemTags;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -199,7 +200,7 @@ public class LineupPreviewComponent extends AbstractComponent {
         float body = height * (scale == null ? 1.0F : scale) + heldItemReach(entity);
         Vec3 tag = state.nameTagAttachment;
         if (tag == null) return body;
-        return Math.max(body, (float) tag.y + TAG_REACH * EntityScales.nameTagScale(entity));
+        return Math.max(body, (float) tag.y + TAG_REACH * NameTagScales.nameTagScale(entity));
     }
 
     private static float widthOf(LineupSlot slot) {

@@ -36,7 +36,7 @@ public final class ClassicMenuLink {
     private static void addButton(Minecraft client, MidnightConfigScreen screen) {
         // The live menu's preview needs your player, so it can't open from the title screen.
         boolean inWorld = client.level != null && client.player != null;
-        Button button = Button.builder(TEXT, pressed -> open(client)).build();
+        Button button = Button.builder(TEXT, pressed -> open()).build();
         button.active = inWorld;
         button.setTooltip(Tooltip.create(inWorld ? TOOLTIP : NEEDS_WORLD));
 
@@ -67,12 +67,9 @@ public final class ClassicMenuLink {
         widget.setHeight(HEIGHT);
     }
 
-    private static void open(Minecraft client) {
+    private static void open() {
         ScaleMeConfig.saveMenuValues();
-        //? if >=26.2 {
-        client.gui.setScreen(new ScaleMeScreen());
-        //?} else
-        //client.setScreen(new ScaleMeScreen());
+        com.github.kdgaming0.scaleme.util.Screens.open(new ScaleMeScreen());
     }
 }
 //?}

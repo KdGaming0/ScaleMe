@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -51,7 +52,7 @@ final class ScriptPlayer {
     static void tick(Minecraft client) {
         if (steps.isEmpty() || client.player == null) return;
         // A screen (chat, the menu, the pause screen) gets your input, so nothing is pressed behind it.
-        if (screenOpen(client)) {
+        if (Screens.anyOpen()) {
             ScriptKeys.releaseAll();
             return;
         }
@@ -76,14 +77,6 @@ final class ScriptPlayer {
         } else if (step.check.done(watch)) {
             next(client);
         }
-    }
-
-    // The open screen moved to Gui in 26.2.
-    private static boolean screenOpen(Minecraft client) {
-        //? if >=26.2 {
-        return client.gui.screen() != null;
-        //?} else
-        //return client.screen != null;
     }
 
     private static void next(Minecraft client) {

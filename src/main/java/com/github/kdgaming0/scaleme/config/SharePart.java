@@ -15,10 +15,12 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * What a share code can hold: the settings of one menu tab, one override list or the player's own hand presets. A tab's
@@ -60,6 +62,24 @@ public enum SharePart {
             titles.append(part.title());
         }
         return titles;
+    }
+
+    // What sharing starts with: every part that holds something.
+    public static Set<SharePart> defaultSelection() {
+        Set<SharePart> parts = EnumSet.noneOf(SharePart.class);
+        for (SharePart part : values()) {
+            if (part.currentCount() > 0) parts.add(part);
+        }
+        return parts;
+    }
+
+    // The parts a code really holds: a tab always counts, an empty list or preset part doesn't.
+    public static Set<SharePart> withContent(Collection<SharePart> parts) {
+        Set<SharePart> kept = EnumSet.noneOf(SharePart.class);
+        for (SharePart part : parts) {
+            if (part.isTab() || part.currentCount() > 0) kept.add(part);
+        }
+        return kept;
     }
 
     public boolean isTab() {

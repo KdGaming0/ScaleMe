@@ -30,7 +30,7 @@ public final class LookedAt {
             entityType = null;
         }
         // Only what you look at in the world counts; the menu's preview cameras would otherwise pick their own targets.
-        if (level == null || screenOpen(minecraft)) return;
+        if (level == null || Screens.anyOpen()) return;
         Entity target = minecraft.crosshairPickEntity;
         if (target instanceof Player player && player != minecraft.player) playerName = nameOf(player);
         else if (target != null && !(target instanceof Player || target instanceof ItemEntity || target instanceof ArmorStand))
@@ -51,13 +51,6 @@ public final class LookedAt {
 
     public static @Nullable EntityType<?> entityType() {
         return entityType;
-    }
-
-    private static boolean screenOpen(Minecraft minecraft) {
-        //? if >=26.2 {
-        return minecraft.gui.screen() != null;
-        //?} else
-        //return minecraft.screen != null;
     }
 }
 //?}

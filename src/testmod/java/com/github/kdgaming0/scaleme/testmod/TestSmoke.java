@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.github.kdgaming0.scaleme.util.MobScales;
 import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import net.minecraft.client.Minecraft;
@@ -90,14 +91,14 @@ final class TestSmoke {
     // The culling checks first ask, from the settings alone, whether anything could be drawn larger, and skip the
     // entity when not. Each of those gates must agree with the rule it stands in for, or enlarged things get culled.
     private static void checkCullingGates(Minecraft client) {
-        boolean tags = gate(EntityScales.class, "canEnlargeTags");
+        boolean tags = gate(NameTagScales.class, "canEnlargeTags");
         boolean heldItems = gate(EntityScales.class, "canEnlargeHeldItems");
         boolean labels = gate(ArmorStandNameTags.class, "canChangeLabels");
         String scene = TestRunner.scene().name;
         for (Entity entity : client.level.entitiesForRendering()) {
             String who = entity.getScoreboardName() + " (" + MobScales.typeId(entity) + ")";
             if (!tags && (entity instanceof Player || entity.hasCustomName())) {
-                float tagScale = EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity);
+                float tagScale = NameTagScales.nameTagScale(entity) * NameTagScales.distanceTagScale(entity);
                 if (tagScale > 1.0F) problem("[{}] {}: name tag scale {} but canEnlargeTags is false", scene, who, tagScale);
             }
             if (!heldItems && entity instanceof LivingEntity holder) {
@@ -154,7 +155,7 @@ final class TestSmoke {
             expect(who, "other scale", extras.scaleme$otherScale(), EntityScales.otherEntityScale(entity));
             // An armor stand's tag is sized by its label layout instead.
             if (!(entity instanceof ArmorStand)) {
-                expect(who, "name tag scale", extras.scaleme$nameTagScale(), EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
+                expect(who, "name tag scale", extras.scaleme$nameTagScale(), NameTagScales.nameTagScale(entity) * NameTagScales.distanceTagScale(entity));
             }
             if (entity instanceof EnderDragon dragon) expect(who, "model scale", extras.scaleme$modelScale(), EntityScales.mobScale(dragon));
             if (entity instanceof ItemEntity item) {
@@ -185,7 +186,7 @@ final class TestSmoke {
         StringBuilder scales = new StringBuilder();
         for (Player player : client.level.players()) {
             scales.append(' ').append(player.getScoreboardName()).append('=').append(EntityScales.modelScale(player))
-                    .append('/').append(EntityScales.nameTagScale(player));
+                    .append('/').append(NameTagScales.nameTagScale(player));
         }
         for (Entity entity : client.level.entitiesForRendering()) {
             if (entity instanceof Mob mob) {

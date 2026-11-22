@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,7 +35,7 @@ public abstract class AvatarRendererMixin {
     private void scaleme$applyScale(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
         // Before 26.1 the player's renderer sets the score line itself, after the name tag is decided.
         //? if <26.1
-        //if (state.nameTag == null && EntityScales.isNameTagTooFar(entity)) state.scoreText = null;
+        //if (state.nameTag == null && NameTagScales.isNameTagTooFar(entity)) state.scoreText = null;
         RenderExtrasHolder.of(state).scaleme$setSwordBlocking(SwordBlocking.thirdPerson(entity));
         float scale = EntityScales.modelScale(entity);
         if (scale == 1.0f) return;
@@ -64,7 +65,7 @@ public abstract class AvatarRendererMixin {
             index = 1
     )
     private float scaleme$scaleScoreGap(float gap, @Local(argsOnly = true) AbstractClientPlayer player) {
-        return gap * EntityScales.nameTagScale(player);
+        return gap * NameTagScales.nameTagScale(player);
     }
     *///?}
 }

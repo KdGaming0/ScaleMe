@@ -30,6 +30,7 @@ public final class TestScenes {
         HandScenes.add(s);
         OverrideScenes.add(s);
         ShareScenes.add(s);
+        CommandScenes.add(s);
         ViewScenes.add(s);
         // The live settings menu exists from 1.21.10.
         //? if >=1.21.10

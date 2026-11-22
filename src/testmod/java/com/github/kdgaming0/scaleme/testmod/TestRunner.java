@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import com.github.kdgaming0.scaleme.util.Screens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -150,15 +151,12 @@ final class TestRunner {
 
     // N: opens chat with the fail command typed, so the note is all that's left to write.
     private static void openFailNote(Minecraft client) {
-        // ChatScreen takes a second argument from 1.21.10; the screen moved to Gui in 26.2.
+        // ChatScreen takes a second argument from 1.21.10.
         //? if >=1.21.10 {
         ChatScreen screen = new ChatScreen("/scenetest fail ", false);
         //?} else
         //ChatScreen screen = new ChatScreen("/scenetest fail ");
-        //? if >=26.2 {
-        client.gui.setScreen(screen);
-        //?} else
-        //client.setScreen(screen);
+        Screens.open(screen);
     }
 
     static int sceneCount() {

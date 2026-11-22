@@ -1,6 +1,8 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.util.CullingBoxes;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
@@ -70,7 +72,7 @@ public abstract class EntityRendererMixin {
 
     @ModifyReturnValue(method = "getBoundingBoxForCulling", at = @At("RETURN"))
     private AABB scaleme$scaleCullingBox(AABB box, Entity entity) {
-        return EntityScales.expandCullingBox(box, entity);
+        return CullingBoxes.expandCullingBox(box, entity);
     }
 
     // Name tag scaling
@@ -79,13 +81,13 @@ public abstract class EntityRendererMixin {
             at = @At("TAIL")
     )
     private void scaleme$resolveNameTagScale(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
-        if (state.nameTag != null && EntityScales.isNameTagTooFar(entity)) {
+        if (state.nameTag != null && NameTagScales.isNameTagTooFar(entity)) {
             state.nameTag = null;
             // The score line moved here from the player's state in 26.1; AvatarRendererMixin clears it before.
             //? if >=26.1
             state.scoreText = null;
         }
-        RenderExtrasHolder.of(state).scaleme$setNameTagScale(EntityScales.nameTagScale(entity) * EntityScales.distanceTagScale(entity));
+        RenderExtrasHolder.of(state).scaleme$setNameTagScale(NameTagScales.nameTagScale(entity) * NameTagScales.distanceTagScale(entity));
     }
 
     // A rider on a resized mob is drawn at the mob's scaled seat. Vanilla resets passengerOffset every extraction.
@@ -146,7 +148,7 @@ public abstract class EntityRendererMixin {
             )
     )
     private AABB scaleme$scaleCullingBox(AABB box, @Local(argsOnly = true) Entity entity) {
-        return EntityScales.expandCullingBox(box, entity);
+        return CullingBoxes.expandCullingBox(box, entity);
     }
 
     @ModifyExpressionValue(
@@ -154,7 +156,7 @@ public abstract class EntityRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;shouldShowName(Lnet/minecraft/world/entity/Entity;)Z")
     )
     private boolean scaleme$hideFarNameTag(boolean shown, @Local(argsOnly = true) Entity entity) {
-        return shown && !EntityScales.isNameTagTooFar(entity);
+        return shown && !NameTagScales.isNameTagTooFar(entity);
     }
 
     @Unique
@@ -172,8 +174,8 @@ public abstract class EntityRendererMixin {
             )
     )
     private void scaleme$placeNameTag(CallbackInfo ci, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true) PoseStack poseStack) {
-        float tagScale = EntityScales.nameTagScale(entity);
-        double yOffset = EntityScales.nameTagYOffset(entity);
+        float tagScale = NameTagScales.nameTagScale(entity);
+        double yOffset = NameTagScales.nameTagYOffset(entity);
 
         if (entity instanceof ArmorStand stand) {
             StandLayoutHolder.Layout layout = ArmorStandNameTags.resolve(stand);

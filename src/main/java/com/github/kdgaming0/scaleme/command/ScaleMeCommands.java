@@ -11,6 +11,7 @@ import com.github.kdgaming0.scaleme.preset.UserHandPreset;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.preset.HandPreset;
 import com.github.kdgaming0.scaleme.preset.HandPresets;
+import com.github.kdgaming0.scaleme.util.Screens;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -27,10 +28,11 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -86,6 +88,7 @@ public final class ScaleMeCommands {
                         .then(literal("paste").executes(ScaleMeCommands::importCode))
                         .then(literal("import").executes(ScaleMeCommands::importCode))
                         .then(literal(UNDO).executes(ScaleMeCommands::undo))
+                        .then(OverrideCommands.build())
                         //? if >=1.21.9
                         .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
         ));
@@ -93,7 +96,7 @@ public final class ScaleMeCommands {
 
     private static int help(CommandContext<FabricClientCommandSource> context) {
         context.getSource().sendFeedback(Component.translatable("scaleme.help.title"));
-        for (String line : List.of("menu", "config", "preset", "preset_own", "share", "paste", "undo")) {
+        for (String line : List.of("menu", "config", "preset", "preset_own", "share", "paste", "undo", "override")) {
             context.getSource().sendFeedback(Component.translatable("scaleme.help." + line).withStyle(ChatFormatting.GRAY));
         }
         return 1;
@@ -113,13 +116,7 @@ public final class ScaleMeCommands {
 
     private static int openScreen(Supplier<Screen> screenFactory) {
         Minecraft client = Minecraft.getInstance();
-        Runnable open = () -> {
-            Screen screen = screenFactory.get();
-            //? if >=26.2 {
-            client.gui.setScreen(screen);
-            //?} else
-            //client.setScreen(screen);
-        };
+        Runnable open = () -> Screens.open(screenFactory.get());
         //? if >=1.21.9 {
         client.schedule(open);
         //?} else
@@ -166,7 +163,7 @@ public final class ScaleMeCommands {
     }
 
     private static int share(CommandContext<FabricClientCommandSource> context, String input) {
-        List<SharePart> parts = new ArrayList<>();
+        Set<SharePart> parts = EnumSet.noneOf(SharePart.class);
         String name = "";
         String[] words = input.trim().isEmpty() ? new String[0] : input.trim().split("\\s+");
         for (int i = 0; i < words.length; i++) {
@@ -179,14 +176,9 @@ public final class ScaleMeCommands {
                 context.getSource().sendError(Component.translatable("scaleme.share.unknown_part", words[i], partIds()));
                 return 0;
             }
-            if (!parts.contains(part)) parts.add(part);
+            parts.add(part);
         }
-        if (parts.isEmpty()) {
-            for (SharePart part : SharePart.values()) {
-                if (part.currentCount() > 0) parts.add(part);
-            }
-        }
-        parts.removeIf(part -> !part.isTab() && part.currentCount() == 0);
+        parts = SharePart.withContent(parts.isEmpty() ? SharePart.defaultSelection() : parts);
         if (parts.isEmpty()) {
             context.getSource().sendError(Component.translatable("scaleme.share.nothing"));
             return 0;

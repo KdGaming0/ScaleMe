@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -211,7 +212,7 @@ public abstract class ItemEntityRendererMixin {
                                @Local(argsOnly = true) ItemEntity entity, @Local BakedModel model) {
         ItemTransform ground = model.getTransforms().getTransform(ItemDisplayContext.GROUND);
         if (!DroppedItemPhysics.drawingFlat()) {
-            EntityScales.setItemTop(y + 0.5F * ground.scale.y() + ground.translation.y());
+            NameTagScales.setItemTop(y + 0.5F * ground.scale.y() + ground.translation.y());
             original.call(poseStack, x, y, z);
             return;
         }
@@ -221,7 +222,7 @@ public abstract class ItemEntityRendererMixin {
         //?} else
         //int count = getRenderAmount(entity.getItem());
         scaleme$lyingBounds = DroppedItemPhysics.groundBounds(ground, model.isGui3d());
-        EntityScales.setItemTop(DroppedItemPhysics.lyingTop(scaleme$lyingBounds, count));
+        NameTagScales.setItemTop(DroppedItemPhysics.lyingTop(scaleme$lyingBounds, count));
         DroppedItemPhysics.raise(poseStack, scaleme$lyingBounds, count);
     }
 

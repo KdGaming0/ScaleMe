@@ -28,6 +28,8 @@ public class ScaleMeClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> showFirstJoinNotice(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ThirdPersonCamera.resetZoom());
         ClientTickEvents.START_CLIENT_TICK.register(client -> HandOverrides.mainChanged());
+        ScaleMeKeys.register();
+        ClientTickEvents.END_CLIENT_TICK.register(ScaleMeKeys::tick);
         //? if >=1.21.9
         HypixelLocation.register();
         //? if >=1.21.10

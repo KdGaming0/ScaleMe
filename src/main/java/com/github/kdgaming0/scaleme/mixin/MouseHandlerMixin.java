@@ -1,6 +1,7 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -21,11 +22,7 @@ public abstract class MouseHandlerMixin {
         Minecraft minecraft = Minecraft.getInstance();
         if (!ScaleMeConfig.scrollZoom || vertical == 0.0D || minecraft.player == null) return;
         if (minecraft.options.getCameraType().isFirstPerson() || !scaleme$altDown(minecraft)) return;
-        // 26.2 moved the open screen to Gui.
-        //? if >=26.2 {
-        if (minecraft.gui.screen() != null) return;
-        //?} else
-        //if (minecraft.screen != null) return;
+        if (Screens.anyOpen()) return;
         if (window != scaleme$windowHandle(minecraft)) return;
 
         ThirdPersonCamera.scroll(vertical);

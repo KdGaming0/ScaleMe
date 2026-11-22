@@ -39,9 +39,7 @@ public final class ShareChoice {
         open = true;
         draftName = "";
         chosen.clear();
-        for (SharePart part : SharePart.values()) {
-            if (part.currentCount() > 0) chosen.add(part);
-        }
+        chosen.addAll(SharePart.defaultSelection());
         if (kept == null && !undone) saved = PasteBackup.load();
     }
 
@@ -65,9 +63,7 @@ public final class ShareChoice {
 
     public void copy() {
         Minecraft.getInstance().keyboardHandler.setClipboard(ShareCode.encode(draftName, chosen));
-        Set<SharePart> copied = EnumSet.copyOf(chosen);
-        copied.removeIf(part -> !part.isTab() && part.currentCount() == 0);
-        notice(Component.translatable(KEY + "copied", SharePart.titles(copied)));
+        notice(Component.translatable(KEY + "copied", SharePart.titles(SharePart.withContent(chosen))));
     }
 
     public void paste() {

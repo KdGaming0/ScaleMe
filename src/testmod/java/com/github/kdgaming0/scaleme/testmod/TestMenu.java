@@ -8,6 +8,7 @@ import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.component.settings.SettingsList;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.LookedAt;
+import com.github.kdgaming0.scaleme.util.Screens;
 import net.minecraft.world.entity.EntityType;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.CameraType;
@@ -29,13 +30,13 @@ final class TestMenu {
     private TestMenu() {}
 
     static void open(Minecraft client, int page) {
-        setScreen(client, new ScaleMeScreen(page));
+        Screens.open(new ScaleMeScreen(page));
     }
 
     // MidnightLib builds its tabs in init, so the tab is switched from onInit once they exist.
     static void openClassic(Minecraft client, int tab) {
         pendingClassicTab = tab;
-        setScreen(client, MidnightConfig.getScreen(null, ScaleMe.MOD_ID));
+        Screens.open(MidnightConfig.getScreen(null, ScaleMe.MOD_ID));
     }
 
     // From AFTER_INIT, because Fabric drops a screen's render hooks whenever the window re-initialises it.
@@ -58,8 +59,8 @@ final class TestMenu {
     // Closes without saving, so a scene never writes the config file. The menu remembers its panel side and lineup
     // group for the session, so those go back to their defaults for the next scene.
     static void close(Minecraft client) {
-        Screen screen = screen(client);
-        if (screen instanceof ScaleMeScreen || screen instanceof MidnightConfigScreen) setScreen(client, null);
+        Screen screen = Screens.current();
+        if (screen instanceof ScaleMeScreen || screen instanceof MidnightConfigScreen) Screens.open(null);
         ScaleMeState.session().panelOnRight = false;
         ScaleMeState.session().lineupGroup = LineupGroup.PLAYERS;
         ScaleMeState.session().viewCamera = CameraType.THIRD_PERSON_BACK;
@@ -73,18 +74,18 @@ final class TestMenu {
     }
 
     static ScaleMeScreen menu() {
-        if (screen(Minecraft.getInstance()) instanceof ScaleMeScreen menu) return menu;
+        if (Screens.current() instanceof ScaleMeScreen menu) return menu;
         throw new IllegalStateException("The menu isn't open");
     }
 
     // Rebuilds the open menu, as a change made in it does, for scenes that change settings after the menu opened.
     static void rebuild() {
-        if (screen(Minecraft.getInstance()) instanceof ScaleMeScreen menu) menu.commit(PreviewTarget.NONE);
+        if (Screens.current() instanceof ScaleMeScreen menu) menu.commit(PreviewTarget.NONE);
     }
 
     // The menu keeps its settings list private, so it is reached by reflection.
     static void scrollToBottom() {
-        if (!(screen(Minecraft.getInstance()) instanceof ScaleMeScreen menu)) return;
+        if (!(Screens.current() instanceof ScaleMeScreen menu)) return;
         try {
             Field field = ScaleMeScreen.class.getDeclaredField("list");
             field.setAccessible(true);
@@ -105,21 +106,6 @@ final class TestMenu {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    // Screens moved to Gui in 26.2.
-    private static void setScreen(Minecraft client, Screen screen) {
-        //? if >=26.2 {
-        client.gui.setScreen(screen);
-        //?} else
-        //client.setScreen(screen);
-    }
-
-    private static Screen screen(Minecraft client) {
-        //? if >=26.2 {
-        return client.gui.screen();
-        //?} else
-        //return client.screen;
     }
 }
 //?}

@@ -9,9 +9,6 @@ import com.github.kdgaming0.scaleme.config.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.duck.InLevelHolder;
-import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
-import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -22,23 +19,15 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 // Shared scaling rules used by mixins. With Hypixel safeguards to protect against giving players an unfair advantage in certain locations.
 public final class EntityScales {
-    // Vanilla draws name tag text at this size.
-    private static final double TAG_BLOCKS_PER_PIXEL = 0.025D;
-
-    // Top of the dropped item being drawn, unscaled and including its bob. Render thread only.
-    //? if <1.21.2
-    //private static double itemTop;
-
     private EntityScales() {
     }
 
     // Your player, or the menu's stand-in for you.
-    private static boolean isOwner(Entity entity) {
+    static boolean isOwner(Entity entity) {
         return entity == Minecraft.getInstance().player || MenuPreview.isOwnerStandIn(entity);
     }
 
@@ -93,12 +82,6 @@ public final class EntityScales {
                 yield own != null && own.distanceToSqr(player) <= distance * distance;
             }
         };
-    }
-
-    public static boolean isNameTagTooFar(Entity entity) {
-        int max = ScaleMeConfig.nameTagMaxDistance;
-        if (max >= 64) return false;
-        return cameraPosition().distanceToSqr(entity.position()) > (double) max * max && isInLevel(entity);
     }
 
     public static float mobScale(Mob mob) {
@@ -181,7 +164,7 @@ public final class EntityScales {
         return heldItemReach(holder, modelScale(holder));
     }
 
-    private static double heldItemReach(LivingEntity holder, float modelScale) {
+    static double heldItemReach(LivingEntity holder, float modelScale) {
         return HELD_ITEM_REACH * modelScale * Math.max(0.0D, largestHeldItemScale(holder) - 1.0D);
     }
 
@@ -254,97 +237,6 @@ public final class EntityScales {
         return isLimitedZone() ? 1.0F : ScaleMeConfig.droppedItemScale;
     }
 
-    public static float nameTagScale(Entity entity) {
-        if (isTagSizeLimited(entity)) return 1.0F;
-        if (entity instanceof Player player && !isOwner(player)) {
-            Float override = PlayerScales.tagScale(player);
-            if (override != null) return override;
-        }
-
-        return configuredTagScale(tagKind(entity));
-    }
-
-    public enum TagKind {OWNER, OTHERS, NPC, ARMOR_STAND, ITEM, OTHER}
-
-    private static final TagKind[] TAG_KINDS = TagKind.values();
-
-    private static TagKind tagKind(Entity entity) {
-        if (entity instanceof Player player) return isOwner(player) ? TagKind.OWNER : isNpc(player) ? TagKind.NPC : TagKind.OTHERS;
-        if (entity instanceof ItemEntity) return TagKind.ITEM;
-        return entity instanceof ArmorStand ? TagKind.ARMOR_STAND : TagKind.OTHER;
-    }
-
-    // Before Hypixel limits and player overrides.
-    public static float configuredTagScale(TagKind kind) {
-        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale;
-        return switch (kind) {
-            case OWNER -> ScaleMeConfig.ownerNameTagScale;
-            case OTHERS -> ScaleMeConfig.othersNameTagScale;
-            case NPC -> ScaleMeConfig.npcNameTagScale;
-            case ARMOR_STAND -> ScaleMeConfig.armorStandNameTagScale;
-            case ITEM -> ScaleMeConfig.itemNameTagScale;
-            case OTHER -> ScaleMeConfig.otherNameTagScale;
-        };
-    }
-
-    public static int configuredDistanceSize(TagKind kind) {
-        if (!ScaleMeConfig.splitNameTagDistanceSize) return ScaleMeConfig.nameTagDistanceSize;
-        return switch (kind) {
-            case OWNER -> ScaleMeConfig.ownerTagDistanceSize;
-            case OTHERS -> ScaleMeConfig.othersTagDistanceSize;
-            case NPC -> ScaleMeConfig.npcTagDistanceSize;
-            case ARMOR_STAND -> ScaleMeConfig.armorStandTagDistanceSize;
-            case ITEM -> ScaleMeConfig.itemTagDistanceSize;
-            case OTHER -> ScaleMeConfig.otherTagDistanceSize;
-        };
-    }
-
-    // Past this distance a tag stops shrinking, as far as Name Tag Size at Distance asks.
-    private static final double KEEP_SIZE_FROM = 8.0D;
-
-    public static float distanceTagScale(Entity entity) {
-        return distanceTagScale(entity, configuredDistanceSize(tagKind(entity)));
-    }
-
-    public static float distanceTagScale(Entity entity, int strength) {
-        if (strength == 0 || isTagSizeLimited(entity)) return 1.0F;
-
-        double distance = cameraPosition().distanceTo(entity.position().add(0.0D, entity.getBbHeight(), 0.0D));
-        if (distance <= KEEP_SIZE_FROM || !isInLevel(entity)) return 1.0F;
-        return (float) Math.pow(distance / KEEP_SIZE_FROM, strength / 100.0D);
-    }
-
-    private static boolean usesDistanceSize() {
-        for (TagKind kind : TAG_KINDS) {
-            if (configuredDistanceSize(kind) > 0) return true;
-        }
-        return false;
-    }
-
-    private static boolean isTagSizeLimited(Entity entity) {
-        HypixelLocation.Zone zone = HypixelLocation.zone();
-        return zone == HypixelLocation.Zone.MINIGAME
-                || zone == HypixelLocation.Zone.DUNGEON && (!(entity instanceof Player player) || isNpc(player));
-    }
-
-    private static boolean isInLevel(Entity entity) {
-        return ((InLevelHolder) entity).scaleme$isInLevel();
-    }
-
-    // 26.2 renamed getMainCamera, and 1.21.11 renamed getPosition.
-    private static Vec3 cameraPosition() {
-        //? if >=26.2 {
-        return Minecraft.getInstance().gameRenderer.mainCamera().position();
-        //?} elif >=1.21.11 {
-        /*return Minecraft.getInstance().gameRenderer.getMainCamera().position();
-         *///?} else
-        //return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-    }
-
-    public static float labelTagScale(float configured) {
-        return isLimitedZone() ? 1.0F : configured;
-    }
-
     public static boolean isLimitedZone() {
         HypixelLocation.Zone zone = HypixelLocation.zone();
         return zone == HypixelLocation.Zone.MINIGAME || zone == HypixelLocation.Zone.DUNGEON;
@@ -359,127 +251,18 @@ public final class EntityScales {
                 || isLimitedZone() && changesOthersHeldItems()
                 || ThirdPersonCamera.isLimited()
                 || ScreenOverlays.isLimited()
-                || hasLimitedNameTags();
-    }
-
-    private static boolean hasLimitedNameTags() {
-        if (!isLimitedZone()) return false;
-        if (usesDistanceSize()) return true;
-
-        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale != 1.0F;
-
-        boolean labelsChanged = ScaleMeConfig.npcNameTagScale != 1.0F
-                || ScaleMeConfig.armorStandNameTagScale != 1.0F
-                || ScaleMeConfig.itemNameTagScale != 1.0F
-                || ScaleMeConfig.otherNameTagScale != 1.0F;
-        if (labelsChanged || HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON) return labelsChanged;
-
-        return ScaleMeConfig.ownerNameTagScale != 1.0F || ScaleMeConfig.othersNameTagScale != 1.0F;
+                || NameTagScales.hasLimitedNameTags();
     }
 
     //? if <1.21.2 {
     /*public static float shadowScale(Entity entity) {
         return entity instanceof ItemEntity ? ScaleMeConfig.droppedItemScale : modelScale(entity);
     }
-
-    // The item renderer sets this just before the same item's name tag is drawn.
-    public static void setItemTop(double top) {
-        itemTop = top;
-    }
-
-    // Keeps a name tag above a resized model. Armor stands use ArmorStandNameTags instead.
-    public static double nameTagYOffset(Entity entity) {
-        if (!ScaleMeConfig.moveNameTagWithScale) return 0.0D;
-        if (entity instanceof Player || entity instanceof Mob) return entity.getBbHeight() * (modelScale(entity) - 1.0D);
-        if (entity instanceof ItemEntity) return itemTop * (ScaleMeConfig.droppedItemScale - 1.0D);
-        return 0.0D;
-    }
     *///?}
-
-    // Grows the culling box so scaled models and name tags don't vanish at the screen edge.
-    public static AABB expandCullingBox(AABB box, Entity entity) {
-        Vec3 seat = seatOffset(entity);
-        if (seat != Vec3.ZERO) box = box.expandTowards(seat);
-
-        if (entity instanceof ArmorStand stand) {
-            StandLayoutHolder.Layout layout = ArmorStandNameTags.cullLayout(stand);
-            if (layout == null) return box;
-
-            double standTagHeight = Math.max(0.0D, layout.tagYOffset) + layout.tagScale;
-            return grow(box, nameTagHalfWidth(stand, layout.tagScale), standTagHeight);
-        }
-
-        float tagScale = enlargedTagScale(entity);
-        double tagHalfWidth = nameTagHalfWidth(entity, tagScale);
-
-        if (entity instanceof ItemEntity) {
-            double extra = Math.max(0.0D, droppedItemScale() - 1.0D);
-            return grow(box, Math.max(0.25D * extra, tagHalfWidth), 0.5D * extra + tagScale);
-        }
-
-        if (entity instanceof Player || entity instanceof Mob) {
-            float modelScale = modelScale(entity);
-            double extra = Math.max(0.0D, modelScale - 1.0D);
-            double heldReach = heldItemReach((LivingEntity) entity, modelScale);
-            return grow(box, Math.max(Math.max(entity.getBbWidth() * 0.5D * extra, heldReach), tagHalfWidth),
-                    Math.max(entity.getBbHeight() * extra, heldReach) + tagScale);
-        }
-
-        float scale = otherEntityScale(entity);
-        // Other entities are scaled around their position, which can sit in the middle of the box (item frames).
-        if (scale > 1.0F) {
-            Vec3 p = entity.position();
-            box = box.minmax(new AABB(p.x + (box.minX - p.x) * scale, p.y + (box.minY - p.y) * scale, p.z + (box.minZ - p.z) * scale,
-                    p.x + (box.maxX - p.x) * scale, p.y + (box.maxY - p.y) * scale, p.z + (box.maxZ - p.z) * scale));
-        }
-        return grow(box, tagHalfWidth, tagScale);
-    }
-
-    private static float enlargedTagScale(Entity entity) {
-        if (!canEnlargeTags() || !(entity instanceof Player) && !entity.hasCustomName()) return 0.0F;
-
-        float tagScale = nameTagScale(entity) * distanceTagScale(entity);
-        return tagScale > 1.0F ? tagScale : 0.0F;
-    }
-
-    // Whether any name tag could be drawn larger, checked before reading an entity's name.
-    private static boolean canEnlargeTags() {
-        if (usesDistanceSize() || PlayerOverrides.anyEnabled() || MenuPreview.showsSizes()) return true;
-        for (TagKind kind : TAG_KINDS) {
-            if (configuredTagScale(kind) > 1.0F) return true;
-        }
-        return false;
-    }
-
-    private static double nameTagHalfWidth(Entity entity, float tagScale) {
-        if (tagScale <= 1.0F) return 0.0D;
-
-        TagWidthHolder holder = (TagWidthHolder) entity;
-        int refreshBucket = refreshBucket(entity);
-
-        if (holder.scaleme$tagWidthBucket() != refreshBucket) {
-            holder.scaleme$setTagWidth(Minecraft.getInstance().font.width(entity.getDisplayName()), refreshBucket);
-        }
-
-        return holder.scaleme$tagWidth() * TAG_BLOCKS_PER_PIXEL * 0.5D * tagScale;
-    }
 
     // Changes every 4 ticks, on a different tick for each entity, so what is cached per entity isn't all looked up again
     // in the same frame.
     public static int refreshBucket(Entity entity) {
         return (entity.tickCount + entity.getId()) >> 2;
-    }
-
-    private static AABB grow(AABB box, double horizontal, double vertical) {
-        if (horizontal == 0.0D && vertical == 0.0D) return box;
-
-        return new AABB(
-                box.minX - horizontal,
-                box.minY,
-                box.minZ - horizontal,
-                box.maxX + horizontal,
-                box.maxY + vertical,
-                box.maxZ + horizontal
-        );
     }
 }
