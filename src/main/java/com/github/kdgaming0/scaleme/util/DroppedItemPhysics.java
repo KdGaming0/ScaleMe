@@ -119,6 +119,15 @@ public final class DroppedItemPhysics {
         startCluster(liesFlat(state));
     }
 
+    public static void raiseNameTag(ItemEntityRenderState state) {
+        if (!ScaleMeConfig.moveNameTagWithScale) return;
+
+        float scale = EntityScales.droppedItemScale();
+        if (scale == 1.0F || state.nameTagAttachment == null || state.item.isEmpty()) return;
+
+        state.nameTagAttachment = state.nameTagAttachment.add(0.0D, (scale - 1.0D) * itemTop(state), 0.0D);
+    }
+
     public static float itemTop(ItemEntityRenderState state) {
         return itemTop(state, Mth.sin(state.ageInTicks / 10.0F + state.bobOffset));
     }

@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,10 +11,7 @@ import java.util.List;
 /**
  * A scale for the mobs its entries match. Saved with Gson, so the fields are the file format.
  */
-public final class MobOverride implements OverrideList.Listed<MobOverride.Entry> {
-    public String name = "";
-    public boolean enabled = true;
-    public List<Entry> entries = new ArrayList<>();
+public final class MobOverride extends OverrideList.Listed<MobOverride.Entry> {
     // The menu's slider takes its range from this.
     @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 5.0f)
     public float scale = 1.0f;
@@ -23,31 +20,6 @@ public final class MobOverride implements OverrideList.Listed<MobOverride.Entry>
     public OverrideVisibility visibility = OverrideVisibility.DEFAULT;
 
     public MobOverride() {
-    }
-
-    @Override
-    public String name() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public boolean enabled() {
-        return enabled;
-    }
-
-    @Override
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    @Override
-    public List<Entry> entries() {
-        return entries;
     }
 
     public List<EntityType<?>> entityTypes() {
@@ -89,11 +61,6 @@ public final class MobOverride implements OverrideList.Listed<MobOverride.Entry>
         @Override
         public Type kind() {
             return type;
-        }
-
-        @Override
-        public boolean isName() {
-            return type == Type.NAME;
         }
     }
 

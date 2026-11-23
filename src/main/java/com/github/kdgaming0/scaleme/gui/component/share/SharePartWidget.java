@@ -14,10 +14,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
-/**
- * One part of a code: its name, what it holds and a gold check mark while it is ticked. Hovering it shows its tab in the
- * preview.
- */
 class SharePartWidget extends ScaleMeButton {
     private static final int ICON_SIZE = 8;
 

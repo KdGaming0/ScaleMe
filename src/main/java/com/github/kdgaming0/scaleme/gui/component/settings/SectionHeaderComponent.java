@@ -8,9 +8,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-/**
- * A section title with a divider line under it.
- */
 public class SectionHeaderComponent extends AbstractComponent {
     public static final int HEIGHT = 14;
     private static final int TEXT_INSET = 4;

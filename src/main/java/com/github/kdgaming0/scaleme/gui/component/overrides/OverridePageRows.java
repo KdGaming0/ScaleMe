@@ -3,10 +3,10 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
@@ -20,17 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.text;
 
-/**
- * What only an item override's page has: the buttons that add items, groups and names, and the actions that fill in
- * its hand settings. The hand settings themselves follow as ordinary rows.
- */
 public final class OverridePageRows {
     private OverridePageRows() {
     }
 
-    /**
-     * The rows above the override's hand settings.
-     */
     public static void addTop(OverrideRows<ItemOverride, Entry> rows, ItemOverride override) {
         rows.addNameRow(override);
         rows.addEntries(override);

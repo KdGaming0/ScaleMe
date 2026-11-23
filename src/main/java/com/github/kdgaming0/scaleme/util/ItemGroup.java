@@ -19,7 +19,6 @@ public enum ItemGroup {
     PICKAXES(Items.IRON_PICKAXE, stack -> stack.is(ItemTags.PICKAXES)),
     SHOVELS(Items.IRON_SHOVEL, stack -> stack.is(ItemTags.SHOVELS)),
     HOES(Items.IRON_HOE, stack -> stack.is(ItemTags.HOES)),
-    // Spears arrived in 1.21.11.
     //? if >=1.21.11 {
     SPEARS(Items.IRON_SPEAR, stack -> stack.is(ItemTags.SPEARS)),
     //?} else

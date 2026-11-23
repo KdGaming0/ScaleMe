@@ -1,13 +1,13 @@
 package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
-import com.github.kdgaming0.scaleme.config.OverrideList;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
+import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -33,7 +33,7 @@ public final class OverrideKind<T extends OverrideList.Listed<E>, E extends Over
             "scaleme.screen.player_override.", entry -> new ItemStack(entry.regex ? Items.NAME_TAG : Items.PLAYER_HEAD),
             entry -> Component.empty(), PlayerOverride::new, ScaleMeScreen::openPlayerOverride);
 
-    public final OverrideLists.Kind<T, E> code;
+    public final OverrideList<T, E> code;
     public final String key;
     private final Function<E, ItemStack> icon;
     // Entries other than names, which every kind describes alike.
@@ -41,7 +41,7 @@ public final class OverrideKind<T extends OverrideList.Listed<E>, E extends Over
     private final Supplier<T> blank;
     private final BiConsumer<ScaleMeScreen, T> open;
 
-    private OverrideKind(OverrideLists.Kind<T, E> code, String key, Function<E, ItemStack> icon, Function<E, Component> describe,
+    private OverrideKind(OverrideList<T, E> code, String key, Function<E, ItemStack> icon, Function<E, Component> describe,
                          Supplier<T> blank, BiConsumer<ScaleMeScreen, T> open) {
         this.code = code;
         this.key = key;
@@ -52,7 +52,7 @@ public final class OverrideKind<T extends OverrideList.Listed<E>, E extends Over
     }
 
     public OverrideList<T, E> list() {
-        return code.list();
+        return code;
     }
 
     public Component text(String name) {

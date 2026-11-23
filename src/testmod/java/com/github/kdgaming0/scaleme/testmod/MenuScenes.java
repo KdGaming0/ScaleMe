@@ -2,7 +2,7 @@ package com.github.kdgaming0.scaleme.testmod;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.compat.HookFeatures;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;

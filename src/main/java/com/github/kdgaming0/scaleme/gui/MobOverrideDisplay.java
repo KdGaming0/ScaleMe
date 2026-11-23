@@ -1,7 +1,7 @@
 package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.MobOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.MobOverride.Entry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -18,23 +18,18 @@ public final class MobOverrideDisplay {
     private MobOverrideDisplay() {
     }
 
-    /**
-     * Every entity type with an icon, by name: mobs with a spawn egg, and other entities with an item of the same name,
-     * like arrows, boats and minecarts.
-     */
     public static List<EntityType<?>> pickableTypes() {
         List<EntityType<?>> types = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            // Compared by id, because 26.3 moved the type constants to EntityTypes.
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
-            if (id.equals("minecraft:player") || id.equals("minecraft:item") || id.equals("minecraft:armor_stand")) continue;
+            if (id.equals("minecraft:player") || id.equals("minecraft:item") || id.equals("minecraft:armor_stand"))
+                continue;
             if (!typeIcon(type).isEmpty()) types.add(type);
         }
         types.sort(Comparator.comparing(type -> type.getDescription().getString()));
         return types;
     }
 
-    // A spawn egg, else the item named like the entity, else a stand-in for the common ones without, else nothing.
     public static ItemStack typeIcon(EntityType<?> type) {
         ItemStack egg = egg(type);
         if (!egg.isEmpty()) return egg;
@@ -65,7 +60,6 @@ public final class MobOverrideDisplay {
         return icon.isEmpty() ? new ItemStack(Items.NAME_TAG) : icon;
     }
 
-    // Type entries; OverrideKind describes name entries.
     public static Component describe(Entry entry) {
         EntityType<?> type = entry.entityType();
         return type == null ? Component.literal(entry.value) : type.getDescription();

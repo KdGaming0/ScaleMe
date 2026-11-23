@@ -1,6 +1,8 @@
 package com.github.kdgaming0.scaleme.config;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.google.gson.Gson;
@@ -13,14 +15,7 @@ import net.minecraft.util.Mth;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * What a share code can hold: the settings of one menu tab, one override list or the player's own hand presets. A tab's
@@ -41,10 +36,10 @@ public enum SharePart {
 
     public final String id;
     final String label;
-    private final OverrideLists.Kind<?, ?> overrides;
+    private final OverrideList<?, ?> overrides;
     private List<Field> fields;
 
-    SharePart(String id, String label, OverrideLists.Kind<?, ?> overrides) {
+    SharePart(String id, String label, OverrideList<?, ?> overrides) {
         this.id = id;
         this.label = label;
         this.overrides = overrides;
@@ -86,7 +81,7 @@ public enum SharePart {
         return ordinal() <= VIEW.ordinal();
     }
 
-    public OverrideLists.Kind<?, ?> overrides() {
+    public OverrideList<?, ?> overrides() {
         return overrides;
     }
 
@@ -116,7 +111,7 @@ public enum SharePart {
         return name.startsWith("nameTag") || name.contains("NameTag") || name.contains("TagDistance");
     }
 
-    public static SharePart of(OverrideLists.Kind<?, ?> kind) {
+    public static SharePart of(OverrideList<?, ?> kind) {
         for (SharePart part : values()) {
             if (part.overrides == kind) return part;
         }
@@ -138,7 +133,7 @@ public enum SharePart {
             }
             return changed;
         }
-        if (overrides != null) return overrides.list().all().size();
+        if (overrides != null) return overrides.all().size();
         return UserHandPresets.all().size();
     }
 
@@ -146,7 +141,8 @@ public enum SharePart {
         JsonObject json = new JsonObject();
         for (Field field : fields()) {
             Object value = value(field);
-            if (!changedOnly || !Objects.equals(value, defaultValue(field))) json.add(field.getName(), GSON.toJsonTree(value));
+            if (!changedOnly || !Objects.equals(value, defaultValue(field)))
+                json.add(field.getName(), GSON.toJsonTree(value));
         }
         return json;
     }

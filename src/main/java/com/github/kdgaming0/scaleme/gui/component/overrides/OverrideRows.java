@@ -1,13 +1,13 @@
 package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
-import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
-import com.github.kdgaming0.scaleme.config.OverrideList;
-import com.github.kdgaming0.scaleme.config.OverrideVisibility;
+import com.github.kdgaming0.scaleme.gui.component.RowParts;
+import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideVisibility;
 import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
@@ -36,7 +36,7 @@ import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
 
 /**
  * The rows item, entity and player overrides share: the list of overrides, and on an override's own page its name, what
- * it applies to, and the copy and delete buttons. What only one kind has stays in that kind's class.
+ * it applies to, and the copy and delete buttons.
  */
 public final class OverrideRows<T extends OverrideList.Listed<E>, E extends OverrideEntry> {
     private static final int ARROW_WIDTH = 20;
@@ -48,7 +48,7 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
     final ScaleMeScreen screen;
     final int rowWidth;
     final OverrideKind<T, E> kind;
-    // False greys the rows out. Only item overrides are, while Custom Hand is off.
+    // False greys the rows out.
     final boolean enabled;
 
     public OverrideRows(SettingsList list, ScaleMeScreen screen, int rowWidth, OverrideKind<T, E> kind, boolean enabled) {
@@ -112,7 +112,6 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         int nameX = SMALL_BUTTON + gap;
         int nameWidth = rowWidth - nameX - OverrideToggleWidget.WIDTH - gap;
         EmptyComponent row = row();
-        // Going back is a small arrow beside the name, so it reads as moving around the menu, not as a rival to Done.
         place(row, new IconButton(0, 0, SMALL_BUTTON, SMALL_BUTTON, kind.text("back"), ScaleMeStyle.ICON_ARROW, ARROW_SIZE, true,
                 screen::showOverrideList), 0, true);
         EditBoxWidget name = editBox(nameWidth, kind.text("name"), 48, override.name(), () -> false);
@@ -137,7 +136,6 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
             EditBoxWidget box = editBox(regexX - gap, kind.text("entry.name.box"), OverrideEntry.MAX_LENGTH, entry.value, entry::isBroken);
             box.setHint(kind.text(entry.regex ? "entry.regex.hint" : "entry.name.hint"));
             showTooltip(box, entry);
-            // Typing must not rebuild the menu, which would take the focus away from the box.
             box.setResponder(value -> {
                 entry.value = value;
                 kind.list().changed();
@@ -187,7 +185,6 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         list.addComponent(row);
     }
 
-    // Always Show only means something for players.
     void addVisibility(Supplier<OverrideVisibility> value, Consumer<OverrideVisibility> set, boolean alwaysShow) {
         Component label = Component.translatable(Rows.KEY + "visibility",
                 Rows.text("visibility." + value.get().name().toLowerCase(Locale.ROOT)));
@@ -220,16 +217,12 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
     }
 
     EmptyComponent row() {
-        return new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
+        return RowParts.row(rowWidth);
     }
 
     void place(EmptyComponent row, AbstractWidget widget, int x, boolean active) {
-        widget.setX(x);
-        widget.setY(0);
-        widget.active = active;
         if (!active && !enabled) widget.setTooltip(Tooltip.create(Rows.text("custom_hand_off")));
-        // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
-        row.addWidget((IWidget) widget);
+        RowParts.place(row, widget, x, active);
     }
 
     private OverrideToggleWidget toggle(T override, Runnable onChange) {

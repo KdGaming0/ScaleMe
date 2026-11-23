@@ -83,7 +83,7 @@ public abstract class PreviewHudMixin {
     // the items the menu shows in your hands, and the vignette is left out.
     // 26.1 renamed the HUD's render methods to extract.
     @CompatHook(MenuPreview.HUD_HOOK)
-    //? if >=26.1 {
+            //? if >=26.1 {
     @WrapMethod(require = 0, method = "extractRenderState")
             //?} else
     //@WrapMethod(require = 0, method = "render")

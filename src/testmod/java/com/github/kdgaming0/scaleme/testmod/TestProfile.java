@@ -1,12 +1,12 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;

@@ -4,6 +4,7 @@ package com.github.kdgaming0.scaleme.mixin;
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.ScaleGates;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -19,8 +20,11 @@ public abstract class ArmedEntityRenderStateMixin {
     @Inject(method = "extractArmedEntityRenderState", at = @At("TAIL"))
     private static void scaleme$extractHeldItemScale(CallbackInfo ci, @Local(argsOnly = true) LivingEntity entity,
                                                      @Local(argsOnly = true) ArmedEntityRenderState state) {
-        RenderExtrasHolder.of(state).scaleme$setHeldItemScales(EntityScales.heldItemScale(entity, 0, entity.getItemHeldByArm(HumanoidArm.RIGHT)),
-                EntityScales.heldItemScale(entity, 1, entity.getItemHeldByArm(HumanoidArm.LEFT)));
+        RenderExtrasHolder extras = RenderExtrasHolder.of(state);
+        if (!ScaleGates.heldItems()) extras.scaleme$setHeldItemScales(1.0F, 1.0F);
+        else
+            extras.scaleme$setHeldItemScales(EntityScales.heldItemScale(entity, 0, entity.getItemHeldByArm(HumanoidArm.RIGHT)),
+                    EntityScales.heldItemScale(entity, 1, entity.getItemHeldByArm(HumanoidArm.LEFT)));
     }
 }
 //?}

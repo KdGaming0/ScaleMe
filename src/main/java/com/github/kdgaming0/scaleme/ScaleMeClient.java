@@ -4,6 +4,7 @@ import com.github.kdgaming0.scaleme.command.ScaleMeCommands;
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
+import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.api.ClientModInitializer;
@@ -56,7 +57,7 @@ public class ScaleMeClient implements ClientModInitializer {
                 //? if >=1.21.5 {
                 .withClickEvent(new ClickEvent.RunCommand("/scaleme"))
                 .withHoverEvent(new HoverEvent.ShowText(hover)));
-                //?} else {
+        //?} else {
                 /*.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/scaleme"))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)));
                 *///?}
@@ -64,9 +65,6 @@ public class ScaleMeClient implements ClientModInitializer {
                 .append(Component.translatable(key + ".title").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
                 .append("\n")
                 .append(Component.translatable(text, link).withStyle(ChatFormatting.GRAY));
-        //? if >=26.1 {
-        client.player.sendSystemMessage(message);
-        //?} else
-        //client.player.displayClientMessage(message, false);
+        Screens.chat(message);
     }
 }

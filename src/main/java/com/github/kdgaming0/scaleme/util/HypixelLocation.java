@@ -14,7 +14,6 @@ import net.azureaaron.hmapi.network.packet.v1.s2c.LocationUpdateS2CPacket;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 //?}
@@ -93,15 +92,11 @@ public final class HypixelLocation {
             return;
 
         noticeShown = true;
-        Component hideLink = Component.translatable("scaleme.hypixel.hide").withStyle(style -> style
-                .withColor(ChatFormatting.AQUA)
-                .withClickEvent(new ClickEvent.RunCommand(ScaleMeCommands.HIDE_HYPIXEL_NOTICE)));
+        Component hideLink = Component.translatable("scaleme.hypixel.hide").withStyle(style ->
+                Screens.runCommand(style.withColor(ChatFormatting.AQUA), ScaleMeCommands.HIDE_HYPIXEL_NOTICE));
         Component message = Component.translatable("scaleme.hypixel.limited").withStyle(ChatFormatting.GRAY)
                 .append(" ").append(hideLink);
-        //? if >=26.1 {
-        client.player.sendSystemMessage(message);
-        //?} else
-        //client.player.displayClientMessage(message, false);
+        Screens.chat(message);
     }
 
     private static void reset() {

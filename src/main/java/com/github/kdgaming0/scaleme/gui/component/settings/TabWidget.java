@@ -15,19 +15,13 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.function.BooleanSupplier;
 
-/**
- * A tab drawn with vanilla's tab sprites, as on the world creation screen, so resource packs restyle it. The selected
- * tab has no bottom edge and opens into what is below it. Whether it is selected is read every frame.
- */
 public class TabWidget extends ScaleMeButton {
-    // Same order and sprites as vanilla's MenuTabButton: get(selected, hovered).
     private static final WidgetSprites SPRITES = new WidgetSprites(
             Identifier.withDefaultNamespace("widget/tab_selected"),
             Identifier.withDefaultNamespace("widget/tab"),
             Identifier.withDefaultNamespace("widget/tab_selected_highlighted"),
             Identifier.withDefaultNamespace("widget/tab_highlighted"));
     public static final int HEIGHT = 24;
-    // Unselected tabs are drawn this much lower, under the transparent top of their sprite.
     private static final int UNSELECTED_DROP = 3;
 
     private static final int SEPARATOR_HEIGHT = 2;
@@ -74,12 +68,6 @@ public class TabWidget extends ScaleMeButton {
         }
     }
 
-    /**
-     * Vanilla's separator along the bottom of a row of tabs, from x0 to x1 on screen. Like vanilla's tab bar, it is
-     * drawn only beside the tabs: unselected tabs have the line in their sprite, and the selected tab is left open.
-     *
-     * @param tabsY the top of the tabs on screen
-     */
     public static void separator(GuiGraphicsExtractor graphics, int x0, int x1, int tabsY) {
         if (x1 <= x0) return;
         graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.INWORLD_HEADER_SEPARATOR, x0, tabsY + HEIGHT - SEPARATOR_HEIGHT,

@@ -1,46 +1,20 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
+import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
-//? if >=1.21
-import net.minecraft.core.component.DataComponents;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class ItemOverride implements OverrideList.Listed<ItemOverride.Entry> {
-    public String name = "";
-    public boolean enabled = true;
-    public List<Entry> entries = new ArrayList<>();
+//? if >=1.21
+import net.minecraft.core.component.DataComponents;
+
+public final class ItemOverride extends OverrideList.Listed<ItemOverride.Entry> {
     public HandSettings settings = new HandSettings();
 
     public ItemOverride() {
-    }
-
-    @Override
-    public String name() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public boolean enabled() {
-        return enabled;
-    }
-
-    @Override
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    @Override
-    public List<Entry> entries() {
-        return entries;
     }
 
     public ItemOverride(String name, boolean enabled, HandSettings settings, Entry... entries) {
@@ -80,11 +54,6 @@ public final class ItemOverride implements OverrideList.Listed<ItemOverride.Entr
         @Override
         public Type kind() {
             return type;
-        }
-
-        @Override
-        public boolean isName() {
-            return type == Type.NAME;
         }
     }
 

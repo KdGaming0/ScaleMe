@@ -7,7 +7,6 @@ import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
-import com.github.kdgaming0.scaleme.util.DroppedItemTags;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.NameTagScales;
 import net.minecraft.client.Minecraft;
@@ -59,6 +58,7 @@ public class LineupPreviewComponent extends AbstractComponent {
     private static final int FRAME_GAP = 4;
     private static final float ZOOM_SPEED = 0.2F;
     private static final Component HIDDEN = Component.translatable("scaleme.screen.preview.hidden");
+    private static final Component NORMAL_SIZE = Component.translatable("scaleme.screen.preview.normal_size");
 
     private final Supplier<List<LineupSlot>> group;
     private final Supplier<PreviewTarget> target;
@@ -99,7 +99,6 @@ public class LineupPreviewComponent extends AbstractComponent {
         boolean bob = bobbing.getAsBoolean();
         for (int i = 0; i < slots.size(); i++) {
             states[i] = prepare(slots.get(i), bob ? Bob.BOBBING : Bob.RESTING);
-            // A bobbing item is measured at the top of its bob, so the zoom holds still while it moves.
             EntityRenderState measured = bob && states[i] instanceof ItemEntityRenderState ? prepare(slots.get(i), Bob.TOP) : states[i];
             tallest = Math.max(tallest, heightOf(slots.get(i), measured));
             widest = Math.max(widest, widthOf(slots.get(i)));
@@ -177,7 +176,7 @@ public class LineupPreviewComponent extends AbstractComponent {
             };
             // The preview item isn't in a level, so it counts as lying on the ground.
             RenderExtrasHolder.of(item).scaleme$setOnGround(true);
-            DroppedItemTags.raise(item);
+            DroppedItemPhysics.raiseNameTag(item);
         } else if ((entity instanceof Player || entity instanceof Mob) && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(EntityScales.modelScale(entity));
         }
@@ -222,14 +221,13 @@ public class LineupPreviewComponent extends AbstractComponent {
         }
         if (!label) return;
         Font font = Minecraft.getInstance().font;
-        graphics.text(font, Component.translatable("scaleme.screen.preview.normal_size"), x0 + 6, y - font.lineHeight - 1,
+        graphics.text(font, NORMAL_SIZE, x0 + 6, y - font.lineHeight - 1,
                 ScaleMeStyle.SECONDARY_TEXT, true);
     }
 
     private static void drawLabel(GuiGraphicsExtractor graphics, LineupSlot slot, int centerX, int y, boolean hidden) {
         Font font = Minecraft.getInstance().font;
         graphics.centeredText(font, slot.label(), centerX, y, ScaleMeStyle.TEXT);
-        // A hidden entity's size doesn't matter in game, so the mark takes the size's place.
         if (hidden) {
             graphics.centeredText(font, HIDDEN, centerX, y + font.lineHeight + 1, ScaleMeStyle.ACCENT);
             return;

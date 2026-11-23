@@ -152,7 +152,6 @@ public record LineupSlot(Entity entity, Component label, @Nullable Component nam
         List<LineupSlot> slots = new ArrayList<>();
         for (String name : names) {
             if (slots.size() >= limit) break;
-            // Profile names are at most 16 characters.
             String profileName = name.length() > 16 ? name.substring(0, 16) : name;
             RemotePlayer player = withId(new RemotePlayer(level, new GameProfile(uuidWithVersion(4), profileName)), nextId);
             slots.add(new LineupSlot(player, player.getDisplayName(), player.getDisplayName(), PreviewTarget.PLAYER_OVERRIDE));

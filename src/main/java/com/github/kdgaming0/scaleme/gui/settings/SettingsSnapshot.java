@@ -2,7 +2,8 @@ package com.github.kdgaming0.scaleme.gui.settings;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.ConfigFiles;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -21,17 +22,13 @@ import java.util.Objects;
 public final class SettingsSnapshot {
     private final Map<Setting, Object> opened = new LinkedHashMap<>();
     private final List<String> openedOverrides = new ArrayList<>();
-    // The override lists as they are now, serialized once per refresh rather than on every check.
     private @Nullable List<String> currentOverrides;
 
     public SettingsSnapshot(List<Page> pages) {
         pages.stream().flatMap(Page::settings).forEach(setting -> opened.put(setting, setting.configValue()));
-        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) openedOverrides.add(kind.list().snapshot());
+        for (OverrideList<?, ?> kind : OverrideLists.ALL) openedOverrides.add(kind.snapshot());
     }
 
-    /**
-     * Reads the override lists again; the checks below reuse what it read until the next refresh.
-     */
     public void refresh() {
         currentOverrides = null;
     }
@@ -39,7 +36,7 @@ public final class SettingsSnapshot {
     private String current(int kind) {
         if (currentOverrides == null) {
             currentOverrides = new ArrayList<>();
-            for (OverrideLists.Kind<?, ?> each : OverrideLists.ALL) currentOverrides.add(each.list().snapshot());
+            for (OverrideList<?, ?> each : OverrideLists.ALL) currentOverrides.add(each.snapshot());
         }
         return currentOverrides.get(kind);
     }
@@ -60,7 +57,7 @@ public final class SettingsSnapshot {
                 || OverrideLists.ALL.stream().anyMatch(kind -> pageLinks(page, kind) && changed(kind));
     }
 
-    public boolean changed(OverrideLists.Kind<?, ?> kind) {
+    public boolean changed(OverrideList<?, ?> kind) {
         int index = OverrideLists.ALL.indexOf(kind);
         return !openedOverrides.get(index).equals(current(index));
     }
@@ -71,7 +68,7 @@ public final class SettingsSnapshot {
      */
     public int changeCount() {
         int count = (int) opened.keySet().stream().filter(this::changed).count();
-        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) {
+        for (OverrideList<?, ?> kind : OverrideLists.ALL) {
             if (!changed(kind)) continue;
             int index = OverrideLists.ALL.indexOf(kind);
             List<JsonElement> before = elements(openedOverrides.get(index));
@@ -90,7 +87,7 @@ public final class SettingsSnapshot {
         return opened.containsKey(setting) && !Objects.equals(setting.configValue(), opened.get(setting));
     }
 
-    private static boolean pageLinks(Page page, OverrideLists.Kind<?, ?> code) {
+    private static boolean pageLinks(Page page, OverrideList<?, ?> code) {
         return page.rows().stream().anyMatch(row -> row instanceof SettingRow.OverrideLink link && link.kind().code == code);
     }
 
@@ -102,7 +99,7 @@ public final class SettingsSnapshot {
 
     public void discard() {
         opened.forEach(Setting::setConfigValue);
-        for (int i = 0; i < openedOverrides.size(); i++) OverrideLists.ALL.get(i).list().restore(openedOverrides.get(i));
+        for (int i = 0; i < openedOverrides.size(); i++) OverrideLists.ALL.get(i).restore(openedOverrides.get(i));
         MenuPreview.setEdited(null);
     }
 

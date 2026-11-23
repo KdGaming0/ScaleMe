@@ -25,7 +25,7 @@ import java.util.function.Consumer;
  */
 public class SliderWidget extends AbstractSliderButton implements SettingWidget {
     private final Setting setting;
-    private final @Nullable Component shortLabel;
+    private final @Nullable String shortLabel;
     private final Consumer<PreviewTarget> onCommit;
     private final Object committed;
     /**
@@ -42,7 +42,7 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
     public SliderWidget(int width, Setting setting, @Nullable Component shortLabel, Consumer<PreviewTarget> onCommit) {
         super(0, 0, width, ScaleMeStyle.ROW_HEIGHT, Component.empty(), setting.sliderPosition());
         this.setting = setting;
-        this.shortLabel = shortLabel;
+        this.shortLabel = shortLabel == null ? null : shortLabel.getString() + " ";
         this.onCommit = onCommit;
         this.committed = setting.value();
         this.label = setting.label().getString();
@@ -109,15 +109,14 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
             shownText = setting.format((Number) current);
         }
         String value = shownText;
-        // Changed slider values get gold text, while unchanged values are white.
-        int valueColor = setting.isDefault() ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
+        int valueColor = setting.isDefault(current) ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
         if (shortLabel == null) {
             SettingWidget.drawLabelAndValue(graphics, this, label, value, valueColor);
             return;
         }
 
         Font font = Minecraft.getInstance().font;
-        String label = shortLabel.getString() + " ";
+        String label = shortLabel;
         int labelColor = active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED;
         int textY = ScaleMeStyle.textY(font, getY(), getHeight());
         int width = font.width(label + value);

@@ -1,9 +1,9 @@
 package com.github.kdgaming0.scaleme.command;
 
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
-import com.github.kdgaming0.scaleme.config.OverrideList;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
 import com.github.kdgaming0.scaleme.config.SharePart;
+import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -26,14 +26,14 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 
 /**
  * /scaleme override <items|entities|players> list|toggle|clear: the override lists without the live menu, which
- * 1.20.1 and 1.21.1 don't have. Kinds are named by their share part ids.
+ * 1.20.1 and 1.21.1 don't have.
  */
 final class OverrideCommands {
     private static final String KEY = "scaleme.override_command.";
     private static final String NAME = "name";
     private static final long CONFIRM_MILLIS = 10_000L;
 
-    private static OverrideLists.Kind<?, ?> pendingClear;
+    private static OverrideList<?, ?> pendingClear;
     private static long pendingClearUntil;
 
     private OverrideCommands() {
@@ -41,18 +41,18 @@ final class OverrideCommands {
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build() {
         LiteralArgumentBuilder<FabricClientCommandSource> override = literal("override");
-        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) override.then(kind(kind));
+        for (OverrideList<?, ?> kind : OverrideLists.ALL) override.then(kind(kind));
         return override;
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> LiteralArgumentBuilder<FabricClientCommandSource> kind(
-            OverrideLists.Kind<T, E> kind) {
+            OverrideList<T, E> kind) {
         return literal(SharePart.of(kind).id)
                 .then(literal("list").executes(context -> list(context, kind)))
                 .then(literal("toggle").then(argument(NAME, StringArgumentType.greedyString())
                         .suggests((context, builder) -> {
                             String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
-                            for (T override : kind.list().all()) {
+                            for (T override : kind.all()) {
                                 if (!override.name().isBlank() && override.name().toLowerCase(Locale.ROOT).startsWith(typed))
                                     builder.suggest(override.name());
                             }
@@ -63,8 +63,8 @@ final class OverrideCommands {
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int list(
-            CommandContext<FabricClientCommandSource> context, OverrideLists.Kind<T, E> kind) {
-        List<T> overrides = kind.list().all();
+            CommandContext<FabricClientCommandSource> context, OverrideList<T, E> kind) {
+        List<T> overrides = kind.all();
         Component title = SharePart.of(kind).title();
         if (overrides.isEmpty()) {
             context.getSource().sendFeedback(Component.translatable(KEY + "empty", title).withStyle(ChatFormatting.GRAY));
@@ -84,16 +84,16 @@ final class OverrideCommands {
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int toggle(
-            CommandContext<FabricClientCommandSource> context, OverrideLists.Kind<T, E> kind) {
+            CommandContext<FabricClientCommandSource> context, OverrideList<T, E> kind) {
         String typed = StringArgumentType.getString(context, NAME).trim();
-        T override = find(kind.list().all(), typed);
+        T override = find(kind.all(), typed);
         if (override == null) {
             context.getSource().sendError(Component.translatable(KEY + "unknown", typed, SharePart.of(kind).title()));
             return 0;
         }
         override.setEnabled(!override.enabled());
-        kind.list().changed();
-        kind.list().save();
+        kind.changed();
+        kind.save();
         context.getSource().sendFeedback(Component.translatable(KEY + "toggled", displayName(override), state(override.enabled()))
                 .withStyle(ChatFormatting.GRAY));
         return 1;
@@ -113,9 +113,9 @@ final class OverrideCommands {
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int clear(
-            CommandContext<FabricClientCommandSource> context, OverrideLists.Kind<T, E> kind) {
+            CommandContext<FabricClientCommandSource> context, OverrideList<T, E> kind) {
         Component title = SharePart.of(kind).title();
-        int count = kind.list().all().size();
+        int count = kind.all().size();
         if (count == 0) {
             context.getSource().sendFeedback(Component.translatable(KEY + "empty", title).withStyle(ChatFormatting.GRAY));
             return 1;
@@ -128,9 +128,9 @@ final class OverrideCommands {
             return 1;
         }
         pendingClear = null;
-        kind.list().all().clear();
-        kind.list().changed();
-        kind.list().save();
+        kind.all().clear();
+        kind.changed();
+        kind.save();
         context.getSource().sendFeedback(Component.translatable(KEY + "cleared", count, title).withStyle(ChatFormatting.GRAY));
         return 1;
     }

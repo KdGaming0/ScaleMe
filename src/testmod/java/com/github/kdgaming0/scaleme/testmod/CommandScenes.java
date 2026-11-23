@@ -1,11 +1,11 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.ScaleMeKeys;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig.HideOtherPlayers;
 import com.github.kdgaming0.scaleme.util.Screens;

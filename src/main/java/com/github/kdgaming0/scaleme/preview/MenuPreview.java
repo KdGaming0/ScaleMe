@@ -1,7 +1,8 @@
 package com.github.kdgaming0.scaleme.preview;
 
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.duck.InLevelHolder;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.util.EntityFacts;
+import com.github.kdgaming0.scaleme.util.ScaleGates;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +19,6 @@ import java.util.function.DoubleSupplier;
  * empty outside the menu, which calls {@link #clear()} when it closes.
  */
 public final class MenuPreview {
-    // Feature names of the optional hooks that only serve the preview; the menu warns when one is turned off.
     public static final String VIEW_HOOK = "Settings menu preview";
     public static final String HUD_HOOK = "HUD in the settings menu preview";
     public static final String OVERLAY_HOOK = "Overlay previews in the settings menu";
@@ -42,6 +42,7 @@ public final class MenuPreview {
      */
     public static void show(Entity entity, DoubleSupplier model, DoubleSupplier tag, DoubleSupplier heldItem) {
         SIZES.put(entity, new Sizes(model, tag, heldItem));
+        ScaleGates.refresh();
     }
 
     public static Float scale(Entity entity) {
@@ -84,6 +85,7 @@ public final class MenuPreview {
     public static void clearEntities() {
         SIZES.clear();
         ownerStandIn = null;
+        ScaleGates.refresh();
     }
 
     public static ItemOverride edited() {
@@ -95,11 +97,12 @@ public final class MenuPreview {
      */
     public static ItemOverride editedFor(Entity holder) {
         if (edited == null) return null;
-        return holder == Minecraft.getInstance().player || !((InLevelHolder) holder).scaleme$isInLevel() ? edited : null;
+        return holder == Minecraft.getInstance().player || !EntityFacts.isInLevel(holder) ? edited : null;
     }
 
     public static void setEdited(ItemOverride override) {
         edited = override;
+        ScaleGates.refresh();
     }
 
     public static boolean blockPose() {
@@ -151,6 +154,7 @@ public final class MenuPreview {
     public static void clear() {
         clearEntities();
         edited = null;
+        ScaleGates.refresh();
         blockPose = false;
         setOverlay(Overlay.NONE);
         PreviewViewport.clear();

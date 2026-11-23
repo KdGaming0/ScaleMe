@@ -17,9 +17,6 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
-/**
- * An override's row in the Overrides list: its name, and icons for the items or mobs it applies to. Clicking opens its page.
- */
 public class OverrideRowButton extends ScaleMeButton {
     private static final int ICON_SIZE = 16;
     private static final int MAX_ICONS = 4;

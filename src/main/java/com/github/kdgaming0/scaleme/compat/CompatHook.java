@@ -12,6 +12,5 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.CLASS)
 @Target(ElementType.METHOD)
 public @interface CompatHook {
-    /** The feature that stops working, as a player would name it. */
     String value();
 }

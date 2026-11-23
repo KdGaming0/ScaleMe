@@ -2,14 +2,12 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.widget.ButtonWidget;
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
-import com.github.kdgaming0.scaleme.config.OverrideList;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
+import com.github.kdgaming0.scaleme.gui.component.RowParts;
+import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
 import com.github.kdgaming0.scaleme.config.ShareCode;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
-import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -28,12 +26,10 @@ final class Rows {
     }
 
     static ButtonWidget button(Component label, int width, Component tooltip, Runnable onPress) {
-        ButtonWidget button = new ButtonWidget(0, 0, width, ScaleMeStyle.ROW_HEIGHT, label, pressed -> onPress.run());
-        button.setTooltip(Tooltip.create(tooltip));
-        return button;
+        return RowParts.button(label, width, tooltip, onPress);
     }
 
-    static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void copy(OverrideLists.Kind<T, E> kind, List<T> overrides) {
+    static <T extends OverrideList.Listed<E>, E extends OverrideEntry> void copy(OverrideList<T, E> kind, List<T> overrides) {
         Minecraft.getInstance().keyboardHandler.setClipboard(ShareCode.encode(kind, overrides));
         ScaleMeState.session().notice = Component.translatable(KEY + "code.copied");
     }

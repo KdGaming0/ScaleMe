@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.util.ScaleGates;
 import com.github.kdgaming0.scaleme.util.SwordBlocking;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,14 +13,19 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-//? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.util.LookedAt;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
+
+//? if >=1.21.10
+import com.github.kdgaming0.scaleme.util.LookedAt;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
+    // Once per frame, before anything is drawn.
+    @Inject(method = "runTick(Z)V", at = @At("HEAD"))
+    private void scaleme$refreshGates(boolean tick, CallbackInfo ci) {
+        ScaleGates.refresh();
+    }
 
     @WrapOperation(
             method = "handleKeybinds()V",

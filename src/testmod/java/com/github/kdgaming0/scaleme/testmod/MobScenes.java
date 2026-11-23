@@ -1,9 +1,9 @@
 package com.github.kdgaming0.scaleme.testmod;
 
-import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.OverrideEntry;
-import com.github.kdgaming0.scaleme.config.OverrideVisibility;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.override.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.gui.OverrideKind;

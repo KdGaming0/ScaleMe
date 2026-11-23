@@ -1,10 +1,10 @@
 package com.github.kdgaming0.scaleme.testmod;
 
-import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
-import com.github.kdgaming0.scaleme.config.OverrideVisibility;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
+import com.github.kdgaming0.scaleme.config.override.OverrideVisibility;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.ShareCode;
 //? if >=1.21.10 {

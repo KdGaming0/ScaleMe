@@ -1,8 +1,7 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.duck.InLevelHolder;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -14,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 //? if <1.21.2
 //import net.minecraft.world.entity.Mob;
 
-// How big name tags are drawn, under the same Hypixel limits as the models. Floating Text uses ArmorStandNameTags.
 public final class NameTagScales {
     public enum TagKind {OWNER, OTHERS, NPC, ARMOR_STAND, ITEM, OTHER}
 
@@ -31,7 +29,7 @@ public final class NameTagScales {
     }
 
     public static float nameTagScale(Entity entity) {
-        if (isTagSizeLimited(entity)) return 1.0F;
+        if (!ScaleGates.tags || isTagSizeLimited(entity)) return 1.0F;
         if (entity instanceof Player player && !EntityScales.isOwner(player)) {
             Float override = PlayerScales.tagScale(player);
             if (override != null) return override;
@@ -48,7 +46,6 @@ public final class NameTagScales {
         return entity instanceof ArmorStand ? TagKind.ARMOR_STAND : TagKind.OTHER;
     }
 
-    // Before Hypixel limits and player overrides.
     public static float configuredTagScale(TagKind kind) {
         if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale;
         return switch (kind) {
@@ -74,6 +71,7 @@ public final class NameTagScales {
     }
 
     public static float distanceTagScale(Entity entity) {
+        if (!ScaleGates.tags) return 1.0F;
         return distanceTagScale(entity, configuredDistanceSize(tagKind(entity)));
     }
 
@@ -100,6 +98,15 @@ public final class NameTagScales {
         if (usesDistanceSize() || PlayerOverrides.anyEnabled() || MenuPreview.showsSizes()) return true;
         for (TagKind kind : TAG_KINDS) {
             if (configuredTagScale(kind) > 1.0F) return true;
+        }
+        return false;
+    }
+
+    // Whether any name tag size is set to something other than 1, before player overrides and the menu preview.
+    static boolean changesTags() {
+        if (usesDistanceSize()) return true;
+        for (TagKind kind : TAG_KINDS) {
+            if (configuredTagScale(kind) != 1.0F) return true;
         }
         return false;
     }
@@ -134,7 +141,7 @@ public final class NameTagScales {
     }
 
     private static boolean isInLevel(Entity entity) {
-        return ((InLevelHolder) entity).scaleme$isInLevel();
+        return EntityFacts.isInLevel(entity);
     }
 
     // 26.2 renamed getMainCamera, and 1.21.11 renamed getPosition.

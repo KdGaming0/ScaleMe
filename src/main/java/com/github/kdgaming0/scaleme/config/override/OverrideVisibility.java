@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
 public enum OverrideVisibility {
     DEFAULT,

@@ -1,8 +1,8 @@
 package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.util.ItemGroup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;

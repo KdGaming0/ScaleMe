@@ -40,6 +40,9 @@ public final class Setting {
     private final @Nullable Object fixedDefault;
     // The optional hook feature this setting works through, see HookFeatures.
     private final @Nullable String hook;
+    // MidnightLib records the defaults once, when the config is registered.
+    private @Nullable Object configDefault;
+    private boolean configDefaultRead;
 
     private Setting(Field field, @Nullable Field overrideField, Entry entry, PreviewTarget target, @Nullable String hook) {
         this(field, overrideField, entry, target, KEY_PREFIX + field.getName(), null, null, hook);
@@ -152,12 +155,21 @@ public final class Setting {
      */
     public @Nullable Object defaultValue() {
         if (fixedOwner != null) return fixedDefault;
-        return MidnightConfig.getDefaultValue(ScaleMe.MOD_ID, field.getName());
+        if (!configDefaultRead) {
+            configDefault = MidnightConfig.getDefaultValue(ScaleMe.MOD_ID, field.getName());
+            configDefaultRead = true;
+        }
+        return configDefault;
     }
 
     public boolean isDefault() {
+        return isDefault(value());
+    }
+
+    // For a value just read, so it isn't read again.
+    public boolean isDefault(Object value) {
         Object defaultValue = defaultValue();
-        return defaultValue == null || Objects.equals(defaultValue, value());
+        return defaultValue == null || Objects.equals(defaultValue, value);
     }
 
     public void reset() {

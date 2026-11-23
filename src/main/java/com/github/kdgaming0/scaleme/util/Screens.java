@@ -2,6 +2,9 @@ package com.github.kdgaming0.scaleme.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 
 public final class Screens {
     private Screens() {
@@ -37,5 +40,28 @@ public final class Screens {
         if (hudHidden() != hidden) Minecraft.getInstance().gui.hud.toggle();
         //?} else
         //Minecraft.getInstance().options.hideGui = hidden;
+    }
+
+    public static void chat(Component message) {
+        if (Minecraft.getInstance().player == null) return;
+        //? if >=26.1 {
+        Minecraft.getInstance().player.sendSystemMessage(message);
+        //?} else
+        //Minecraft.getInstance().player.displayClientMessage(message, false);
+    }
+
+    public static void overlay(Component message) {
+        if (Minecraft.getInstance().player == null) return;
+        //? if >=26.1 {
+        Minecraft.getInstance().player.sendOverlayMessage(message);
+        //?} else
+        //Minecraft.getInstance().player.displayClientMessage(message, true);
+    }
+
+    public static Style runCommand(Style style, String command) {
+        //? if >=1.21.5 {
+        return style.withClickEvent(new ClickEvent.RunCommand(command));
+        //?} else
+        //return style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command));
     }
 }

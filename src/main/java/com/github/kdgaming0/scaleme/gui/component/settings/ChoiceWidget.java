@@ -20,6 +20,8 @@ public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
     private final Setting setting;
     private final Consumer<PreviewTarget> onCommit;
     private final String label;
+    private Object shownValue;
+    private String shownText;
 
     public ChoiceWidget(int width, Setting setting, Consumer<PreviewTarget> onCommit) {
         super(0, 0, width, ScaleMeStyle.ROW_HEIGHT, setting.label());
@@ -49,14 +51,15 @@ public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.nextStratum();
         extractDefaultSprite(graphics);
-        Component value;
-        if (setting.value() instanceof Enum<?> choice) {
-            value = setting.enumText(choice);
-        } else {
-            value = (boolean) setting.value() ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+        Object current = setting.value();
+        if (!current.equals(shownValue)) {
+            shownValue = current;
+            Component text = current instanceof Enum<?> choice ? setting.enumText(choice)
+                    : (boolean) current ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+            shownText = text.getString();
         }
-        int color = setting.isDefault() ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
-        SettingWidget.drawLabelAndValue(graphics, this, label, value.getString(), color);
+        int color = setting.isDefault(current) ? ScaleMeStyle.TEXT : ScaleMeStyle.ACCENT;
+        SettingWidget.drawLabelAndValue(graphics, this, label, shownText, color);
     }
 }
 //?}

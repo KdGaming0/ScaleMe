@@ -2,7 +2,7 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.api.widget.IWidget;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;

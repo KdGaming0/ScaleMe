@@ -2,11 +2,7 @@ package com.github.kdgaming0.scaleme.compat;
 
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.Type;
-import org.objectweb.asm.tree.AbstractInsnNode;
-import org.objectweb.asm.tree.AnnotationNode;
-import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.MethodInsnNode;
-import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -116,9 +112,6 @@ public final class OptionalHooks implements IMixinConfigPlugin {
         }
     }
 
-    /**
-     * Whether a hook of this feature found nothing to hook, so the feature is turned off.
-     */
     public static boolean isOff(String feature) {
         checkFinished();
         return OFF.contains(feature);
@@ -132,7 +125,7 @@ public final class OptionalHooks implements IMixinConfigPlugin {
                 SKIPPED.add(targetClass.name + "#" + hook[0]);
                 OFF.add(hook[1]);
                 String target = targetClass.name.substring(targetClass.name.lastIndexOf('/') + 1);
-                // In development no other mod is the likely cause, but a target that changed in this version.
+                // In development the likely cause for failure is a changed target, so log it as an error. In production, the player can't fix it, so log it as a warning.
                 if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
                     LOGGER.error("Scale Me: optional hook {} found nothing to hook in {}; check its target ('{}').", hook[0], target, hook[1]);
                 } else {
@@ -164,28 +157,5 @@ public final class OptionalHooks implements IMixinConfigPlugin {
         @Override
         public void export(MixinEnvironment env, String name, boolean force, ClassNode classNode) {
         }
-    }
-
-    @Override
-    public String getRefMapperConfig() {
-        return null;
-    }
-
-    @Override
-    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return true;
-    }
-
-    @Override
-    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
-    }
-
-    @Override
-    public List<String> getMixins() {
-        return null;
-    }
-
-    @Override
-    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
     }
 }

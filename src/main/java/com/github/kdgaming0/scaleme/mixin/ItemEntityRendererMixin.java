@@ -2,7 +2,6 @@ package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.util.DroppedItemPhysics;
 import com.github.kdgaming0.scaleme.util.EntityScales;
-import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -15,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
-import com.github.kdgaming0.scaleme.util.DroppedItemTags;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
@@ -75,7 +74,7 @@ public abstract class ItemEntityRendererMixin {
         RenderExtrasHolder extras = RenderExtrasHolder.of(state);
         extras.scaleme$setOnGround(DroppedItemPhysics.resting(entity));
         extras.scaleme$setRestAngle(entity.bobOffs);
-        DroppedItemTags.raise(state);
+        DroppedItemPhysics.raiseNameTag(state);
     }
 
     @Unique

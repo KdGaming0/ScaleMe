@@ -20,9 +20,8 @@ import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 //?} else
 //import eu.midnightdust.lib.config.MidnightConfig;
 
-// Optional keys, all unbound by default. Read at the start of each client tick.
+// Optional keys, all unbound by default.
 public final class ScaleMeKeys {
-    // Categories became objects in 1.21.9.
     //? if >=1.21.9 {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ScaleMe.MOD_ID, "main"));
     //?} else
@@ -31,7 +30,6 @@ public final class ScaleMeKeys {
     private static KeyMapping openMenu;
     private static KeyMapping toggleCustomHand;
     private static KeyMapping toggleHidePlayers;
-    // The mode the Hide Other Players key turns back on, for this session.
     private static HideOtherPlayers lastHideMode = HideOtherPlayers.EVERYWHERE;
 
     private ScaleMeKeys() {
@@ -85,14 +83,12 @@ public final class ScaleMeKeys {
         show(client, switch (ScaleMeConfig.hideOtherPlayersMode) {
             case OFF -> Component.translatable("scaleme.keys.hide_players.off");
             case EVERYWHERE -> Component.translatable("scaleme.keys.hide_players.everywhere");
-            case WITHIN -> Component.translatable("scaleme.keys.hide_players.within", ScaleMeConfig.hideOtherPlayersDistance);
+            case WITHIN ->
+                    Component.translatable("scaleme.keys.hide_players.within", ScaleMeConfig.hideOtherPlayersDistance);
         });
     }
 
     private static void show(Minecraft client, Component message) {
-        //? if >=26.1 {
-        client.player.sendOverlayMessage(message);
-        //?} else
-        //client.player.displayClientMessage(message, true);
+        Screens.overlay(message);
     }
 }

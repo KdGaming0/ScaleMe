@@ -1,5 +1,6 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
+import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +11,7 @@ import java.util.List;
 public final class ItemOverrides {
     private static final OverrideList<ItemOverride, ItemOverride.Entry> LIST = new OverrideList<>("item",
             new TypeToken<List<ItemOverride>>() {
-            }.getType(), ItemOverrides::fillMissing);
+            }.getType(), ItemOverrides::fillMissing, override -> override.settings.repair());
 
     private ItemOverrides() {
     }

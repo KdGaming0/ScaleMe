@@ -11,9 +11,6 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
-/**
- * A short explanation in the list, wrapped to the row width.
- */
 public class NoteComponent extends AbstractComponent {
     private static final int INSET = 2;
     private static final int LINE_GAP = 1;

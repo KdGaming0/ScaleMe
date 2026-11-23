@@ -2,7 +2,7 @@ package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.preset.UserHandPreset;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
@@ -52,7 +52,8 @@ public final class PresetChoice {
         presets.addAll(UserHandPresets.all());
         for (HandPreset preset : presets) {
             // An override's page loads only the hand settings, so the hand view only counts for the main settings.
-            if ((override != null || preset.viewMatchesConfig()) && current.equals(GSON.toJsonTree(preset.build()))) return preset;
+            if ((override != null || preset.viewMatchesConfig()) && current.equals(GSON.toJsonTree(preset.build())))
+                return preset;
         }
         return null;
     }
@@ -81,31 +82,21 @@ public final class PresetChoice {
         return wanted;
     }
 
-    /**
-     * Records whether the name row was built with room for {@link #actionHint()}.
-     */
     public void captionBuilt(boolean shown) {
         captionShown = shown;
     }
 
-    /**
-     * True when the hint came or went while typing, so the name row needs rebuilding to give it room or take it back.
-     */
     public boolean captionOutdated() {
-        return nameBox != null && (actionHint() != null) != captionShown;
+        if (nameBox == null) return false;
+        boolean hintShown = actionHint() != null;
+        return hintShown != captionShown;
     }
 
-    /**
-     * Keeps the name box focused, with its cursor where it is, through the next rebuild.
-     */
     public void keepTyping() {
         focusNameBox = true;
         if (nameBox instanceof EditBox box) nameCursor = box.getCursorPosition();
     }
 
-    /**
-     * The cursor position {@link #keepTyping()} kept, or -1.
-     */
     public int takeCursor() {
         int cursor = nameCursor;
         nameCursor = -1;
@@ -124,16 +115,10 @@ public final class PresetChoice {
         draftName = "";
     }
 
-    /**
-     * The own preset that saving under the draft name would replace; null when it replaces none.
-     */
     public @Nullable UserHandPreset replaced() {
         return action == Action.SAVE ? UserHandPresets.find(draftName) : null;
     }
 
-    /**
-     * The line shown above the name box; null when there is none.
-     */
     public @Nullable Component actionHint() {
         UserHandPreset replaced = replaced();
         return replaced != null ? Component.translatable(KEY + "name_taken", replaced.name) : null;

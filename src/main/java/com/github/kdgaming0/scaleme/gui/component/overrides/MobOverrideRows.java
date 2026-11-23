@@ -2,10 +2,10 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.EmptyComponent;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.MobOverride.Entry;
-import com.github.kdgaming0.scaleme.config.MobOverride.Type;
-import com.github.kdgaming0.scaleme.config.MobOverrides;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.MobOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
 import com.github.kdgaming0.scaleme.gui.MobOverrideDisplay;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
@@ -18,9 +18,6 @@ import net.minecraft.world.entity.EntityType;
 
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
 
-/**
- * What only an entity override's page has: the buttons that add entity types and names, and its sizes.
- */
 public final class MobOverrideRows {
     private static final String KEY = "scaleme.screen.mob_override.";
 

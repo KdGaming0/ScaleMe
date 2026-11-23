@@ -1,8 +1,8 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 //? if >=1.21.9 {
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
 

@@ -4,7 +4,6 @@ package com.github.kdgaming0.scaleme.mixin;
 
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
-import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
@@ -24,7 +23,7 @@ public abstract class ArmorStandRendererMixin {
     private void scaleme$layoutNameTag(ArmorStand entity, ArmorStandRenderState state, float partialTicks, CallbackInfo callbackInfo) {
         if (state.nameTag == null || state.nameTagAttachment == null) return;
 
-        StandLayoutHolder.Layout layout = ArmorStandNameTags.resolve(entity);
+        ArmorStandNameTags.Layout layout = ArmorStandNameTags.resolve(entity);
         if (layout == null) return;
 
         RenderExtrasHolder.of(state).scaleme$setNameTagScale(layout.tagScale);

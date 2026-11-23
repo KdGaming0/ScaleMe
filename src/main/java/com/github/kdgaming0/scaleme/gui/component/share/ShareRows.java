@@ -1,11 +1,10 @@
 package com.github.kdgaming0.scaleme.gui.component.share;
 
 //? if >=1.21.10 {
-import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
-import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
+import com.github.kdgaming0.scaleme.gui.component.RowParts;
 import com.github.kdgaming0.scaleme.config.PasteBackup;
 import com.github.kdgaming0.scaleme.config.ShareCode;
 import com.github.kdgaming0.scaleme.config.SharePart;
@@ -28,6 +27,9 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+
+import static com.github.kdgaming0.scaleme.gui.component.RowParts.place;
+import static com.github.kdgaming0.scaleme.gui.component.RowParts.button;
 
 /**
  * The Share page, shown in place of a tab's rows: Copy Code with a tick for each part, Paste Code, and Undo Last
@@ -119,7 +121,7 @@ public final class ShareRows {
         }
         int gap = ScaleMeStyle.GAP;
         int width = (rowWidth - gap) / 2;
-        EmptyComponent row = row();
+        EmptyComponent row = RowParts.row(rowWidth);
         place(row, button(text("keep"), width, text("keep.tooltip"), () -> {
             share.keep();
             screen.commit(PreviewTarget.NONE);
@@ -132,7 +134,7 @@ public final class ShareRows {
     }
 
     private void addTitle(Component title, Runnable back) {
-        EmptyComponent row = row();
+        EmptyComponent row = RowParts.row(rowWidth);
         place(row, new IconButton(0, 0, SMALL_BUTTON, SMALL_BUTTON, text("back"), ScaleMeStyle.ICON_ARROW, ARROW_SIZE, true, back), 0, true);
         int textY = (ScaleMeStyle.ROW_HEIGHT - Minecraft.getInstance().font.lineHeight) / 2 + 1;
         row.addComponent(new TextComponent(SMALL_BUTTON + ScaleMeStyle.GAP * 2, textY, title, ScaleMeStyle.ACCENT));
@@ -149,27 +151,9 @@ public final class ShareRows {
     }
 
     private void addRow(AbstractWidget widget, boolean active) {
-        EmptyComponent row = row();
+        EmptyComponent row = RowParts.row(rowWidth);
         place(row, widget, 0, active);
         list.addComponent(row);
-    }
-
-    private EmptyComponent row() {
-        return new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
-    }
-
-    private static ButtonWidget button(Component label, int width, Component tooltip, Runnable onPress) {
-        ButtonWidget button = new ButtonWidget(0, 0, width, ScaleMeStyle.ROW_HEIGHT, label, pressed -> onPress.run());
-        button.setTooltip(Tooltip.create(tooltip));
-        return button;
-    }
-
-    private static void place(EmptyComponent row, AbstractWidget widget, int x, boolean active) {
-        widget.setX(x);
-        widget.setY(0);
-        widget.active = active;
-        // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
-        row.addWidget((IWidget) widget);
     }
 
     private static Component text(String key) {

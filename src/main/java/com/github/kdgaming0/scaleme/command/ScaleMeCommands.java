@@ -1,39 +1,28 @@
 package com.github.kdgaming0.scaleme.command;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
-import com.github.kdgaming0.scaleme.config.ConfigFiles;
-import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.PasteBackup;
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.config.ShareCode;
-import com.github.kdgaming0.scaleme.config.SharePart;
-import com.github.kdgaming0.scaleme.preset.UserHandPreset;
-import com.github.kdgaming0.scaleme.preset.UserHandPresets;
+import com.github.kdgaming0.scaleme.config.*;
 import com.github.kdgaming0.scaleme.preset.HandPreset;
 import com.github.kdgaming0.scaleme.preset.HandPresets;
+import com.github.kdgaming0.scaleme.preset.UserHandPreset;
+import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.Screens;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.StringJoiner;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
@@ -158,7 +147,8 @@ public final class ScaleMeCommands {
     private static UserHandPreset ownPreset(CommandContext<FabricClientCommandSource> context) {
         String name = StringArgumentType.getString(context, NAME);
         UserHandPreset preset = UserHandPresets.find(name);
-        if (preset == null) context.getSource().sendError(Component.translatable("scaleme.preset.unknown", name.trim()));
+        if (preset == null)
+            context.getSource().sendError(Component.translatable("scaleme.preset.unknown", name.trim()));
         return preset;
     }
 
@@ -227,13 +217,8 @@ public final class ScaleMeCommands {
         MutableComponent message = (contents.name().isEmpty() ? Component.translatable("scaleme.share.pasted", parts)
                 : Component.translatable("scaleme.share.pasted.named", parts, contents.name())).withStyle(ChatFormatting.GRAY);
         if (dropped > 0) message.append(" ").append(Component.translatable("scaleme.share.dropped", dropped));
-        message.append(" ").append(Component.translatable("scaleme.share.undo_link").withStyle(style -> style
-                .withColor(ChatFormatting.AQUA)
-                // ClickEvent became a set of records in 1.21.5.
-                //? if >=1.21.5 {
-                .withClickEvent(new ClickEvent.RunCommand("/scaleme " + UNDO))));
-                //?} else
-                //.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/scaleme " + UNDO))));
+        message.append(" ").append(Component.translatable("scaleme.share.undo_link").withStyle(style ->
+                Screens.runCommand(style.withColor(ChatFormatting.AQUA), "/scaleme " + UNDO)));
         context.getSource().sendFeedback(message);
         return 1;
     }

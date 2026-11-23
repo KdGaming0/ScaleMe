@@ -1,7 +1,7 @@
 package com.github.kdgaming0.scaleme.gui.component.preview;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
@@ -13,6 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public final class HandPreview {
     private static final int SWING_INTERVAL_TICKS = 45;
@@ -78,8 +81,10 @@ public final class HandPreview {
         };
     }
 
+    private static final Map<String, Component> HINTS = new HashMap<>();
+
     private static Component hint(String key) {
-        return Component.translatable("scaleme.screen.hint." + key);
+        return HINTS.computeIfAbsent(key, k -> Component.translatable("scaleme.screen.hint." + k));
     }
 }
 //?}

@@ -1,11 +1,11 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.util.EntityScales;
-import com.github.kdgaming0.scaleme.util.NameTagScales;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;

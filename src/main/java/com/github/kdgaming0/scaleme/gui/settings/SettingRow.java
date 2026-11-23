@@ -15,9 +15,6 @@ public sealed interface SettingRow {
 
     BooleanSupplier enabled();
 
-    /**
-     * The settings this row edits, empty for headers.
-     */
     default List<Setting> settings() {
         return List.of();
     }
@@ -25,21 +22,13 @@ public sealed interface SettingRow {
     record Header(Component title, BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
     }
 
-    /**
-     * The Preset field and, while it is open, the presets beneath it.
-     */
     record Preset(BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
     }
 
-    /**
-     * A button that opens a kind of override's list in place of the page's rows.
-     */
-    record OverrideLink(OverrideKind<?, ?> kind, BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
+    record OverrideLink(OverrideKind<?, ?> kind, BooleanSupplier visible,
+                        BooleanSupplier enabled) implements SettingRow {
     }
 
-    /**
-     * A single setting; its type picks the widget.
-     */
     record Single(Setting setting, BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
         @Override
         public List<Setting> settings() {
@@ -47,9 +36,6 @@ public sealed interface SettingRow {
         }
     }
 
-    /**
-     * Sliders that belong together, such as X, Y and Z, side by side under one caption.
-     */
     record Group(Component title, List<Setting> settings, List<Component> labels,
                  BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
     }

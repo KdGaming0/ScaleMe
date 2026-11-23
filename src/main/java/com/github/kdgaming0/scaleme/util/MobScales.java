@@ -1,8 +1,8 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.MobOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Display;
@@ -80,7 +80,7 @@ public final class MobScales {
 
     public static MobOverride overrideFor(Entity entity) {
         if (!MobOverrides.anyEnabled() || entity instanceof Player) return null;
-        OverrideFacts<MobOverride> facts = OverrideFacts.of(entity);
+        EntityFacts<MobOverride> facts = EntityFacts.of(entity);
         if (facts.stale(entity, MobOverrides.revision())) facts.override = best(entity, facts);
         return facts.override;
     }
@@ -89,10 +89,10 @@ public final class MobScales {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }
 
-    private static MobOverride best(Entity mob, OverrideFacts<MobOverride> facts) {
+    private static MobOverride best(Entity mob, EntityFacts<MobOverride> facts) {
         MobOverride best = null;
         int bestRank = -1;
-        OverrideFacts.Text customName = mob.hasCustomName() ? OverrideFacts.Text.of(OverrideFacts.plain(Objects.requireNonNull(mob.getCustomName()))) : null;
+        EntityFacts.Text customName = mob.hasCustomName() ? EntityFacts.Text.of(EntityFacts.plain(Objects.requireNonNull(mob.getCustomName()))) : null;
         for (MobOverride override : MobOverrides.all()) {
             if (!override.enabled) continue;
             int rank = rank(override, mob, customName, facts);
@@ -104,7 +104,7 @@ public final class MobScales {
         return best;
     }
 
-    private static int rank(MobOverride override, Entity mob, OverrideFacts.Text customName, OverrideFacts<MobOverride> facts) {
+    private static int rank(MobOverride override, Entity mob, EntityFacts.Text customName, EntityFacts<MobOverride> facts) {
         int rank = -1;
         for (MobOverride.Entry entry : override.entries) {
             if (entry.type.ordinal() > rank && matches(entry, mob, customName, facts)) rank = entry.type.ordinal();
@@ -112,7 +112,7 @@ public final class MobScales {
         return rank;
     }
 
-    private static boolean matches(MobOverride.Entry entry, Entity mob, OverrideFacts.Text customName, OverrideFacts<MobOverride> facts) {
+    private static boolean matches(MobOverride.Entry entry, Entity mob, EntityFacts.Text customName, EntityFacts<MobOverride> facts) {
         String wanted = entry.lower();
         if (wanted.isEmpty()) return false;
         if (entry.type == MobOverride.Type.TYPE) return facts.typeId(mob).equals(entry.id());
@@ -121,7 +121,7 @@ public final class MobScales {
         return facts.anyLabel(mob, label -> nameMatches(entry, wanted, label));
     }
 
-    private static boolean nameMatches(MobOverride.Entry entry, String wanted, OverrideFacts.Text name) {
+    private static boolean nameMatches(MobOverride.Entry entry, String wanted, EntityFacts.Text name) {
         if (entry.regex) {
             return entry.find(name.plain());
         }

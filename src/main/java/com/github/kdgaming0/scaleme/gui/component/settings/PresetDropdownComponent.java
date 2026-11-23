@@ -6,6 +6,7 @@ import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
+import com.github.kdgaming0.scaleme.gui.component.RowParts;
 import com.github.kdgaming0.scaleme.gui.PresetChoice;
 import com.github.kdgaming0.scaleme.gui.PresetChoice.Action;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
@@ -18,7 +19,6 @@ import com.github.kdgaming0.scaleme.preset.HandPresets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
@@ -31,15 +31,14 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
+import static com.github.kdgaming0.scaleme.gui.component.RowParts.place;
+
 /**
  * "Preset": a field showing the ready-made hand settings that were loaded, which opens a list of them in a tray hanging
  * from it. Clicking one loads it into the settings being edited straight away, and the list stays open so several
  * can be tried. The first line, Your Settings, is what was there before the first preset was loaded, and clicking it
  * puts that back. The player's own presets follow the ready-made ones, each with a ✕ that deletes it. Under the field,
  * {@link #addActions} adds the row that saves presets.
- * <p>
- * Vanilla has no dropdown. The field is drawn like a slider's dark track rather than a button, so it and the tray are
- * one surface, and while open the menu's gold active frame runs around both.
  */
 public class PresetDropdownComponent extends AbstractComponent {
     private static final String KEY = "scaleme.screen.preset";
@@ -168,21 +167,7 @@ public class PresetDropdownComponent extends AbstractComponent {
     }
 
     private static ButtonWidget actionButton(Component label, int width, String tooltipKey, Runnable onPress) {
-        ButtonWidget button = new ButtonWidget(0, 0, width, ScaleMeStyle.ROW_HEIGHT, label, pressed -> onPress.run());
-        if (!tooltipKey.isEmpty()) button.setTooltip(Tooltip.create(Component.translatable(KEY + "." + tooltipKey)));
-        return button;
-    }
-
-    private static void place(EmptyComponent row, AbstractWidget widget, int x, boolean active) {
-        place(row, widget, x, 0, active);
-    }
-
-    private static void place(EmptyComponent row, AbstractWidget widget, int x, int y, boolean active) {
-        widget.setX(x);
-        widget.setY(y);
-        widget.active = active;
-        // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
-        row.addWidget((IWidget) widget);
+        return RowParts.button(label, width, tooltipKey.isEmpty() ? null : Component.translatable(KEY + "." + tooltipKey), onPress);
     }
 
     private int divider(int y) {
@@ -219,6 +204,7 @@ public class PresetDropdownComponent extends AbstractComponent {
 
     // The label, the applied choice and an arrow: down while closed, up while open.
     private static class Header extends ScaleMeButton {
+        private static final Component CHOOSE = Component.translatable(KEY + ".choose");
         private final boolean open;
         private final @Nullable HandPreset matching;
         private final IntSupplier dropdownHeight;
@@ -250,7 +236,7 @@ public class PresetDropdownComponent extends AbstractComponent {
             int textY = ScaleMeStyle.textY(font, getY(), getHeight());
             int arrowX = getX() + getWidth() - SettingWidget.TEXT_INSET - ICON_SIZE;
             // Settings that match no preset have no choice to show, only an invitation to make one.
-            Component value = matching == null ? Component.translatable(KEY + ".choose") : matching.label();
+            Component value = matching == null ? CHOOSE : matching.label();
             int valueColor = !active ? ScaleMeStyle.TEXT_DISABLED : matching == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT;
             graphics.text(font, getMessage(), getX() + SettingWidget.TEXT_INSET, textY, active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED, true);
             graphics.text(font, value, arrowX - SettingWidget.VALUE_GAP - font.width(value), textY, valueColor, true);

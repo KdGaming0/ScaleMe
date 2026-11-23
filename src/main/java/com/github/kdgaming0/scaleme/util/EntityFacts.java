@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.duck.OverrideFactsHolder;
+import com.github.kdgaming0.scaleme.duck.EntityFactsHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -13,10 +13,12 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * What an entity remembers for matching overrides: the override it last matched, and the floating labels found above
- * it, so name entries can match those. A player's holds a player override, any other entity's an entity override.
+ * What Scale Me remembers about an entity between frames, created the first time it is needed. For matching overrides:
+ * the override it last matched, and the floating labels found above it, so name entries can match those. A player's
+ * holds a player override, any other entity's an entity override. Also its name tag width, its held items' override
+ * matches and, for an armor stand, its label layout.
  */
-public final class OverrideFacts<T> {
+public final class EntityFacts<T> {
     private static final int LABEL_EXPIRY_TICKS = 20;
 
     public T override;
@@ -25,8 +27,28 @@ public final class OverrideFacts<T> {
     private String typeId;
     private final Map<Integer, Label> labels = new HashMap<>();
 
-    public static <T> OverrideFacts<T> of(Entity entity) {
-        return ((OverrideFactsHolder) entity).scaleme$overrideFacts();
+    public int tagWidth;
+    public int tagWidthBucket = -1;
+    private HandOverrides.HeldFacts[] held;
+    private ArmorStandNameTags.Layout layout;
+
+    public static <T> EntityFacts<T> of(Entity entity) {
+        return ((EntityFactsHolder) entity).scaleme$facts();
+    }
+
+    public static boolean isInLevel(Entity entity) {
+        return ((EntityFactsHolder) entity).scaleme$isInLevel();
+    }
+
+    public HandOverrides.HeldFacts held(int slot) {
+        if (held == null)
+            held = new HandOverrides.HeldFacts[]{new HandOverrides.HeldFacts(), new HandOverrides.HeldFacts()};
+        return held[slot];
+    }
+
+    public ArmorStandNameTags.Layout layout() {
+        if (layout == null) layout = new ArmorStandNameTags.Layout();
+        return layout;
     }
 
     /**

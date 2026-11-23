@@ -47,7 +47,6 @@ public final class HandAnimations {
         return (usesMain(hand, settings) ? settings.mainSwingSpeed : settings.offSwingSpeed) / 100.0F;
     }
 
-    // A swing speed of 0 turns the swing animation off for that hand.
     public static boolean swingHidden(InteractionHand hand) {
         return ScaleMeConfig.customHandEnabled && swingSpeed(hand) <= 0.0F;
     }

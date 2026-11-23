@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Render states arrived in 1.21.2; before, the layer draws from the entity.
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
@@ -18,6 +17,8 @@ import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 *///?}
+
+// Render states arrived in 1.21.2; before, the layer draws from the entity.
 
 // Third-person held items, scaled at the grip so they stay in the hand.
 @Mixin(ItemInHandLayer.class)

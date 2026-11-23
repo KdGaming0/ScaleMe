@@ -29,7 +29,8 @@ public final class ClassicMenuLink {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof MidnightConfigScreen config && ScaleMe.MOD_ID.equals(config.modid)) addButton(client, config);
+            if (screen instanceof MidnightConfigScreen config && ScaleMe.MOD_ID.equals(config.modid))
+                addButton(client, config);
         });
     }
 
@@ -50,20 +51,20 @@ public final class ClassicMenuLink {
                 .sorted(Comparator.comparingInt(AbstractWidget::getX))
                 .toList();
         if (footer.size() == 2) {
-            int left = screen.width / 2 - (3 * WIDTH + 2 * GAP) / 2;
-            place(footer.get(0), left, footerY);
-            place(button, left + WIDTH + GAP, footerY);
-            place(footer.get(1), left + 2 * (WIDTH + GAP), footerY);
+            place(button, screen.width - WIDTH - GAP, footerY, WIDTH);
+            int footerWidth = Math.min(footer.get(0).getWidth(), screen.width / 2 - GAP - (WIDTH + 2 * GAP));
+            place(footer.get(0), screen.width / 2 - GAP - footerWidth, footerY, footerWidth);
+            place(footer.get(1), screen.width / 2 + GAP, footerY, footerWidth);
         } else {
-            place(button, screen.width - WIDTH - GAP, 2);
+            place(button, screen.width - WIDTH - GAP, 2, WIDTH);
         }
         widgets.add(button);
     }
 
-    private static void place(AbstractWidget widget, int x, int y) {
+    private static void place(AbstractWidget widget, int x, int y, int width) {
         widget.setX(x);
         widget.setY(y);
-        widget.setWidth(WIDTH);
+        widget.setWidth(width);
         widget.setHeight(HEIGHT);
     }
 

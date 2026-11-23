@@ -1,10 +1,9 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.util.NameTagScales.TagKind;
-import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
 
 import java.util.List;
@@ -26,8 +26,24 @@ public final class ArmorStandNameTags {
     private ArmorStandNameTags() {
     }
 
+    // What a stand remembers about the NPC or mob under it, and the tag size and offset decided from them.
+    public static final class Layout {
+        int npcHeightBucket = -1;
+        int stackHeightBucket = -1;
+
+        float npcHeight;
+        double stackHeight;
+        double ownTagGap;
+
+        Player npc;
+        Mob mob;
+
+        public float tagScale = 1.0F;
+        public double tagYOffset;
+    }
+
     // Returns the stand's layout with tagScale and tagYOffset filled in, or null if it needs no change.
-    public static StandLayoutHolder.Layout resolve(ArmorStand stand) {
+    public static Layout resolve(ArmorStand stand) {
         float npcScale = EntityScales.npcScale();
         // An NPC's labels follow the NPC's distance setting, so the stack grows with the NPC's own tag.
         float npcDistanceScale = NameTagScales.distanceTagScale(stand, NameTagScales.configuredDistanceSize(TagKind.NPC));
@@ -44,7 +60,7 @@ public final class ArmorStandNameTags {
 
         if (!moveTagWithNpcScale && !needsStackHeight && !linkMobs) return null;
 
-        StandLayoutHolder.Layout layout = refresh(stand, needsStackHeight, linkMobs, playerOverrides);
+        Layout layout = refresh(stand, needsStackHeight, linkMobs, playerOverrides);
 
         boolean isNpcLabel = layout.npcHeight > 0.0F;
         if (isNpcLabel && playerOverrides && layout.npc != null) {
@@ -66,8 +82,6 @@ public final class ArmorStandNameTags {
 
         verticalOffset += (layout.stackHeight + layout.ownTagGap) * (tagScale - 1.0D);
 
-        // Most stands are linked to nothing that changes them, and need no culling growth every frame. A null layout
-        // leaves the stand's own tag scale, so it must be 1 too.
         if (tagScale == 1.0F && standTagScale == 1.0F && verticalOffset == 0.0D) return null;
 
         layout.tagScale = tagScale;
@@ -83,26 +97,26 @@ public final class ArmorStandNameTags {
 
     public static boolean labelsHiddenOwner(ArmorStand stand) {
         if (!PlayerOverrides.anyHides() && !MobOverrides.anyHides() || !stand.isInvisible()) return false;
-        StandLayoutHolder.Layout layout = refresh(stand, false, linkMobs(), PlayerOverrides.anyEnabled());
+        Layout layout = refresh(stand, false, linkMobs(), PlayerOverrides.anyEnabled());
         if (layout.npc != null) return EntityScales.isHidden(layout.npc);
         return layout.mob != null && EntityScales.isHidden(layout.mob);
     }
 
     // Runs from the culling check, so a tag raised above its stand is found before the stand is ever drawn.
-    public static StandLayoutHolder.Layout cullLayout(ArmorStand stand) {
+    public static Layout cullLayout(ArmorStand stand) {
         return canChangeLabels() && stand.shouldShowName() ? resolve(stand) : null;
     }
 
     // Whether resolve could change any stand, from the settings alone, checked before reading a stand's name.
-    private static boolean canChangeLabels() {
+    static boolean canChangeLabels() {
         return NameTagScales.configuredTagScale(TagKind.NPC) != 1.0F || NameTagScales.configuredTagScale(TagKind.ARMOR_STAND) != 1.0F
                 || NameTagScales.configuredDistanceSize(TagKind.NPC) != 0 || NameTagScales.configuredDistanceSize(TagKind.ARMOR_STAND) != 0
                 || ScaleMeConfig.moveNameTagWithScale && EntityScales.npcScale() != 1.0F
                 || PlayerOverrides.anyEnabled() || linkMobs();
     }
 
-    private static StandLayoutHolder.Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs, boolean linkNpcs) {
-        StandLayoutHolder.Layout layout = ((StandLayoutHolder) stand).scaleme$layout();
+    private static Layout refresh(ArmorStand stand, boolean needsStackHeight, boolean linkMobs, boolean linkNpcs) {
+        Layout layout = EntityFacts.of(stand).layout();
 
         int refreshBucket = EntityScales.refreshBucket(stand);
 
@@ -111,18 +125,19 @@ public final class ArmorStandNameTags {
         if (layout.npcHeightBucket != refreshBucket) {
             Player npc = findNpc(stand);
             layout.npc = npc;
-            if (npc != null && linkNpcs) OverrideFacts.of(npc).recordLabel(npc, stand);
+            if (npc != null && linkNpcs) EntityFacts.of(npc).recordLabel(npc, stand);
             layout.npcHeight = npc == null ? 0.0F : npc.getBbHeight();
             layout.ownTagGap = npc == null ? 0.0D : ownTagGap(stand, npc, layout.stackHeight);
             layout.mob = npc == null && linkMobs ? findMob(stand, layout, refreshBucket) : null;
-            if (layout.mob != null && MobOverrides.anyNameEntry()) OverrideFacts.of(layout.mob).recordLabel(layout.mob, stand);
+            if (layout.mob != null && MobOverrides.anyNameEntry())
+                EntityFacts.of(layout.mob).recordLabel(layout.mob, stand);
             layout.npcHeightBucket = refreshBucket;
         }
 
         return layout;
     }
 
-    private static void refreshStackHeight(ArmorStand stand, StandLayoutHolder.Layout layout, int refreshBucket) {
+    private static void refreshStackHeight(ArmorStand stand, Layout layout, int refreshBucket) {
         if (layout.stackHeightBucket == refreshBucket) return;
         layout.stackHeight = findStackHeight(stand);
         layout.stackHeightBucket = refreshBucket;
@@ -162,7 +177,7 @@ public final class ArmorStandNameTags {
 
     // The mob straight below the stack whose top is close enough under the stack's bottom, nearest first. Mobs are found
     // from the stack's bottom, so every line of a tall stack links to the same mob.
-    private static Mob findMob(ArmorStand stand, StandLayoutHolder.Layout layout, int refreshBucket) {
+    private static Mob findMob(ArmorStand stand, Layout layout, int refreshBucket) {
         double standX = stand.getX();
         double standY = stand.getY();
         double standZ = stand.getZ();
@@ -211,10 +226,10 @@ public final class ArmorStandNameTags {
         LocalPlayer viewer = Minecraft.getInstance().player;
         if (viewer == null || npc.isInvisibleTo(viewer)) return false;
 
-        String name = ChatFormatting.stripFormatting(npc.getDisplayName().getString());
-        if (name.isBlank()) return false;
-
+        // The display name's text, without the hover and click styles getDisplayName builds around it.
         Team team = npc.getTeam();
+        String name = ChatFormatting.stripFormatting(PlayerTeam.formatNameForTeam(team, npc.getName()).getString());
+        if (name.isBlank()) return false;
         if (team == null) return true;
 
         Team viewerTeam = viewer.getTeam();

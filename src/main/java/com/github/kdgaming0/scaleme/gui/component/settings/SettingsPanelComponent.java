@@ -6,10 +6,11 @@ import com.daqem.uilib.gui.component.AbstractComponent;
 import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
+import com.github.kdgaming0.scaleme.gui.component.RowParts;
 import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.component.overrides.NoteComponent;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
@@ -198,13 +199,12 @@ public class SettingsPanelComponent extends AbstractComponent {
                 case SettingRow.Group group ->
                         list.addComponent(groupRow(rowWidth, contentWidth, group, enabled, commit));
                 case SettingRow.Preset preset -> {
-                    if (enabled && ScaleMeState.session().presetTip) list.addComponent(new NoteComponent(rowWidth, PRESET_TIP));
+                    if (enabled && ScaleMeState.session().presetTip)
+                        list.addComponent(new NoteComponent(rowWidth, PRESET_TIP));
                     list.addComponent(new PresetDropdownComponent(rowWidth, enabled, screen::refresh));
                     PresetDropdownComponent.addActions(list, rowWidth, enabled, screen::refresh);
                 }
                 case SettingRow.OverrideLink link -> list.addComponent(linkRow(screen, rowWidth, link.kind(), enabled));
-                default -> {
-                }
             }
         }
     }
@@ -239,16 +239,16 @@ public class SettingsPanelComponent extends AbstractComponent {
         if (screen.changed(kind.code)) label.append(Component.literal(" •").withColor(ScaleMeStyle.ACCENT));
         ButtonWidget button = new ButtonWidget(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT, label, pressed -> screen.openList(kind));
         button.setTooltip(Tooltip.create(enabled ? kind.text("intro") : CUSTOM_HAND_OFF));
-        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
-        add(row, button, 0, 0, enabled);
+        EmptyComponent row = RowParts.row(rowWidth);
+        RowParts.place(row, button, 0, 0, enabled);
         return row;
     }
 
     private static EmptyComponent singleRow(int rowWidth, int contentWidth, SettingRow.Single single, boolean enabled,
                                             Consumer<PreviewTarget> commit) {
-        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, ScaleMeStyle.ROW_HEIGHT);
-        add(row, widgetFor(single.setting(), contentWidth, null, commit), 0, 0, enabled);
-        add(row, new ResetWidget(single.settings(), enabled, commit), contentWidth + ScaleMeStyle.GAP, 0, true);
+        EmptyComponent row = RowParts.row(rowWidth);
+        RowParts.place(row, widgetFor(single.setting(), contentWidth, null, commit), 0, 0, enabled);
+        RowParts.place(row, new ResetWidget(single.settings(), enabled, commit), contentWidth + ScaleMeStyle.GAP, 0, true);
         return row;
     }
 
@@ -262,19 +262,10 @@ public class SettingsPanelComponent extends AbstractComponent {
         row.addComponent(new TextComponent(2, 1, group.title(), enabled ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.TEXT_DISABLED));
         for (int i = 0; i < count; i++) {
             AbstractWidget slider = widgetFor(group.settings().get(i), sliderWidth, group.labels().get(i), commit);
-            add(row, slider, i * (sliderWidth + gap), GROUP_CAPTION_HEIGHT, enabled);
+            RowParts.place(row, slider, i * (sliderWidth + gap), GROUP_CAPTION_HEIGHT, enabled);
         }
-        add(row, new ResetWidget(group.settings(), enabled, commit), contentWidth + gap, GROUP_CAPTION_HEIGHT, true);
+        RowParts.place(row, new ResetWidget(group.settings(), enabled, commit), contentWidth + gap, GROUP_CAPTION_HEIGHT, true);
         return row;
-    }
-
-    // The reset button sets its own active state, so it is always added as active.
-    private static void add(EmptyComponent row, AbstractWidget widget, int x, int y, boolean enabled) {
-        widget.setX(x);
-        widget.setY(y);
-        widget.active = enabled;
-        // UI Lib's AbstractWidgetMixin makes every vanilla widget an IWidget at runtime.
-        row.addWidget((IWidget) widget);
     }
 
     private static AbstractWidget widgetFor(Setting setting, int width, @Nullable Component shortLabel, Consumer<PreviewTarget> commit) {

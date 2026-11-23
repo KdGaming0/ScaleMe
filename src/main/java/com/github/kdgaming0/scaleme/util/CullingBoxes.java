@@ -1,7 +1,5 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
-import com.github.kdgaming0.scaleme.duck.TagWidthHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,11 +20,12 @@ public final class CullingBoxes {
     }
 
     public static AABB expandCullingBox(AABB box, Entity entity) {
+        if (!ScaleGates.culling) return box;
         Vec3 seat = EntityScales.seatOffset(entity);
         if (seat != Vec3.ZERO) box = box.expandTowards(seat);
 
         if (entity instanceof ArmorStand stand) {
-            StandLayoutHolder.Layout layout = ArmorStandNameTags.cullLayout(stand);
+            ArmorStandNameTags.Layout layout = ArmorStandNameTags.cullLayout(stand);
             if (layout == null) return box;
 
             double standTagHeight = Math.max(0.0D, layout.tagYOffset) + layout.tagScale;
@@ -69,14 +68,15 @@ public final class CullingBoxes {
     private static double nameTagHalfWidth(Entity entity, float tagScale) {
         if (tagScale <= 1.0F) return 0.0D;
 
-        TagWidthHolder holder = (TagWidthHolder) entity;
+        EntityFacts<?> facts = EntityFacts.of(entity);
         int refreshBucket = EntityScales.refreshBucket(entity);
 
-        if (holder.scaleme$tagWidthBucket() != refreshBucket) {
-            holder.scaleme$setTagWidth(Minecraft.getInstance().font.width(entity.getDisplayName()), refreshBucket);
+        if (facts.tagWidthBucket != refreshBucket) {
+            facts.tagWidth = Minecraft.getInstance().font.width(entity.getDisplayName());
+            facts.tagWidthBucket = refreshBucket;
         }
 
-        return holder.scaleme$tagWidth() * TAG_BLOCKS_PER_PIXEL * 0.5D * tagScale;
+        return facts.tagWidth * TAG_BLOCKS_PER_PIXEL * 0.5D * tagScale;
     }
 
     private static AABB grow(AABB box, double horizontal, double vertical) {

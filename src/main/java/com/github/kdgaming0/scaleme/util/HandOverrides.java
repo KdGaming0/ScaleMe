@@ -1,12 +1,9 @@
 package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.duck.HeldItemFactsHolder;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
-//? if >=1.21.10
-import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,6 +13,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
+
+//? if >=1.21.10
+import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 
 /**
  * Decides which Hand settings apply to each hand: the enabled item override that matches the item in that hand most
@@ -56,6 +56,7 @@ public final class HandOverrides {
     // fields and draws them in the same tick (the menu's Setting, HandSettings.writeToConfig, the test scenes) calls this.
     public static void mainChanged() {
         mainStale = true;
+        ScaleGates.refresh();
     }
 
     public static void startDrawing(InteractionHand hand, ItemStack stack) {
@@ -81,7 +82,7 @@ public final class HandOverrides {
         ItemOverride edited = MenuPreview.editedFor(holder);
         if (edited != null) return edited;
         if (ItemOverrides.all().isEmpty()) return null;
-        HeldItemFactsHolder.Facts facts = ((HeldItemFactsHolder) holder).scaleme$heldItemFacts(slot);
+        HeldFacts facts = EntityFacts.of(holder).held(slot);
         int bucket = EntityScales.refreshBucket(holder);
         if (facts.stack != stack || facts.bucket != bucket || facts.revision != ItemOverrides.revision()) {
             facts.stack = stack;
@@ -93,7 +94,7 @@ public final class HandOverrides {
     }
 
     public static ItemOverride anyOverrideFor(ItemStack stack) {
-        return stack.isEmpty() ? null : facts(stack).any;
+        return stack.isEmpty() ? null : facts(stack).any();
     }
 
     public static boolean matches(ItemOverride override, ItemStack stack) {
@@ -126,11 +127,20 @@ public final class HandOverrides {
         return CACHE[newest] = new ItemFacts(stack, now);
     }
 
+    // An entity's last match for the item in one hand.
+    public static final class HeldFacts {
+        ItemStack stack;
+        int bucket = -1;
+        int revision = -1;
+        ItemOverride override;
+    }
+
     private static final class ItemFacts {
         final ItemStack stack;
         final long read;
         final ItemOverride enabled;
-        final ItemOverride any;
+        private ItemOverride any;
+        private boolean anyFound;
         final int revision;
         private String name;
         private String lowerName;
@@ -140,8 +150,16 @@ public final class HandOverrides {
             this.stack = stack;
             this.read = read;
             this.enabled = best(true);
-            this.any = enabled != null ? enabled : best(false);
             this.revision = ItemOverrides.revision();
+        }
+
+        // The menu asks for disabled matches.
+        ItemOverride any() {
+            if (!anyFound) {
+                any = enabled != null ? enabled : best(false);
+                anyFound = true;
+            }
+            return any;
         }
 
         private ItemOverride best(boolean enabled) {

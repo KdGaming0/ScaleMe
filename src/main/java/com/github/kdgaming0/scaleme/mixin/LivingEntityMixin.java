@@ -1,13 +1,11 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-import com.github.kdgaming0.scaleme.duck.HeldItemFactsHolder;
 import com.github.kdgaming0.scaleme.util.SwingRepeats;
 import com.github.kdgaming0.scaleme.util.SwingTiming;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=26.3 {
@@ -23,18 +21,7 @@ import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 *///?}
 
 @Mixin(LivingEntity.class)
-public abstract class LivingEntityMixin implements HeldItemFactsHolder {
-    @Unique
-    private HeldItemFactsHolder.Facts[] scaleme$heldItemFacts;
-
-    @Override
-    public HeldItemFactsHolder.Facts scaleme$heldItemFacts(int slot) {
-        if (scaleme$heldItemFacts == null) {
-            scaleme$heldItemFacts = new HeldItemFactsHolder.Facts[]{new HeldItemFactsHolder.Facts(), new HeldItemFactsHolder.Facts()};
-        }
-        return scaleme$heldItemFacts[slot];
-    }
-
+public abstract class LivingEntityMixin {
     //? if >=26.3 {
     @WrapOperation(
             method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z",
@@ -49,7 +36,8 @@ public abstract class LivingEntityMixin implements HeldItemFactsHolder {
         if (!(self instanceof LocalPlayer)) return original.call(swingState, hand, animation, vanillaTicks);
 
         LivingEntity.SwingDescription current = self.getCurrentSwing();
-        if (SwingRepeats.blocksSwing(hand, current != null && current.hand() == hand && self.isSwinging())) return false;
+        if (SwingRepeats.blocksSwing(hand, current != null && current.hand() == hand && self.isSwinging()))
+            return false;
 
         return SwingTiming.start(self, hand, animation, vanillaTicks,
                 ticks -> original.call(swingState, hand, animation, ticks));

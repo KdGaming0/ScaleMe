@@ -106,7 +106,6 @@ public final class PreviewHeldItem {
     }
 
     private static final class PresetItems {
-        // Spears arrived in 1.21.11.
         //? if >=1.21.11 {
         private static final Item SIXTH = Items.IRON_SPEAR;
         //?} else

@@ -1,5 +1,7 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
+import com.github.kdgaming0.scaleme.config.JsonListFile;
+import com.github.kdgaming0.scaleme.util.ScaleGates;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 
@@ -17,24 +19,39 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
     private static final Gson GSON = JsonListFile.GSON;
 
     /**
-     * What every override has, read through methods so Gson keeps the fields as the file format.
+     * What every override has. Gson reads and writes these fields with each override's own, so they are the file format.
      */
-    public interface Listed<E extends OverrideEntry> {
-        String name();
+    public abstract static class Listed<E extends OverrideEntry> {
+        public String name = "";
+        public boolean enabled = true;
+        public List<E> entries = new ArrayList<>();
 
-        void setName(String name);
+        public String name() {
+            return name;
+        }
 
-        boolean enabled();
+        public void setName(String name) {
+            this.name = name;
+        }
 
-        void setEnabled(boolean enabled);
+        public boolean enabled() {
+            return enabled;
+        }
 
-        List<E> entries();
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public List<E> entries() {
+            return entries;
+        }
     }
 
     private final String kind;
     private final Type listType;
     private final JsonListFile<T> file;
     private final Consumer<T> fillMissing;
+    private final Consumer<T> shareRepair;
     private List<T> overrides;
     private int revision;
 
@@ -44,10 +61,19 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
      *                    is cleaned after it
      */
     public OverrideList(String kind, Type listType, Consumer<T> fillMissing) {
+        this(kind, listType, fillMissing, override -> {
+        });
+    }
+
+    /**
+     * @param shareRepair further repairs an override read from a share code, which may come from another version
+     */
+    public OverrideList(String kind, Type listType, Consumer<T> fillMissing, Consumer<T> shareRepair) {
         this.kind = kind;
         this.listType = listType;
         this.file = new JsonListFile<>(kind + "-overrides", listType);
         this.fillMissing = fillMissing;
+        this.shareRepair = shareRepair;
     }
 
     public List<T> all() {
@@ -57,6 +83,7 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
 
     public void changed() {
         revision++;
+        ScaleGates.refresh();
     }
 
     public int revision() {
@@ -76,12 +103,21 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
         return kind;
     }
 
-    JsonElement toJson(List<T> list) {
+    public JsonElement toJson(List<T> list) {
         return GSON.toJsonTree(list, listType);
     }
 
     List<T> fromJson(JsonElement json) {
         return repair(GSON.fromJson(json, listType));
+    }
+
+    public List<T> read(JsonElement json) {
+        List<T> overrides = fromJson(json);
+        for (T override : overrides) {
+            shareRepair.accept(override);
+            override.entries().removeIf(entry -> entry.value.trim().isEmpty());
+        }
+        return overrides;
     }
 
     private List<T> repair(List<T> list) {
@@ -183,7 +219,7 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
 
     private void load() {
         overrides = new ArrayList<>();
-        changed();
+        revision++;
         overrides = repair(file.read());
     }
 }

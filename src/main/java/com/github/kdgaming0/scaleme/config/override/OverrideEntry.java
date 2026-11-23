@@ -1,6 +1,7 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -11,7 +12,9 @@ import java.util.regex.PatternSyntaxException;
  * fields first, so the subclass's type still comes first in the file.
  */
 public abstract class OverrideEntry {
-    /** The longest entry text the menu takes; a longer regex, such as one from a share code, counts as broken. */
+    /**
+     * The longest entry text the menu takes; a longer regex, such as one from a share code, counts as broken.
+     */
     public static final int MAX_LENGTH = 256;
     // Characters one match may read. A name pattern needs a few hundred, one that backtracks without end runs out.
     private static final int MATCH_BUDGET = 100_000;
@@ -37,7 +40,9 @@ public abstract class OverrideEntry {
     /**
      * Matches by name, the only kind that can be a regex and the only kind more than one override can share.
      */
-    public abstract boolean isName();
+    public boolean isName() {
+        return kind() != null && kind().name().equals("NAME");
+    }
 
     public Pattern pattern() {
         String from = value;
@@ -120,12 +125,12 @@ public abstract class OverrideEntry {
         }
 
         @Override
-        public CharSequence subSequence(int start, int end) {
+        public @NonNull CharSequence subSequence(int start, int end) {
             return text.subSequence(start, end);
         }
 
         @Override
-        public String toString() {
+        public @NonNull String toString() {
             return text;
         }
     }

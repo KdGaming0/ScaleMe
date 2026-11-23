@@ -1,6 +1,8 @@
 package com.github.kdgaming0.scaleme.config;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -12,11 +14,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.List;
 
 /**
- * Keeps Scale Me's files in {@code config/scaleme/}, moves them there from {@code config/}, and carries a 3.x config
- * over to 4.0's setting names.
+ * Creates Scale Me's config directory at {@code config/scaleme/} and carries 3.x configs {@code config/scaleme.json} over to 4.0's
  */
 public final class ConfigFiles {
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir();
@@ -34,35 +34,29 @@ public final class ConfigFiles {
      */
     public static void saveAll() {
         MidnightConfig.write(ScaleMe.MOD_ID);
-        for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) kind.list().save();
+        for (OverrideList<?, ?> kind : OverrideLists.ALL) kind.save();
     }
 
-    /** Runs before the config is loaded. Never replaces a file already in the folder. */
+    /**
+     * Runs before the config is loaded.
+     */
     public static void prepare() {
         try {
             Files.createDirectories(DIR);
-            for (String name : List.of("item-overrides", "mob-overrides", "player-overrides", "hand-presets")) {
-                Path old = CONFIG.resolve(ScaleMe.MOD_ID + "-" + name + ".json");
-                if (Files.exists(old) && !Files.exists(file(name))) Files.move(old, file(name));
-            }
-
             Path old = CONFIG.resolve(ScaleMe.MOD_ID + ".json");
             Path settings = file("settings");
             if (!Files.exists(old) || Files.exists(settings)) return;
             JsonObject json = JsonParser.parseString(Files.readString(old)).getAsJsonObject();
-            if (json.has("playerScale")) {
-                Files.writeString(settings, JsonListFile.GSON.toJson(fromVersion3(json)));
-                Files.move(old, DIR.resolve("settings-3.x.json"), StandardCopyOption.REPLACE_EXISTING);
-                ScaleMe.LOGGER.info("Carried the Scale Me 3 settings over, the old file is kept as settings-3.x.json");
-            } else {
-                Files.move(old, settings);
-            }
+            if (!json.has("playerScale")) return;
+            Files.writeString(settings, JsonListFile.GSON.toJson(fromVersion3(json)));
+            Files.move(old, DIR.resolve("settings-3.x.json"), StandardCopyOption.REPLACE_EXISTING);
+            ScaleMe.LOGGER.info("Carried the Scale Me 3 settings over, the old file is kept as settings-3.x.json");
         } catch (IOException | RuntimeException e) {
-            ScaleMe.LOGGER.error("Couldn't move or update Scale Me's config files", e);
+            ScaleMe.LOGGER.error("Couldn't carry Scale Me 3's settings over", e);
         }
     }
 
-    // 3.x settings with no 4.0 counterpart (arm base position) are dropped.
+    // 3.x settings with no 4.0 counterpart are dropped.
     private static JsonObject fromVersion3(JsonObject old) {
         JsonObject json = new JsonObject();
         copy(old, "playerScale", json, "ownerScale", 1);
@@ -93,9 +87,7 @@ public final class ConfigFiles {
             json.addProperty("mainIgnoreMiningFatigue", true);
             customHand = true;
         }
-        // 3.x's "swing bobbing" was the dip after an attack.
         customHand |= flag(old, "disableSwingBobbing", json, "lowerOnAttackCooldown", false);
-        // 3.x only held swings at the bottom while repeated swings were suppressed.
         if (on(old, "suppressRepeatedSwingAnimation")) {
             json.addProperty("repeatedSwings", on(old, "holdRepeatedSwingsAtBottom") ? "HOLD_AT_BOTTOM" : "FINISH_FIRST");
             customHand = true;
@@ -112,7 +104,6 @@ public final class ConfigFiles {
         if (back || front) json.addProperty("thirdPersonCrosshair", back && front ? "BOTH" : back ? "BACK" : "FRONT");
         if (on(old, "disableSelfieCam")) json.addProperty("perspectiveCycle", "SKIP_FRONT");
         flag(old, "showOwnNametagInThirdPerson", json, "showOwnNameTag", true);
-        // Hiding everywhere would be a bigger surprise than losing the SkyBlock-only option.
         if (on(old, "hidePlayers") && !on(old, "hidePlayersOnlyOnSkyblock")) {
             json.addProperty("hideOtherPlayersMode", "EVERYWHERE");
         }
@@ -152,7 +143,6 @@ public final class ConfigFiles {
 
     private static void copy(JsonObject old, String oldKey, JsonObject json, String key, float factor) {
         Float value = number(old, oldKey);
-        // + 0 turns -0 into 0, so a flipped default still reads as unchanged.
         if (value != null) json.addProperty(key, value * factor + 0.0F);
     }
 

@@ -118,7 +118,8 @@ public final class HandSettings {
         // Joined in pairs, so the chain stays shallow enough for the JIT to inline.
         while (copies.size() > 1) {
             List<MethodHandle> joined = new ArrayList<>();
-            for (int i = 0; i + 1 < copies.size(); i += 2) joined.add(MethodHandles.foldArguments(copies.get(i + 1), copies.get(i)));
+            for (int i = 0; i + 1 < copies.size(); i += 2)
+                joined.add(MethodHandles.foldArguments(copies.get(i + 1), copies.get(i)));
             if (copies.size() % 2 != 0) joined.add(copies.get(copies.size() - 1));
             copies = joined;
         }
@@ -145,7 +146,7 @@ public final class HandSettings {
         return copy;
     }
 
-    void fillMissing() {
+    public void fillMissing() {
         for (Field field : OWN) {
             if (get(field, this) == null) set(field, this, get(field, DEFAULTS));
         }

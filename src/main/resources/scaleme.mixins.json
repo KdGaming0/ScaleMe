@@ -3,9 +3,6 @@
   "package": "com.github.kdgaming0.scaleme.mixin",
   "plugin": "com.github.kdgaming0.scaleme.compat.OptionalHooks",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [
-    "ArmorStandMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   },

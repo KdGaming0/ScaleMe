@@ -20,42 +20,20 @@ public record Page(Component title, PreviewMode mode, @Nullable LineupGroup line
                    List<SettingRow> rows) {
 
     public enum PreviewMode {
-        /**
-         * Players, a mob, a label and an item drawn in the menu.
-         */
         LINEUP,
-        /**
-         * The real first-person view, with the hands swinging on a loop.
-         */
         FIRST_PERSON,
-        /**
-         * The real camera, switchable between first and third person.
-         */
         CAMERA,
-        /**
-         * Players and a mob holding the preview items in third person. A page never declares it: the menu shows it in
-         * place of FIRST_PERSON while the third-person view is chosen.
-         */
         HELD_ITEMS
     }
 
-    /**
-     * Every setting on this page, hidden ones included.
-     */
     public Stream<Setting> settings() {
         return rows.stream().flatMap(row -> row.settings().stream());
     }
 
-    /**
-     * Whether this page has a link to that kind's list, so the list opens on this page.
-     */
     public boolean links(OverrideKind<?, ?> kind) {
         return rows.stream().anyMatch(row -> row instanceof SettingRow.OverrideLink link && link.kind() == kind);
     }
 
-    /**
-     * Puts every setting on this page back to its default, hidden ones included.
-     */
     public void reset() {
         settings().forEach(Setting::reset);
     }

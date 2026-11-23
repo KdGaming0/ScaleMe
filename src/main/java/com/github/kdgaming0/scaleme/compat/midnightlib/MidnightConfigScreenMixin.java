@@ -1,9 +1,9 @@
 package com.github.kdgaming0.scaleme.compat.midnightlib;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
+import com.github.kdgaming0.scaleme.compat.ClassicMenuConditions;
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.compat.HookFeatures;
-import com.github.kdgaming0.scaleme.compat.ClassicMenuConditions;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import eu.midnightdust.lib.config.EntryInfo;

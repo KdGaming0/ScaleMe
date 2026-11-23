@@ -1,7 +1,7 @@
 package com.github.kdgaming0.scaleme.util;
 
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.world.entity.player.Player;
 
@@ -31,35 +31,36 @@ public final class PlayerScales {
 
     public static PlayerOverride overrideFor(Player player) {
         if (!PlayerOverrides.anyEnabled()) return null;
-        OverrideFacts<PlayerOverride> facts = OverrideFacts.of(player);
+        EntityFacts<PlayerOverride> facts = EntityFacts.of(player);
         if (facts.stale(player, PlayerOverrides.revision())) facts.override = first(player, facts);
         return facts.override;
     }
 
-    private static PlayerOverride first(Player player, OverrideFacts<PlayerOverride> facts) {
-        OverrideFacts.Text name = null;
-        OverrideFacts.Text shown = null;
+    private static PlayerOverride first(Player player, EntityFacts<PlayerOverride> facts) {
+        EntityFacts.Text name = null;
+        EntityFacts.Text shown = null;
         for (PlayerOverride override : PlayerOverrides.all()) {
             if (!override.enabled) continue;
             if (name == null) {
-                name = OverrideFacts.Text.of(player.getName().getString());
-                shown = OverrideFacts.Text.of(OverrideFacts.plain(player.getDisplayName()));
+                name = EntityFacts.Text.of(player.getName().getString());
+                shown = EntityFacts.Text.of(EntityFacts.plain(player.getDisplayName()));
             }
             if (matchesAny(override, name, shown, player, facts)) return override;
         }
         return null;
     }
 
-    private static boolean matchesAny(PlayerOverride override, OverrideFacts.Text name, OverrideFacts.Text shown, Player player,
-                                      OverrideFacts<PlayerOverride> facts) {
+    private static boolean matchesAny(PlayerOverride override, EntityFacts.Text name, EntityFacts.Text shown, Player player,
+                                      EntityFacts<PlayerOverride> facts) {
         for (PlayerOverride.Entry entry : override.entries) {
             if (entry.lower().isEmpty()) continue;
-            if (matches(entry, name) || matches(entry, shown) || facts.anyLabel(player, label -> matches(entry, label))) return true;
+            if (matches(entry, name) || matches(entry, shown) || facts.anyLabel(player, label -> matches(entry, label)))
+                return true;
         }
         return false;
     }
 
-    private static boolean matches(PlayerOverride.Entry entry, OverrideFacts.Text text) {
+    private static boolean matches(PlayerOverride.Entry entry, EntityFacts.Text text) {
         if (entry.regex) {
             return entry.find(text.plain());
         }

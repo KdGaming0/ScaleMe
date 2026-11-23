@@ -1,4 +1,4 @@
-package com.github.kdgaming0.scaleme.config;
+package com.github.kdgaming0.scaleme.config.override;
 
 import eu.midnightdust.lib.config.MidnightConfig;
 
@@ -8,11 +8,7 @@ import java.util.List;
 /**
  * A model and name tag size for the players and NPCs its names match. Saved with Gson, so the fields are the file format.
  */
-public final class PlayerOverride implements OverrideList.Listed<PlayerOverride.Entry> {
-    public String name = "";
-    public boolean enabled = true;
-    public List<Entry> entries = new ArrayList<>();
-    // The menu's sliders take their ranges from these.
+public final class PlayerOverride extends OverrideList.Listed<PlayerOverride.Entry> {
     @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 5.0f)
     public float scale = 1.0f;
     @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 5.0f)
@@ -29,31 +25,6 @@ public final class PlayerOverride implements OverrideList.Listed<PlayerOverride.
         this.scale = scale;
         this.nameTagScale = nameTagScale;
         this.entries = new ArrayList<>(List.of(entries));
-    }
-
-    @Override
-    public String name() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public boolean enabled() {
-        return enabled;
-    }
-
-    @Override
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-
-    @Override
-    public List<Entry> entries() {
-        return entries;
     }
 
     public List<String> names() {
@@ -84,11 +55,6 @@ public final class PlayerOverride implements OverrideList.Listed<PlayerOverride.
         @Override
         public Type kind() {
             return Type.NAME;
-        }
-
-        @Override
-        public boolean isName() {
-            return true;
         }
     }
 

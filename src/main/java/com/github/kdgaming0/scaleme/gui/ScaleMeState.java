@@ -1,9 +1,9 @@
 package com.github.kdgaming0.scaleme.gui;
 
 //? if >=1.21.10 {
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import net.minecraft.client.CameraType;
@@ -24,13 +24,8 @@ public final class ScaleMeState {
     public boolean presetItems = true;
     public boolean heldItemView;
     public ItemOverride openOverride;
-    /**
-     * The override list shown in place of the page's own rows, or null for the page itself.
-     */
     public @Nullable OverrideKind<?, ?> openList;
-    // Where the page was scrolled to when a list was opened, so going back returns there.
     public double pageScroll;
-    // Custom Hand was turned on in this menu, so the Presets row suggests starting from a preset.
     public boolean presetTip;
     public MobOverride openMobOverride;
     public PlayerOverride openPlayerOverride;

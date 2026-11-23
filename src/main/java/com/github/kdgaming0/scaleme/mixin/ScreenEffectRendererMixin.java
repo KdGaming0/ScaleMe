@@ -9,22 +9,20 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.sugar.Local;
+import org.spongepowered.asm.mixin.Shadow;
 
 //? if >=26.2
 import net.minecraft.util.ARGB;
 //? if >=26.3
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
-// The fire overlay's method: submitFire from 26.2, renderFire(PoseStack, MultiBufferSource, sprite) from 1.21.10,
-// renderFire(Minecraft, PoseStack) before.
 //? if >=26.2 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -33,6 +31,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 *///?} else
 //import net.minecraft.client.Minecraft;
+
+// The fire overlay's method: submitFire from 26.2, renderFire(PoseStack, MultiBufferSource, sprite) from 1.21.10,
+// renderFire(Minecraft, PoseStack) before.
 
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
@@ -151,7 +152,8 @@ public abstract class ScreenEffectRendererMixin {
     @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true, require = 0)
     private void scaleme$totemHidden(PlayerRenderState state, PoseStack poseStack, float partialTick,
                                      SubmitNodeCollector collector, CallbackInfo ci) {
-        if (state.itemActivation != null && ScreenOverlays.totemHidden(state.itemActivation.ticks, partialTick)) ci.cancel();
+        if (state.itemActivation != null && ScreenOverlays.totemHidden(state.itemActivation.ticks, partialTick))
+            ci.cancel();
     }
     //?} elif >=1.21.10 {
     /*@Shadow

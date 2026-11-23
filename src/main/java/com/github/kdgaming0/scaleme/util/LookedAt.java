@@ -39,7 +39,7 @@ public final class LookedAt {
 
     private static String nameOf(Player player) {
         if (EntityScales.isNpc(player)) {
-            String label = OverrideFacts.of(player).newestLabel();
+            String label = EntityFacts.of(player).newestLabel();
             if (label != null) return label;
         }
         return player.getName().getString();

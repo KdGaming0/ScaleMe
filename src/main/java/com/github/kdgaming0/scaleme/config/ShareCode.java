@@ -1,5 +1,7 @@
 package com.github.kdgaming0.scaleme.config;
 
+import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
 import com.github.kdgaming0.scaleme.preset.UserHandPreset;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.google.gson.Gson;
@@ -45,19 +47,20 @@ public final class ShareCode {
         for (SharePart part : SharePart.values()) {
             if (!parts.contains(part)) continue;
             if (part.isTab()) content.add(part.id, part.toJson(true));
-            else if (part.currentCount() > 0) content.add(part.id, part.overrides() != null ? listJson(part.overrides()) : GSON.toJsonTree(UserHandPresets.all(), PRESETS));
+            else if (part.currentCount() > 0)
+                content.add(part.id, part.overrides() != null ? listJson(part.overrides()) : GSON.toJsonTree(UserHandPresets.all(), PRESETS));
         }
         return pack(UserHandPreset.cleanName(name), content);
     }
 
-    public static <T extends OverrideList.Listed<E>, E extends OverrideEntry> String encode(OverrideLists.Kind<T, E> kind, List<T> overrides) {
+    public static <T extends OverrideList.Listed<E>, E extends OverrideEntry> String encode(OverrideList<T, E> kind, List<T> overrides) {
         JsonObject content = new JsonObject();
-        content.add(SharePart.of(kind).id, kind.list().toJson(overrides));
+        content.add(SharePart.of(kind).id, kind.toJson(overrides));
         return pack("", content);
     }
 
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> JsonElement listJson(OverrideLists.Kind<T, E> kind) {
-        return kind.list().toJson(kind.list().all());
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> JsonElement listJson(OverrideList<T, E> kind) {
+        return kind.toJson(kind.all());
     }
 
     private static String pack(String name, JsonObject content) {
@@ -138,7 +141,7 @@ public final class ShareCode {
     }
 
     public static int apply(Contents contents, SharePart part, PasteBackup backup) {
-        JsonElement json = contents.parts.get(part);
+        JsonElement json = contents.json.get(part);
         if (json == null) return 0;
         backup.remember(part);
         if (part.isTab()) {
@@ -154,8 +157,8 @@ public final class ShareCode {
         return 0;
     }
 
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int addOverrides(OverrideLists.Kind<T, E> kind, JsonElement json) {
-        return kind.list().addAll(kind.read(json));
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int addOverrides(OverrideList<T, E> kind, JsonElement json) {
+        return kind.addAll(kind.read(json));
     }
 
     private static void addPreset(UserHandPreset preset, SharePart part, PasteBackup backup) {
@@ -175,23 +178,9 @@ public final class ShareCode {
         }
     }
 
-    public static final class Contents {
-        private final String name;
-        private final Map<SharePart, JsonElement> parts;
-        private final Map<SharePart, Integer> counts;
-
-        private Contents(String name, Map<SharePart, JsonElement> parts, Map<SharePart, Integer> counts) {
-            this.name = name;
-            this.parts = parts;
-            this.counts = counts;
-        }
-
-        public String name() {
-            return name;
-        }
-
+    public record Contents(String name, Map<SharePart, JsonElement> json, Map<SharePart, Integer> counts) {
         public Set<SharePart> parts() {
-            return parts.keySet();
+            return json.keySet();
         }
 
         public int count(SharePart part) {

@@ -3,14 +3,14 @@ package com.github.kdgaming0.scaleme.gui;
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.AbstractScreen;
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
-import com.github.kdgaming0.scaleme.config.OverrideVisibility;
-import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideVisibility;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.SharePart;
 import com.github.kdgaming0.scaleme.gui.component.preview.HandPreview;
@@ -204,7 +204,8 @@ public class ScaleMeScreen extends AbstractScreen {
             state.closeOverride();
         }
         if (state.openOverride != null && !ItemOverrides.all().contains(state.openOverride)) state.openOverride = null;
-        if (state.openMobOverride != null && !MobOverrides.all().contains(state.openMobOverride)) state.openMobOverride = null;
+        if (state.openMobOverride != null && !MobOverrides.all().contains(state.openMobOverride))
+            state.openMobOverride = null;
         if (state.openPlayerOverride != null && !PlayerOverrides.all().contains(state.openPlayerOverride))
             state.openPlayerOverride = null;
     }
@@ -267,7 +268,8 @@ public class ScaleMeScreen extends AbstractScreen {
         boolean overPreview = state.panelOnRight ? mouseX < width - panelWidth : mouseX >= panelWidth;
         if (!handPageShown() || !overPreview || scrollY == 0.0D) return false;
         int step = scrollY < 0.0D ? 1 : -1;
-        if (itemPicker != null && itemPicker.isOverOffHandLine(mouseX, mouseY)) PreviewHeldItem.showNextOffHandItem(step);
+        if (itemPicker != null && itemPicker.isOverOffHandLine(mouseX, mouseY))
+            PreviewHeldItem.showNextOffHandItem(step);
         else PreviewHeldItem.showNextItem(step);
         return true;
     }
@@ -330,12 +332,7 @@ public class ScaleMeScreen extends AbstractScreen {
         state.share.finish(true);
         snapshot.save();
         close();
-        if (changed && minecraft.player != null) {
-            //? if >=26.1 {
-            minecraft.player.sendOverlayMessage(SAVED);
-            //?} else
-            //minecraft.player.displayClientMessage(SAVED, true);
-        }
+        if (changed) Screens.overlay(SAVED);
     }
 
     private void close() {
@@ -389,7 +386,8 @@ public class ScaleMeScreen extends AbstractScreen {
         }
         dropPreviewItems();
         List<LineupGroup> shownGroups = page().lineupGroups();
-        if (!shownGroups.contains(state.lineupGroup) && page().lineupGroup() != null) state.lineupGroup = page().lineupGroup();
+        if (!shownGroups.contains(state.lineupGroup) && page().lineupGroup() != null)
+            state.lineupGroup = page().lineupGroup();
         PreviewButtonsComponent groups = new PreviewButtonsComponent(frame.x(), frame.width(), frame.y(), false);
         for (LineupGroup group : shownGroups) {
             groups.add(group.title(), () -> state.lineupGroup == group, () -> state.lineupGroup = group);
@@ -424,7 +422,8 @@ public class ScaleMeScreen extends AbstractScreen {
     }
 
     // The sizes of the player or entity override whose page is open, read live so its sliders show at once.
-    private record OpenOverride(DoubleSupplier scale, @Nullable DoubleSupplier tag, DoubleSupplier heldItem, BooleanSupplier hidden) {
+    private record OpenOverride(DoubleSupplier scale, @Nullable DoubleSupplier tag, DoubleSupplier heldItem,
+                                BooleanSupplier hidden) {
     }
 
     // Its entities show its sizes, holding a sword and shield, even while it is off or another override would win.
@@ -783,7 +782,7 @@ public class ScaleMeScreen extends AbstractScreen {
         return snapshot.changed(page);
     }
 
-    public boolean changed(OverrideLists.Kind<?, ?> kind) {
+    public boolean changed(OverrideList<?, ?> kind) {
         return snapshot.changed(kind);
     }
 

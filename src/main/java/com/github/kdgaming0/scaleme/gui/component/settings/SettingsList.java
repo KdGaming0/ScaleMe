@@ -1,11 +1,11 @@
 package com.github.kdgaming0.scaleme.gui.component.settings;
 
 //? if >=1.21.10 {
+import com.daqem.uilib.api.component.IComponent;
 import com.daqem.uilib.api.widget.IWidget;
 import com.daqem.uilib.gui.widget.ScrollContainerWidget;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
 
 public class SettingsList extends ScrollContainerWidget {
@@ -29,10 +29,27 @@ public class SettingsList extends ScrollContainerWidget {
     }
     *///?}
 
-    // Rows scrolled out of view are only hidden by the scissor, so their widgets would still take clicks outside the list.
+    // UI Lib's loop, but rows scrolled out of view aren't drawn at all, instead of only being cut off by the scissor.
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return isMouseOver(event.x(), event.y()) && super.mouseClicked(event, doubleClick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
+        int y = -(int) scrollAmount();
+        for (IComponent row : getComponents()) {
+            row.setY(y);
+            if (y < height && y + row.getHeight() > 0) {
+                // UI Lib's render names became extract names in 26.1.
+                //? if >=26.1 {
+                row.extractRenderStateBase(graphics, mouseX, mouseY, partialTick, width, height);
+                //?} else
+                //row.renderBase(graphics, mouseX, mouseY, partialTick, width, height);
+            }
+            y += row.getHeight() + ROW_SPACING;
+        }
+        graphics.disableScissor();
+        //? if >=26.1 {
+        extractScrollbar(graphics, mouseX, mouseY);
+        //?} else
+        //renderScrollbar(graphics, mouseX, mouseY);
     }
 
     /**
@@ -40,10 +57,15 @@ public class SettingsList extends ScrollContainerWidget {
      */
     public @Nullable PreviewTarget hoveredTarget(double mouseX, double mouseY) {
         if (!isMouseOver(mouseX, mouseY)) return null;
-        for (IWidget widget : getWidgets()) {
-            if (widget instanceof SettingWidget setting && widget.isMouseOver(mouseX, mouseY)) {
-                return setting.target();
+        // Only the row under the mouse, without collecting every row's widgets each frame.
+        for (IComponent row : getComponents()) {
+            int top = row.getTotalY();
+            if (mouseY < top || mouseY >= top + row.getHeight()) continue;
+            for (IWidget widget : row.getAllWidgets()) {
+                if (widget instanceof SettingWidget setting && widget.isMouseOver(mouseX, mouseY))
+                    return setting.target();
             }
+            return null;
         }
         return null;
     }

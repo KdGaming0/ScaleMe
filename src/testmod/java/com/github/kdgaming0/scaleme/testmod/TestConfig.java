@@ -1,7 +1,8 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
@@ -39,7 +40,7 @@ final class TestConfig {
             for (Map.Entry<Field, Object> setting : DEFAULTS.entrySet()) {
                 setting.getKey().set(null, setting.getValue());
             }
-            for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) kind.list().restore("[]");
+            for (OverrideList<?, ?> kind : OverrideLists.ALL) kind.restore("[]");
             ThirdPersonCamera.resetZoom();
             // Only in memory; a scene that saves a preset writes the instance's file, which runTestWorld deletes.
             Field ownPresets = UserHandPresets.class.getDeclaredField("presets");

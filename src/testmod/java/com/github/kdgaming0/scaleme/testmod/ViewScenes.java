@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
-import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 
 import java.util.List;

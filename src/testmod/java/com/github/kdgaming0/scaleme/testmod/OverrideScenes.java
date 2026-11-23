@@ -1,14 +1,14 @@
 package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Entry;
-import com.github.kdgaming0.scaleme.config.ItemOverride.Type;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.OverrideList;
-import com.github.kdgaming0.scaleme.config.OverrideLists;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
+import com.github.kdgaming0.scaleme.config.override.ItemOverrides;
+import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.OverrideList;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.ShareCode;
 import com.github.kdgaming0.scaleme.config.SharePart;
@@ -126,7 +126,7 @@ final class OverrideScenes {
                         + "empty: the sword is normal size and nothing crashes.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     addItem("Swords", 1.6F, new Entry(Type.GROUP, "swords"));
-                    for (OverrideLists.Kind<?, ?> kind : OverrideLists.ALL) expectKeptAsBroken(kind.list());
+                    for (OverrideList<?, ?> kind : OverrideLists.ALL) expectKeptAsBroken(kind);
                     Path presets = configFile("hand-presets");
                     withFile(presets, BROKEN_JSON, () -> {
                         forget(UserHandPresets.class, null, "presets");
@@ -391,16 +391,16 @@ final class OverrideScenes {
     // Sets every override file aside first, one kind per call, so nothing is left for a later run.
     //? if >=1.21.10 {
     private static void saveReadBackCancel(int kind) {
-        List<OverrideLists.Kind<?, ?>> kinds = OverrideLists.ALL;
+        List<OverrideList<?, ?>> kinds = OverrideLists.ALL;
         if (kind < kinds.size()) {
-            withFile(configFile(kinds.get(kind).list().kind() + "-overrides"), "[]", () -> saveReadBackCancel(kind + 1));
+            withFile(configFile(kinds.get(kind).kind() + "-overrides"), "[]", () -> saveReadBackCancel(kind + 1));
             return;
         }
         List<String> saved = new ArrayList<>();
-        for (OverrideLists.Kind<?, ?> each : kinds) saved.add(each.list().snapshot());
+        for (OverrideList<?, ?> each : kinds) saved.add(each.snapshot());
         new SettingsSnapshot(SettingsPages.all()).save();
         for (int i = 0; i < kinds.size(); i++) {
-            OverrideList<?, ?> list = kinds.get(i).list();
+            OverrideList<?, ?> list = kinds.get(i);
             forget(OverrideList.class, list, "overrides");
             if (list.all().isEmpty() || !list.snapshot().equals(saved.get(i))) {
                 TestSmoke.problem("saved {} overrides were read back as {}, expected {}", list.kind(), list.snapshot(), saved.get(i));
@@ -411,16 +411,16 @@ final class OverrideScenes {
         if (opened.hasChanges()) TestSmoke.problem("a menu that was just opened has changes to cancel");
         List<Object> deleted = new ArrayList<>();
         List<Integer> revisions = new ArrayList<>();
-        for (OverrideLists.Kind<?, ?> each : kinds) {
-            deleted.add(each.list().all());
-            each.list().all().clear();
-            each.list().changed();
-            revisions.add(each.list().revision());
+        for (OverrideList<?, ?> each : kinds) {
+            deleted.add(each.all());
+            each.all().clear();
+            each.changed();
+            revisions.add(each.revision());
         }
         if (!opened.hasChanges()) TestSmoke.problem("deleting every override left nothing to cancel");
         opened.discard();
         for (int i = 0; i < kinds.size(); i++) {
-            OverrideList<?, ?> list = kinds.get(i).list();
+            OverrideList<?, ?> list = kinds.get(i);
             if (!list.snapshot().equals(saved.get(i))) TestSmoke.problem("Cancel brought the {} overrides back as {}", list.kind(), list.snapshot());
             if (list.all() == deleted.get(i)) TestSmoke.problem("Cancel kept the edited {} override list", list.kind());
             if (list.revision() == revisions.get(i)) TestSmoke.problem("Cancel didn't mark the {} overrides as changed", list.kind());

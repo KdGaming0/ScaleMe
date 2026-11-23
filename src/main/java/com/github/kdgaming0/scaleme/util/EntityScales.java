@@ -1,14 +1,8 @@
 package com.github.kdgaming0.scaleme.util;
 
 import com.github.kdgaming0.scaleme.config.HandSettings;
-import com.github.kdgaming0.scaleme.config.ItemOverride;
-import com.github.kdgaming0.scaleme.config.ItemOverrides;
-import com.github.kdgaming0.scaleme.config.MobOverride;
-import com.github.kdgaming0.scaleme.config.MobOverrides;
-import com.github.kdgaming0.scaleme.config.OverrideVisibility;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.override.*;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -42,6 +36,7 @@ public final class EntityScales {
     }
 
     public static float modelScale(Entity entity) {
+        if (!ScaleGates.sizes) return 1.0F;
         if (isOwner(entity)) return ScaleMeConfig.ownerScale;
         if (entity instanceof Player player) {
             if (isResizableNpc(player)) return npcScale(player);
@@ -52,7 +47,7 @@ public final class EntityScales {
     }
 
     public static float otherEntityScale(Entity entity) {
-        if (entity instanceof LivingEntity || entity instanceof ItemEntity) return 1.0F;
+        if (!ScaleGates.otherEntities || entity instanceof LivingEntity || entity instanceof ItemEntity) return 1.0F;
         return isLimitedZone() ? 1.0F : MobScales.otherScale(entity);
     }
 
@@ -85,7 +80,7 @@ public final class EntityScales {
     }
 
     public static float mobScale(Mob mob) {
-        return isLimitedZone() ? 1.0F : MobScales.scale(mob);
+        return !ScaleGates.sizes || isLimitedZone() ? 1.0F : MobScales.scale(mob);
     }
 
     /**
@@ -94,6 +89,7 @@ public final class EntityScales {
      */
     public static Vec3 seatOffset(Entity rider) {
         // A label stand riding a mob is moved by ArmorStandNameTags, which follows Move Name Tag With Scale.
+        if (!ScaleGates.sizes) return Vec3.ZERO;
         Entity vehicle = rider.getVehicle();
         if (rider instanceof ArmorStand || vehicle == null || vehicle instanceof Player) return Vec3.ZERO;
         float scale = modelScale(vehicle);
@@ -128,7 +124,7 @@ public final class EntityScales {
      * the item override for that item, then the main Hand settings.
      */
     public static float heldItemScale(LivingEntity holder, int slot, ItemStack stack) {
-        if (!ScaleMeConfig.customHandEnabled || stack.isEmpty() || holder instanceof ArmorStand) return 1.0F;
+        if (!ScaleGates.heldItems || stack.isEmpty() || holder instanceof ArmorStand) return 1.0F;
         if (isOwner(holder)) return heldItemSize(holder, slot, stack, Holder.OWNER);
 
         // A menu preview's size stands in for the override's, under the same limits.
@@ -156,7 +152,7 @@ public final class EntityScales {
         return 1.0F;
     }
 
-    private enum Holder { OWNER, OTHERS, NPC, MOB }
+    private enum Holder {OWNER, OTHERS, NPC, MOB}
 
     private static final double HELD_ITEM_REACH = 0.75D;
 
@@ -198,7 +194,7 @@ public final class EntityScales {
     }
 
     // Whether anyone's held item could be drawn larger, checked before reading what a holder holds.
-    private static boolean canEnlargeHeldItems() {
+    static boolean canEnlargeHeldItems() {
         if (!ScaleMeConfig.customHandEnabled) return false;
         if (ScaleMeConfig.splitHeldItemSize
                 ? ScaleMeConfig.ownerHeldItemSize > 1.0F || ScaleMeConfig.othersHeldItemSize > 1.0F
@@ -212,7 +208,8 @@ public final class EntityScales {
     private static boolean changesOthersHeldItems() {
         if (!ScaleMeConfig.customHandEnabled) return false;
         if (changesOthersHeldItems(ScaleMeConfig.splitHeldItemSize, ScaleMeConfig.heldItemSize,
-                ScaleMeConfig.othersHeldItemSize, ScaleMeConfig.npcHeldItemSize, ScaleMeConfig.mobHeldItemSize)) return true;
+                ScaleMeConfig.othersHeldItemSize, ScaleMeConfig.npcHeldItemSize, ScaleMeConfig.mobHeldItemSize))
+            return true;
         for (ItemOverride override : ItemOverrides.all()) {
             HandSettings settings = override.settings;
             if (override.enabled && changesOthersHeldItems(settings.splitHeldItemSize, settings.heldItemSize,

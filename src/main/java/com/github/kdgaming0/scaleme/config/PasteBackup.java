@@ -12,13 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * What a paste replaced, so it can be put back: each replaced tab's values, each changed list as it was, and the
@@ -35,7 +29,7 @@ public final class PasteBackup {
     void remember(SharePart part) {
         if (before.containsKey(part)) return;
         if (part.isTab()) before.put(part, part.toJson(false));
-        else if (part.overrides() != null) before.put(part, JsonParser.parseString(part.overrides().list().snapshot()));
+        else if (part.overrides() != null) before.put(part, JsonParser.parseString(part.overrides().snapshot()));
         else before.put(part, new JsonArray());
     }
 
@@ -61,7 +55,7 @@ public final class PasteBackup {
         JsonElement json = before.remove(part);
         if (json == null) return;
         if (part.isTab()) part.write(part.fromJson(json.getAsJsonObject()), false);
-        else if (part.overrides() != null) part.overrides().list().restore(json.toString());
+        else if (part.overrides() != null) part.overrides().restore(json.toString());
         List<String> added = addedPresets.remove(part);
         if (added == null) return;
         for (String name : added) {
@@ -118,18 +112,9 @@ public final class PasteBackup {
             }
             return backup.isEmpty() ? null : backup;
         } catch (IOException | RuntimeException e) {
-            ScaleMe.LOGGER.error("Couldn't read {}, keeping the file as {}.broken", file.getFileName(), file.getFileName(), e);
-            try {
-                Files.move(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException moveError) {
-                ScaleMe.LOGGER.error("Couldn't move the broken paste backup", moveError);
-            }
+            JsonListFile.keepBroken(file, "paste backup", e);
             return null;
         }
-    }
-
-    public static boolean exists() {
-        return Files.exists(file());
     }
 
     public static void delete() {

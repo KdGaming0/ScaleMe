@@ -2,9 +2,9 @@ package com.github.kdgaming0.scaleme.gui.component.overrides;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.EmptyComponent;
-import com.github.kdgaming0.scaleme.config.PlayerOverride;
-import com.github.kdgaming0.scaleme.config.PlayerOverride.Entry;
-import com.github.kdgaming0.scaleme.config.PlayerOverrides;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverride.Entry;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.gui.ScaleMeState;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.component.settings.SectionHeaderComponent;
@@ -15,9 +15,6 @@ import net.minecraft.network.chat.Component;
 
 import static com.github.kdgaming0.scaleme.gui.component.overrides.Rows.button;
 
-/**
- * What only a player override's page has: the buttons that add names, and its sizes.
- */
 public final class PlayerOverrideRows {
     private static final String KEY = "scaleme.screen.player_override.";
 

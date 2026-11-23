@@ -39,13 +39,18 @@ public final class JsonListFile<T> {
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             return GSON.fromJson(reader, listType);
         } catch (IOException | JsonParseException e) {
-            ScaleMe.LOGGER.error("Couldn't read {}, keeping the file as {}.broken", what(), file.getFileName(), e);
-            try {
-                Files.move(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException moveError) {
-                ScaleMe.LOGGER.error("Couldn't move the broken {} file", what(), moveError);
-            }
+            keepBroken(file, what(), e);
             return null;
+        }
+    }
+
+    // Keeps an unreadable file as .broken, so the next save doesn't overwrite what the player may want back.
+    static void keepBroken(Path file, String what, Exception error) {
+        ScaleMe.LOGGER.error("Couldn't read {}, keeping the file as {}.broken", what, file.getFileName(), error);
+        try {
+            Files.move(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException moveError) {
+            ScaleMe.LOGGER.error("Couldn't move the broken {} file", what, moveError);
         }
     }
 

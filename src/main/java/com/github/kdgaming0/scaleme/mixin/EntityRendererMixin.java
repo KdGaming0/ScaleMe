@@ -25,7 +25,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 //?} else {
 /*import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
-import com.github.kdgaming0.scaleme.duck.StandLayoutHolder;
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -130,7 +129,8 @@ public abstract class EntityRendererMixin {
         }
 
         poseStack.pushPose();
-        if (otherScale != 1.0F && !ScaleMeConfig.moveNameTagWithScale) poseStack.translate(0.0D, a.y * (1.0D / otherScale - 1.0D), 0.0D);
+        if (otherScale != 1.0F && !ScaleMeConfig.moveNameTagWithScale)
+            poseStack.translate(0.0D, a.y * (1.0D / otherScale - 1.0D), 0.0D);
         poseStack.translate(a.x, a.y, a.z);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(-a.x, -a.y, -a.z);
@@ -178,7 +178,7 @@ public abstract class EntityRendererMixin {
         double yOffset = NameTagScales.nameTagYOffset(entity);
 
         if (entity instanceof ArmorStand stand) {
-            StandLayoutHolder.Layout layout = ArmorStandNameTags.resolve(stand);
+            ArmorStandNameTags.Layout layout = ArmorStandNameTags.resolve(stand);
             if (layout != null) {
                 tagScale = layout.tagScale;
                 yOffset = layout.tagYOffset;

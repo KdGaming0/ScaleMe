@@ -73,14 +73,12 @@ public final class SwingTiming {
         return hand == startedHand && durationTicks == startedTicks ? startedExact : 0.0F;
     }
 
-    // The game counts whole ticks, so stretch progress back to the exact duration the swing started with.
     public static float retime(InteractionHand hand, int durationTicks, float progress) {
         float exactDuration = startedExactDuration(hand, durationTicks);
         if (exactDuration <= 0.0F) return progress;
         return Math.min(progress * durationTicks / exactDuration, 1.0F);
     }
 
-    // The duration of the swing the game counts in, as remembered by durationTicks.
     //? if <26.3 {
     /*public static int startedTicks() {
         return startedTicks;
