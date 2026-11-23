@@ -1,6 +1,5 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.preview.PreviewViewport;
@@ -26,4 +25,3 @@ public abstract class WindowMixin {
         return PreviewViewport.drawingHud() ? PreviewViewport.height() : height;
     }
 }
-//?}

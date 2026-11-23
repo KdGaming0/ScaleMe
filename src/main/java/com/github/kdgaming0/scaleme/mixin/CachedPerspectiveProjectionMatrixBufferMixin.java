@@ -1,7 +1,7 @@
+/*!stonecutter-disabled
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=1.21.10 <26.1 {
-/*import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -44,4 +44,4 @@ public abstract class CachedPerspectiveProjectionMatrixBufferMixin {
         return PreviewViewport.active() && PreviewViewport.isHandProjection(this) ? PreviewViewport.fitHands(perspective) : perspective;
     }
 }
-*///?}
+*/

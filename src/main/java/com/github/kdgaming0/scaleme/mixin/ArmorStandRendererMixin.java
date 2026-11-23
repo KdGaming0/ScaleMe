@@ -2,7 +2,6 @@
 
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
@@ -33,4 +32,3 @@ public abstract class ArmorStandRendererMixin {
         }
     }
 }
-//?}

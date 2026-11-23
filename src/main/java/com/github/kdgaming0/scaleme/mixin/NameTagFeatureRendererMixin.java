@@ -1,7 +1,7 @@
+/*!stonecutter-disabled
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=1.21.10 <26.3 {
-/*import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.NameTagStyle;
 import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
@@ -41,11 +41,11 @@ public abstract class NameTagFeatureRendererMixin {
     @Unique
     private static final String RENDER = "renderTranslucent";
     //?} else {
-    /^¹@Unique
+    /^@Unique
     private static final String DRAW = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)V";
     @Unique
     private static final String RENDER = "render";
-    ¹^///?}
+    ^///?}
 
     // The see-through copies are drawn first. With Through Walls off they are drawn like the sneaking tag, so walls hide them.
     @CompatHook(HookFeatures.NAME_TAGS_THROUGH_WALLS)
@@ -66,4 +66,4 @@ public abstract class NameTagFeatureRendererMixin {
     }
     ^///?}
 }
-*///?}
+*/

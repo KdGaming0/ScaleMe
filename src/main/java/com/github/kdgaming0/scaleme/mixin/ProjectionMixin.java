@@ -1,6 +1,5 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=26.1 {
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.preview.PreviewViewport;
@@ -47,4 +46,3 @@ public abstract class ProjectionMixin {
         return PreviewViewport.fitView(original.call(matrix, fovy, aspect * PreviewViewport.widthFraction(), zNear, zFar, zZeroToOne));
     }
 }
-//?}

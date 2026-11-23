@@ -14,17 +14,21 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_17
 }
 
-val excludedMixins = buildList {
-    if (sc.current.parsed < "1.21.2") addAll(listOf("ArmedEntityRenderStateMixin", "ArmorStandRendererMixin", "EntityRenderStateMixin"))
-    if (sc.current.parsed < "26.1") add("ProjectionMixin")
-    if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1") add("CachedPerspectiveProjectionMatrixBufferMixin")
-    if (sc.current.parsed < "1.21.10") addAll(listOf("GuiGraphicsExtractorMixin", "PreviewHudMixin", "WindowMixin"))
-    if (sc.current.parsed < "26.3") add("ItemActivationMixin")
+// Mixins whose target exists only in some versions, and whether this version drops them. A dropped mixin's file is
+// commented out and left out of the build, and processResources removes it from scaleme.mixins.json.
+val versionedMixins: Map<String, Boolean> = buildMap {
+    for (name in listOf("ArmedEntityRenderStateMixin", "ArmorStandRendererMixin", "EntityRenderStateMixin")) put(name, sc.current.parsed < "1.21.2")
+    put("ProjectionMixin", sc.current.parsed < "26.1")
+    put("CachedPerspectiveProjectionMatrixBufferMixin", sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1")
+    for (name in listOf("GuiGraphicsExtractorMixin", "PreviewHudMixin", "WindowMixin")) put(name, sc.current.parsed < "1.21.10")
+    put("ItemActivationMixin", sc.current.parsed < "26.3")
     // Name tag style hooks, one class per drawing path
-    if (sc.current.parsed < "26.2") add("SubmitNodeCollectionMixin")
-    if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.3") add("NameTagFeatureRendererMixin")
-    if (sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.2") add("NameTagStorageMixin")
+    put("SubmitNodeCollectionMixin", sc.current.parsed < "26.2")
+    put("NameTagFeatureRendererMixin", sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.3")
+    put("NameTagStorageMixin", sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.2")
 }
+val excludedMixins = versionedMixins.filterValues { it }.keys
+versionedMixins.forEach { (name, dropped) -> sc.files.disable(dropped, "com/github/kdgaming0/scaleme/mixin/$name.java") }
 
 // This can be used for publishing on Modrinth and Curseforge
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")

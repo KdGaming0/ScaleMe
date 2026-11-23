@@ -24,10 +24,9 @@ import net.minecraft.world.item.ItemStack;
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
     //? if >=1.21.2 {
-    // The descriptor lost its ItemStack before 1.21.11, so the method is named alone. The name is split so the
-    // submitArmWithItem replacement meant for ItemInHandRenderer doesn't rename it: this layer kept it.
+    // The descriptor lost its ItemStack before 1.21.11, so the method is named alone.
     @Inject(
-            method = "submit" + "ArmWithItem",
+            method = "submitArmWithItem",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V")
     )
     private void scaleme$scaleHeldItem(CallbackInfo ci, @Local(argsOnly = true) ArmedEntityRenderState state,
@@ -37,7 +36,7 @@ public abstract class ItemInHandLayerMixin {
     }
     //?} else {
     /*@Inject(
-            method = "render" + "ArmWithItem",
+            method = "renderArmWithItem",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V")
     )
     private void scaleme$scaleHeldItem(CallbackInfo ci, @Local(argsOnly = true) LivingEntity entity, @Local(argsOnly = true) ItemStack stack,

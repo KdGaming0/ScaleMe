@@ -1,7 +1,6 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 // ArmedEntityRenderState was added in 1.21.2.
-//? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.ScaleGates;
@@ -27,4 +26,3 @@ public abstract class ArmedEntityRenderStateMixin {
                     EntityScales.heldItemScale(entity, 1, entity.getItemHeldByArm(HumanoidArm.LEFT)));
     }
 }
-//?}

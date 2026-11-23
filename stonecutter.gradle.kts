@@ -1,5 +1,4 @@
 plugins {
-    id("dev.kikugie.stonecutter")
     id("me.modmuss50.mod-publish-plugin") version "2.2.+" apply false
 }
 
@@ -15,15 +14,17 @@ stonecutter parameters {
                 "Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
                 "Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V"
             )
+            include("**/mixin/AvatarRendererMixin.java", "**/mixin/EntityRendererMixin.java")
         }
         string(current.parsed < "26.2") {
-            // In the hand mixins: ItemInHandRenderer's render methods became submit... in 26.2
+            // ItemInHandRenderer's render methods became submit... in 26.2. ItemInHandLayer kept its name, so only these files.
             replace("submitArmWithItem", "renderArmWithItem")
             replace("submitHandsWithItems", "renderHandsWithItems")
+            include("**/mixin/FirstPersonHandsAndItemsMixin.java", "**/mixin/FirstPersonHandsAndItemsRendererMixin.java")
         }
         regex(current.parsed < "26.1") {
             // GUI drawing was renamed render -> extract in 26.1. \b keeps GuiGraphicsExtractorMixin intact.
-            replace("\\bGuiGraphicsExtractor\\b" to "GuiGraphics", "\\bGuiGraphics\\b" to "GuiGraphicsExtractor")
+            replace("\\bGuiGraphicsExtractor\\b", "GuiGraphics", "\\bGuiGraphics\\b", "GuiGraphicsExtractor")
         }
         string(current.parsed < "26.1") {
             replace("void extractRenderState(", "void render(")
@@ -38,7 +39,7 @@ stonecutter parameters {
             replace("graphics.entity(", "graphics.submitEntityRenderState(")
         }
         regex(current.parsed < "1.21.11") {
-            replace("\\bIdentifier\\b" to "ResourceLocation", "\\bResourceLocation\\b" to "Identifier")
+            replace("\\bIdentifier\\b", "ResourceLocation", "\\bResourceLocation\\b", "Identifier")
         }
         string(current.parsed < "26.1") {
             // CameraRenderState moved into the .state.level package in 26.1

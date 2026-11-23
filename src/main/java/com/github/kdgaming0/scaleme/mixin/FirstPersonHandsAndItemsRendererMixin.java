@@ -313,14 +313,14 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V")
     )
     //?} else {
-    /^¹@WrapOperation(
+    /^@WrapOperation(
             method = "submitArmWithItem",
             at = {
                     @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 3),
                     @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 12)
             }
     )
-    ¹^///?}
+    ^///?}
     private void scaleme$swingMove(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
         original.call(poseStack, x * HandAnimations.swingMove(scaleme$drawnHand, Direction.Axis.X),
                 y * HandAnimations.swingMove(scaleme$drawnHand, Direction.Axis.Y),
@@ -336,14 +336,14 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
             )
     )
     //?} else {
-    /^¹@WrapOperation(
+    /^@WrapOperation(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmAttackTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V"
             )
     )
-    ¹^///?}
+    ^///?}
     private void scaleme$swingTurn(ItemInHandRenderer renderer, PoseStack poseStack, HumanoidArm arm, float attack, Operation<Void> original) {
         SwingShape.apply(poseStack, scaleme$drawnHand, arm, false, swingPose -> original.call(renderer, swingPose, arm, attack));
     }

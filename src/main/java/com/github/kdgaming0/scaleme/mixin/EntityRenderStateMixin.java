@@ -1,7 +1,6 @@
 package com.github.kdgaming0.scaleme.mixin;
 
 // EntityRenderState was added in 1.21.2.
-//? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -99,4 +98,3 @@ public abstract class EntityRenderStateMixin implements RenderExtrasHolder {
         scaleme$swordBlocking = blocking;
     }
 }
-//?}

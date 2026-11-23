@@ -1,6 +1,5 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=26.3 {
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.ScreenOverlays;
@@ -17,4 +16,3 @@ public abstract class ItemActivationMixin {
         return ScreenOverlays.totemTicks();
     }
 }
-//?}

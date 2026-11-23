@@ -35,6 +35,7 @@ public final class TestScenes {
         // The live settings menu exists from 1.21.10.
         //? if >=1.21.10
         MenuScenes.add(s);
+
         // Hypixel code only exists on 1.21.9 and newer.
         //? if >=1.21.9
         ZoneScenes.add(s);

@@ -1,6 +1,5 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-//? if >=26.2 {
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.NameTagStyle;
@@ -88,4 +87,3 @@ public abstract class SubmitNodeCollectionMixin {
     }
     *///?}
 }
-//?}
