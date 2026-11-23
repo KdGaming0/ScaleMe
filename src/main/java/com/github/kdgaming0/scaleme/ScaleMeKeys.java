@@ -9,10 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-//? if >=26.1 {
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-//?} else
-//import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import java.util.List;
+
 //? if >=1.21.9
 import net.minecraft.resources.Identifier;
 //? if >=1.21.10 {
@@ -22,8 +20,12 @@ import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
 
 // Optional keys, all unbound by default.
 public final class ScaleMeKeys {
+    // NeoForge registers key categories through its event instead.
     //? if >=1.21.9 {
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ScaleMe.MOD_ID, "main"));
+    //? if neoforge {
+    /*public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(ScaleMe.MOD_ID, "main"));
+    *///?} else
+    public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ScaleMe.MOD_ID, "main"));
     //?} else
     //private static final String CATEGORY = "key.category.scaleme.main";
 
@@ -35,19 +37,18 @@ public final class ScaleMeKeys {
     private ScaleMeKeys() {
     }
 
-    public static void register() {
-        openMenu = register("open_menu");
-        toggleCustomHand = register("toggle_custom_hand");
-        toggleHidePlayers = register("toggle_hide_players");
+    /**
+     * Creates the keys, for the loader to register.
+     */
+    public static List<KeyMapping> create() {
+        openMenu = create("open_menu");
+        toggleCustomHand = create("toggle_custom_hand");
+        toggleHidePlayers = create("toggle_hide_players");
+        return List.of(openMenu, toggleCustomHand, toggleHidePlayers);
     }
 
-    private static KeyMapping register(String name) {
-        KeyMapping mapping = new KeyMapping("key.scaleme." + name, InputConstants.UNKNOWN.getValue(), CATEGORY);
-        // Fabric renamed KeyBindingHelper to KeyMappingHelper in 26.1.
-        //? if >=26.1 {
-        return KeyMappingHelper.registerKeyMapping(mapping);
-        //?} else
-        //return KeyBindingHelper.registerKeyBinding(mapping);
+    private static KeyMapping create(String name) {
+        return new KeyMapping("key.scaleme." + name, InputConstants.UNKNOWN.getValue(), CATEGORY);
     }
 
     public static void tick(Minecraft client) {

@@ -63,6 +63,10 @@ public abstract class CameraMixin {
     //? if >=26.1 {
     @ModifyArg(
             method = "calculateHudFov(F)F",
+            // NeoForge 26.1 calls its own overload with a flag for the FOV setting.
+            //? if neoforge && <26.2 {
+            /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;modifyFovBasedOnDeathOrFluid(FFZ)F"),
+            *///?} else
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;modifyFovBasedOnDeathOrFluid(FF)F"),
             index = 1
     )

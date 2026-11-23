@@ -3,11 +3,11 @@ package com.github.kdgaming0.scaleme.config;
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.config.override.OverrideList;
 import com.github.kdgaming0.scaleme.config.override.OverrideLists;
+import com.github.kdgaming0.scaleme.platform.Platform;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.midnightdust.lib.config.MidnightConfig;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Mth;
 
 import java.io.IOException;
@@ -19,7 +19,7 @@ import java.nio.file.StandardCopyOption;
  * Creates Scale Me's config directory at {@code config/scaleme/} and carries 3.x configs {@code config/scaleme.json} over to 4.0's
  */
 public final class ConfigFiles {
-    private static final Path CONFIG = FabricLoader.getInstance().getConfigDir();
+    private static final Path CONFIG = Platform.configDir();
     private static final Path DIR = CONFIG.resolve(ScaleMe.MOD_ID);
 
     private ConfigFiles() {

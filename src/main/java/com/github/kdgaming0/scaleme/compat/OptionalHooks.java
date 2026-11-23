@@ -1,6 +1,6 @@
 package com.github.kdgaming0.scaleme.compat;
 
-import net.fabricmc.loader.api.FabricLoader;
+import com.github.kdgaming0.scaleme.platform.Platform;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 import org.slf4j.Logger;
@@ -126,7 +126,7 @@ public final class OptionalHooks implements IMixinConfigPlugin {
                 OFF.add(hook[1]);
                 String target = targetClass.name.substring(targetClass.name.lastIndexOf('/') + 1);
                 // In development the likely cause for failure is a changed target, so log it as an error. In production, the player can't fix it, so log it as a warning.
-                if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
+                if (Platform.isDevelopment()) {
                     LOGGER.error("Scale Me: optional hook {} found nothing to hook in {}; check its target ('{}').", hook[0], target, hook[1]);
                 } else {
                     LOGGER.warn("Scale Me turned off '{}' because another installed mod changes the same part of the game ({}) in a way Scale Me can't work alongside. This prevents a crash. The rest of Scale Me still works.", hook[1], target);

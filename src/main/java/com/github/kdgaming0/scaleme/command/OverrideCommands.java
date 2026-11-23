@@ -7,7 +7,6 @@ import com.github.kdgaming0.scaleme.config.override.OverrideLists;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -16,13 +15,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
 
-//? if >=26.1 {
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
-//?} else {
-/*import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
-*///?}
+import static com.github.kdgaming0.scaleme.command.ScaleMeCommands.argument;
+import static com.github.kdgaming0.scaleme.command.ScaleMeCommands.error;
+import static com.github.kdgaming0.scaleme.command.ScaleMeCommands.feedback;
+import static com.github.kdgaming0.scaleme.command.ScaleMeCommands.literal;
 
 /**
  * /scaleme override <items|entities|players> list|toggle|clear: the override lists without the live menu, which
@@ -39,13 +35,13 @@ final class OverrideCommands {
     private OverrideCommands() {
     }
 
-    static LiteralArgumentBuilder<FabricClientCommandSource> build() {
-        LiteralArgumentBuilder<FabricClientCommandSource> override = literal("override");
+    static LiteralArgumentBuilder<Object> build() {
+        LiteralArgumentBuilder<Object> override = literal("override");
         for (OverrideList<?, ?> kind : OverrideLists.ALL) override.then(kind(kind));
         return override;
     }
 
-    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> LiteralArgumentBuilder<FabricClientCommandSource> kind(
+    private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> LiteralArgumentBuilder<Object> kind(
             OverrideList<T, E> kind) {
         return literal(SharePart.of(kind).id)
                 .then(literal("list").executes(context -> list(context, kind)))
@@ -63,14 +59,14 @@ final class OverrideCommands {
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int list(
-            CommandContext<FabricClientCommandSource> context, OverrideList<T, E> kind) {
+            CommandContext<Object> context, OverrideList<T, E> kind) {
         List<T> overrides = kind.all();
         Component title = SharePart.of(kind).title();
         if (overrides.isEmpty()) {
-            context.getSource().sendFeedback(Component.translatable(KEY + "empty", title).withStyle(ChatFormatting.GRAY));
+            feedback(Component.translatable(KEY + "empty", title).withStyle(ChatFormatting.GRAY));
             return 1;
         }
-        context.getSource().sendFeedback(Component.translatable(KEY + "list", title));
+        feedback(Component.translatable(KEY + "list", title));
         for (int i = 0; i < overrides.size(); i++) {
             T override = overrides.get(i);
             MutableComponent line = Component.literal((i + 1) + ". ").withStyle(ChatFormatting.GRAY)
@@ -78,23 +74,23 @@ final class OverrideCommands {
                     .append(" ")
                     .append(state(override.enabled()))
                     .append(Component.literal(" " + entries(override)).withStyle(ChatFormatting.GRAY));
-            context.getSource().sendFeedback(line);
+            feedback(line);
         }
         return 1;
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int toggle(
-            CommandContext<FabricClientCommandSource> context, OverrideList<T, E> kind) {
+            CommandContext<Object> context, OverrideList<T, E> kind) {
         String typed = StringArgumentType.getString(context, NAME).trim();
         T override = find(kind.all(), typed);
         if (override == null) {
-            context.getSource().sendError(Component.translatable(KEY + "unknown", typed, SharePart.of(kind).title()));
+            error(Component.translatable(KEY + "unknown", typed, SharePart.of(kind).title()));
             return 0;
         }
         override.setEnabled(!override.enabled());
         kind.changed();
         kind.save();
-        context.getSource().sendFeedback(Component.translatable(KEY + "toggled", displayName(override), state(override.enabled()))
+        feedback(Component.translatable(KEY + "toggled", displayName(override), state(override.enabled()))
                 .withStyle(ChatFormatting.GRAY));
         return 1;
     }
@@ -113,25 +109,25 @@ final class OverrideCommands {
     }
 
     private static <T extends OverrideList.Listed<E>, E extends OverrideEntry> int clear(
-            CommandContext<FabricClientCommandSource> context, OverrideList<T, E> kind) {
+            CommandContext<Object> context, OverrideList<T, E> kind) {
         Component title = SharePart.of(kind).title();
         int count = kind.all().size();
         if (count == 0) {
-            context.getSource().sendFeedback(Component.translatable(KEY + "empty", title).withStyle(ChatFormatting.GRAY));
+            feedback(Component.translatable(KEY + "empty", title).withStyle(ChatFormatting.GRAY));
             return 1;
         }
         long now = System.currentTimeMillis();
         if (pendingClear != kind || now > pendingClearUntil) {
             pendingClear = kind;
             pendingClearUntil = now + CONFIRM_MILLIS;
-            context.getSource().sendFeedback(Component.translatable(KEY + "clear.confirm", count, title).withStyle(ChatFormatting.YELLOW));
+            feedback(Component.translatable(KEY + "clear.confirm", count, title).withStyle(ChatFormatting.YELLOW));
             return 1;
         }
         pendingClear = null;
         kind.all().clear();
         kind.changed();
         kind.save();
-        context.getSource().sendFeedback(Component.translatable(KEY + "cleared", count, title).withStyle(ChatFormatting.GRAY));
+        feedback(Component.translatable(KEY + "cleared", count, title).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 

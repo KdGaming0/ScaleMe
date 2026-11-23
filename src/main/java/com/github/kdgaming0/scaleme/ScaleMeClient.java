@@ -1,40 +1,40 @@
 package com.github.kdgaming0.scaleme;
 
-import com.github.kdgaming0.scaleme.command.ScaleMeCommands;
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import eu.midnightdust.lib.config.MidnightConfig;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 
-//? if >=1.21.9
-import com.github.kdgaming0.scaleme.util.HypixelLocation;
-//? if >=1.21.10
-import com.github.kdgaming0.scaleme.gui.ClassicMenuLink;
+// The client's startup and events. Each loader's entrypoint in platform/ registers the keys and commands and calls these.
+public final class ScaleMeClient {
+    private ScaleMeClient() {
+    }
 
-public class ScaleMeClient implements ClientModInitializer {
-    @Override
-    public void onInitializeClient() {
+    public static void init() {
         OptionalHooks.checkFinished();
-        ScaleMeCommands.register();
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> showFirstJoinNotice(client));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ThirdPersonCamera.resetZoom());
-        ClientTickEvents.START_CLIENT_TICK.register(client -> HandOverrides.mainChanged());
-        ScaleMeKeys.register();
-        ClientTickEvents.END_CLIENT_TICK.register(ScaleMeKeys::tick);
-        //? if >=1.21.9
-        HypixelLocation.register();
-        //? if >=1.21.10
-        ClassicMenuLink.register();
+    }
+
+    public static void onJoin(Minecraft client) {
+        showFirstJoinNotice(client);
+    }
+
+    public static void onDisconnect() {
+        ThirdPersonCamera.resetZoom();
+    }
+
+    public static void onStartTick(Minecraft client) {
+        HandOverrides.mainChanged();
+    }
+
+    public static void onEndTick(Minecraft client) {
+        ScaleMeKeys.tick(client);
     }
 
     private static void showFirstJoinNotice(Minecraft client) {

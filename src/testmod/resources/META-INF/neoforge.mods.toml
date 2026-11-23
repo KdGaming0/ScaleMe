@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GNU General Public License v3.0"
+
+[[mods]]
+modId = "scaleme_testmod"
+version = "1.0.0"
+displayName = "ScaleMe Test Instance"
+description = "Dev-only test world for ScaleMe. Never shipped."
+
+[[dependencies.scaleme_testmod]]
+modId = "scaleme"
+type = "required"
+versionRange = "[0,)"
+side = "CLIENT"

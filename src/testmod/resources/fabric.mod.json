@@ -7,7 +7,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.github.kdgaming0.scaleme.testmod.ScaleMeTestMod"
+      "com.github.kdgaming0.scaleme.testmod.platform.fabric.TestModFabric"
     ]
   },
   "depends": {

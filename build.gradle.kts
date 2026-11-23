@@ -14,21 +14,14 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_17
 }
 
-// Mixins whose target exists only in some versions, and whether this version drops them. A dropped mixin's file is
-// commented out and left out of the build, and processResources removes it from scaleme.mixins.json.
-val versionedMixins: Map<String, Boolean> = buildMap {
-    for (name in listOf("ArmedEntityRenderStateMixin", "ArmorStandRendererMixin", "EntityRenderStateMixin")) put(name, sc.current.parsed < "1.21.2")
-    put("ProjectionMixin", sc.current.parsed < "26.1")
-    put("CachedPerspectiveProjectionMatrixBufferMixin", sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.1")
-    for (name in listOf("GuiGraphicsExtractorMixin", "PreviewHudMixin", "WindowMixin")) put(name, sc.current.parsed < "1.21.10")
-    put("ItemActivationMixin", sc.current.parsed < "26.3")
-    // Name tag style hooks, one class per drawing path
-    put("SubmitNodeCollectionMixin", sc.current.parsed < "26.2")
-    put("NameTagFeatureRendererMixin", sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.3")
-    put("NameTagStorageMixin", sc.current.parsed < "1.21.10" || sc.current.parsed >= "26.2")
-}
+// Mixins that exist only in some versions, from the [mixins] table in stonecutter.properties.toml
+val versionedMixins: Map<String, Boolean> = sc.properties.raw("mixins").asMap()
+    .map { (name, keptIn) -> name to !sc.eval(sc.current.version, keptIn.toString()) }.toMap()
 val excludedMixins = versionedMixins.filterValues { it }.keys
 versionedMixins.forEach { (name, dropped) -> sc.files.disable(dropped, "com/github/kdgaming0/scaleme/mixin/$name.java") }
+// The NeoForge side of the loader layer, built by neoforge.gradle.kts
+sc.files.disable(true, "com/github/kdgaming0/scaleme/platform/neoforge/")
+sc.files.disable(true, "com/github/kdgaming0/scaleme/testmod/platform/neoforge/")
 
 // This can be used for publishing on Modrinth and Curseforge
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
@@ -140,7 +133,7 @@ loom {
             source(testmod)
             configName = "Test World"
             findProperty("smoke")?.let { vmArg("-Dscaleme.test.smoke=true") }
-            findProperty("group")?.let { vmArg("-Dscaleme.test.group=$it") }
+            providers.gradleProperty("group").orNull?.let { vmArg("-Dscaleme.test.group=$it") }
             findProperty("scene")?.let { vmArg("-Dscaleme.test.scene=$it") }
             // A large window, so the test panel and chat don't overlap. -Pwindow=1280x720 picks another size.
             val (width, height) = (findProperty("window")?.toString() ?: "1920x1080").split("x")
@@ -169,6 +162,8 @@ java {
 
 tasks {
     processResources {
+        exclude("META-INF/neoforge.mods.toml")
+
         fun MutableMap<String, String>.register(key: String, property: String) {
             val value: String = sc.properties[property]
             inputs.property(key, value)
@@ -214,6 +209,8 @@ tasks {
             rename { fileName -> "${fileName}_${project.property("mod.id")}" }
         }
     }
+
+    named<ProcessResources>("processTestmodResources") { exclude("META-INF/neoforge.mods.toml") }
 
     named("build") { dependsOn(testmod.classesTaskName) }
 

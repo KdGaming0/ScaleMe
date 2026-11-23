@@ -7,15 +7,15 @@ import com.github.kdgaming0.scaleme.preset.HandPresets;
 import com.github.kdgaming0.scaleme.preset.UserHandPreset;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.Screens;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import eu.midnightdust.lib.config.MidnightConfig;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -28,14 +28,9 @@ import java.util.function.Supplier;
 
 //? if >=1.21.10
 import com.github.kdgaming0.scaleme.gui.ScaleMeScreen;
-//? if >=26.1 {
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
-//?} else {
-/*import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
-*///?}
 
+// The client commands. They never read the command source, so one tree serves every loader: it is built for Object
+// and handed to each loader's dispatcher.
 public final class ScaleMeCommands {
     public static final String HIDE_HYPIXEL_NOTICE = "/scaleme hidehypixelnotice";
     private static final String NAME = "name";
@@ -46,12 +41,13 @@ public final class ScaleMeCommands {
     private ScaleMeCommands() {
     }
 
-    public static void register() {
-        LiteralArgumentBuilder<FabricClientCommandSource> preset = literal("preset");
+    @SuppressWarnings("unchecked")
+    public static <S> LiteralArgumentBuilder<S> build() {
+        LiteralArgumentBuilder<Object> preset = literal("preset");
         for (HandPresets handPreset : HandPresets.values()) {
             preset.then(literal(handPreset.id()).executes(context -> applyPreset(context, handPreset)));
         }
-        SuggestionProvider<FabricClientCommandSource> ownNames = (context, builder) -> {
+        SuggestionProvider<Object> ownNames = (context, builder) -> {
             for (UserHandPreset own : UserHandPresets.all()) builder.suggest(own.name);
             return builder.buildFuture();
         };
@@ -62,44 +58,58 @@ public final class ScaleMeCommands {
         preset.then(literal("delete").then(argument(NAME, StringArgumentType.greedyString()).suggests(ownNames)
                 .executes(ScaleMeCommands::deletePreset)));
 
-        LiteralArgumentBuilder<FabricClientCommandSource> share = literal("share").executes(context -> share(context, ""));
+        LiteralArgumentBuilder<Object> share = literal("share").executes(context -> share(context, ""));
         share.then(argument(PARTS, StringArgumentType.greedyString()).suggests(ScaleMeCommands::suggestParts)
                 .executes(context -> share(context, StringArgumentType.getString(context, PARTS))));
 
-        //noinspection unused
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-                literal("scaleme")
-                        .executes(ScaleMeCommands::openMenu)
-                        .then(literal("help").executes(ScaleMeCommands::help))
-                        .then(literal("config").executes(ScaleMeCommands::openConfig))
-                        .then(preset)
-                        .then(share)
-                        .then(literal("paste").executes(ScaleMeCommands::importCode))
-                        .then(literal("import").executes(ScaleMeCommands::importCode))
-                        .then(literal(UNDO).executes(ScaleMeCommands::undo))
-                        .then(OverrideCommands.build())
-                        //? if >=1.21.9
-                        .then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice))
-        ));
+        LiteralArgumentBuilder<Object> root = literal("scaleme")
+                .executes(ScaleMeCommands::openMenu)
+                .then(literal("help").executes(ScaleMeCommands::help))
+                .then(literal("config").executes(ScaleMeCommands::openConfig))
+                .then(preset)
+                .then(share)
+                .then(literal("paste").executes(ScaleMeCommands::importCode))
+                .then(literal("import").executes(ScaleMeCommands::importCode))
+                .then(literal(UNDO).executes(ScaleMeCommands::undo))
+                .then(OverrideCommands.build());
+        //? if >=1.21.9
+        root.then(literal("hidehypixelnotice").executes(ScaleMeCommands::hideHypixelNotice));
+        return (LiteralArgumentBuilder<S>) (LiteralArgumentBuilder<?>) root;
     }
 
-    private static int help(CommandContext<FabricClientCommandSource> context) {
-        context.getSource().sendFeedback(Component.translatable("scaleme.help.title"));
+    static LiteralArgumentBuilder<Object> literal(String name) {
+        return LiteralArgumentBuilder.literal(name);
+    }
+
+    static <T> RequiredArgumentBuilder<Object, T> argument(String name, ArgumentType<T> type) {
+        return RequiredArgumentBuilder.argument(name, type);
+    }
+
+    static void feedback(Component message) {
+        Screens.chat(message);
+    }
+
+    static void error(Component message) {
+        feedback(Component.empty().append(message).withStyle(ChatFormatting.RED));
+    }
+
+    private static int help(CommandContext<Object> context) {
+        feedback(Component.translatable("scaleme.help.title"));
         for (String line : List.of("menu", "config", "preset", "preset_own", "share", "paste", "undo", "override")) {
-            context.getSource().sendFeedback(Component.translatable("scaleme.help." + line).withStyle(ChatFormatting.GRAY));
+            feedback(Component.translatable("scaleme.help." + line).withStyle(ChatFormatting.GRAY));
         }
         return 1;
     }
 
     // Version 1.20.1 and 1.21.1 don't have the custom screen.
-    private static int openMenu(CommandContext<FabricClientCommandSource> context) {
+    private static int openMenu(CommandContext<Object> context) {
         //? if >=1.21.10 {
         return openScreen(ScaleMeScreen::new);
         //?} else
         //return openConfig(context);
     }
 
-    private static int openConfig(CommandContext<FabricClientCommandSource> context) {
+    private static int openConfig(CommandContext<Object> context) {
         return openScreen(() -> MidnightConfig.getScreen(null, ScaleMe.MOD_ID));
     }
 
@@ -113,46 +123,46 @@ public final class ScaleMeCommands {
         return 1;
     }
 
-    private static int applyPreset(CommandContext<FabricClientCommandSource> context, HandPreset preset) {
+    private static int applyPreset(CommandContext<Object> context, HandPreset preset) {
         preset.applyToMain();
         ScaleMeConfig.write(ScaleMe.MOD_ID);
-        context.getSource().sendFeedback(Component.translatable("scaleme.preset.applied", preset.label())
+        feedback(Component.translatable("scaleme.preset.applied", preset.label())
                 .withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static int savePreset(CommandContext<FabricClientCommandSource> context) {
+    private static int savePreset(CommandContext<Object> context) {
         String name = UserHandPreset.cleanName(StringArgumentType.getString(context, NAME));
         if (name.isEmpty()) return 0;
         boolean replaced = UserHandPresets.put(UserHandPreset.of(name, new HandSettings().loadFromConfig()));
-        context.getSource().sendFeedback(Component.translatable(replaced ? "scaleme.preset.replaced" : "scaleme.preset.saved", name)
+        feedback(Component.translatable(replaced ? "scaleme.preset.replaced" : "scaleme.preset.saved", name)
                 .withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static int loadPreset(CommandContext<FabricClientCommandSource> context) {
+    private static int loadPreset(CommandContext<Object> context) {
         UserHandPreset preset = ownPreset(context);
         return preset == null ? 0 : applyPreset(context, preset);
     }
 
-    private static int deletePreset(CommandContext<FabricClientCommandSource> context) {
+    private static int deletePreset(CommandContext<Object> context) {
         UserHandPreset preset = ownPreset(context);
         if (preset == null) return 0;
         UserHandPresets.delete(preset);
-        context.getSource().sendFeedback(Component.translatable("scaleme.preset.deleted", preset.name)
+        feedback(Component.translatable("scaleme.preset.deleted", preset.name)
                 .withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static UserHandPreset ownPreset(CommandContext<FabricClientCommandSource> context) {
+    private static UserHandPreset ownPreset(CommandContext<Object> context) {
         String name = StringArgumentType.getString(context, NAME);
         UserHandPreset preset = UserHandPresets.find(name);
         if (preset == null)
-            context.getSource().sendError(Component.translatable("scaleme.preset.unknown", name.trim()));
+            error(Component.translatable("scaleme.preset.unknown", name.trim()));
         return preset;
     }
 
-    private static int share(CommandContext<FabricClientCommandSource> context, String input) {
+    private static int share(CommandContext<Object> context, String input) {
         Set<SharePart> parts = EnumSet.noneOf(SharePart.class);
         String name = "";
         String[] words = input.trim().isEmpty() ? new String[0] : input.trim().split("\\s+");
@@ -163,24 +173,24 @@ public final class ScaleMeCommands {
             }
             SharePart part = SharePart.byId(words[i].toLowerCase(Locale.ROOT));
             if (part == null) {
-                context.getSource().sendError(Component.translatable("scaleme.share.unknown_part", words[i], partIds()));
+                error(Component.translatable("scaleme.share.unknown_part", words[i], partIds()));
                 return 0;
             }
             parts.add(part);
         }
         parts = SharePart.withContent(parts.isEmpty() ? SharePart.defaultSelection() : parts);
         if (parts.isEmpty()) {
-            context.getSource().sendError(Component.translatable("scaleme.share.nothing"));
+            error(Component.translatable("scaleme.share.nothing"));
             return 0;
         }
         Minecraft.getInstance().keyboardHandler.setClipboard(ShareCode.encode(name, parts));
-        context.getSource().sendFeedback(Component.translatable("scaleme.share.copied", SharePart.titles(parts))
+        feedback(Component.translatable("scaleme.share.copied", SharePart.titles(parts))
                 .withStyle(ChatFormatting.GREEN));
-        context.getSource().sendFeedback(Component.translatable("scaleme.share.copied.how").withStyle(ChatFormatting.GRAY));
+        feedback(Component.translatable("scaleme.share.copied.how").withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
-    private static CompletableFuture<Suggestions> suggestParts(CommandContext<FabricClientCommandSource> context, SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestParts(CommandContext<Object> context, SuggestionsBuilder builder) {
         String remaining = builder.getRemaining();
         int start = remaining.lastIndexOf(' ') + 1;
         List<String> typed = Arrays.asList(remaining.substring(0, start).trim().split("\\s+"));
@@ -200,12 +210,12 @@ public final class ScaleMeCommands {
         return ids.toString();
     }
 
-    private static int importCode(CommandContext<FabricClientCommandSource> context) {
+    private static int importCode(CommandContext<Object> context) {
         ShareCode.Contents contents;
         try {
             contents = ShareCode.read(Minecraft.getInstance().keyboardHandler.getClipboard());
         } catch (ShareCode.InvalidCodeException e) {
-            context.getSource().sendError(Component.translatable("scaleme.share.paste_failed", e.message()));
+            error(Component.translatable("scaleme.share.paste_failed", e.message()));
             return 0;
         }
         PasteBackup backup = new PasteBackup();
@@ -219,29 +229,29 @@ public final class ScaleMeCommands {
         if (dropped > 0) message.append(" ").append(Component.translatable("scaleme.share.dropped", dropped));
         message.append(" ").append(Component.translatable("scaleme.share.undo_link").withStyle(style ->
                 Screens.runCommand(style.withColor(ChatFormatting.AQUA), "/scaleme " + UNDO)));
-        context.getSource().sendFeedback(message);
+        feedback(message);
         return 1;
     }
 
-    private static int undo(CommandContext<FabricClientCommandSource> context) {
+    private static int undo(CommandContext<Object> context) {
         PasteBackup backup = PasteBackup.load();
         if (backup == null) {
-            context.getSource().sendError(Component.translatable("scaleme.share.nothing_to_undo"));
+            error(Component.translatable("scaleme.share.nothing_to_undo"));
             return 0;
         }
         Component parts = SharePart.titles(backup.parts());
         backup.restoreAll();
         ConfigFiles.saveAll();
         PasteBackup.delete();
-        context.getSource().sendFeedback(Component.translatable("scaleme.share.undone", parts).withStyle(ChatFormatting.GRAY));
+        feedback(Component.translatable("scaleme.share.undone", parts).withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
     //? if >=1.21.9 {
-    private static int hideHypixelNotice(CommandContext<FabricClientCommandSource> context) {
+    private static int hideHypixelNotice(CommandContext<Object> context) {
         ScaleMeConfig.showHypixelNotice = false;
         ScaleMeConfig.write(ScaleMe.MOD_ID);
-        context.getSource().sendFeedback(
+        feedback(
                 Component.translatable("scaleme.hypixel.hidden").withStyle(ChatFormatting.GRAY));
         return 1;
     }

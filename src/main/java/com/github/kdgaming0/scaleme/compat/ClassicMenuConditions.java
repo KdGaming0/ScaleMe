@@ -3,9 +3,9 @@ package com.github.kdgaming0.scaleme.compat;
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.compat.midnightlib.EntryInfoAccessor;
 import com.github.kdgaming0.scaleme.compat.midnightlib.MidnightConfigAccessor;
+import com.github.kdgaming0.scaleme.platform.Platform;
 import eu.midnightdust.lib.config.EntryInfo;
 import eu.midnightdust.lib.config.MidnightConfig.Condition;
-import net.fabricmc.loader.api.FabricLoader;
 import org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError;
 
 import java.util.List;
@@ -41,7 +41,7 @@ public final class ClassicMenuConditions {
 
     private static boolean isMet(EntryInfo info, Condition condition) {
         String requiredModId = condition.requiredModId();
-        if (!requiredModId.isEmpty() && !FabricLoader.getInstance().isModLoaded(requiredModId)) return false;
+        if (!requiredModId.isEmpty() && !Platform.isModLoaded(requiredModId)) return false;
 
         String option = condition.requiredOption();
         String key = option.contains(":") ? option : info.modid + ":" + option;

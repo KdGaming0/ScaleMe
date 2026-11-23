@@ -10,10 +10,10 @@ import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.util.LookedAt;
 import com.github.kdgaming0.scaleme.util.Screens;
 import net.minecraft.world.entity.EntityType;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import eu.midnightdust.lib.config.MidnightConfig;
 import eu.midnightdust.lib.config.MidnightConfigScreen;
@@ -39,21 +39,22 @@ final class TestMenu {
         Screens.open(MidnightConfig.getScreen(null, ScaleMe.MOD_ID));
     }
 
-    // From AFTER_INIT, because Fabric drops a screen's render hooks whenever the window re-initialises it.
-    static void onInit(Minecraft client, Screen screen) {
+    static void onInit(Screen screen) {
         if (screen instanceof MidnightConfigScreen classic && pendingClassicTab >= 0) {
             classic.tabManager.setCurrentTab(new ArrayList<>(classic.tabs.values()).get(pendingClassicTab), false);
             pendingClassicTab = -1;
         }
-        if (!(screen instanceof ScaleMeScreen) && !(screen instanceof MidnightConfigScreen)) return;
-        //? if >=26.1 {
-        ScreenEvents.afterExtract(screen).register((current, graphics, mouseX, mouseY, partialTick) -> {
-        //?} else
-        //ScreenEvents.afterRender(screen).register((current, graphics, mouseX, mouseY, partialTick) -> {
-            Font font = client.font;
-            String label = TestRunner.label();
-            graphics.text(font, label, current.width - font.width(label) - 6, current.height - font.lineHeight - 2, LABEL_COLOR, true);
-        });
+    }
+
+    static boolean hasLabel(Screen screen) {
+        return screen instanceof ScaleMeScreen || screen instanceof MidnightConfigScreen;
+    }
+
+    // Drawn by each loader after the screen itself.
+    static void drawLabel(Minecraft client, Screen screen, GuiGraphicsExtractor graphics) {
+        Font font = client.font;
+        String label = TestRunner.label();
+        graphics.text(font, label, screen.width - font.width(label) - 6, screen.height - font.lineHeight - 2, LABEL_COLOR, true);
     }
 
     // Closes without saving, so a scene never writes the config file. The menu remembers its panel side and lineup

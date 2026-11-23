@@ -123,7 +123,12 @@ public abstract class ScreenEffectRendererMixin {
                 overlay.uOffset(), overlay.vOffset());
     }
     //?} else {
-    /*//? if >=26.2 {
+    /*// NeoForge draws the water in its own submitFluid (renderFluid before 26.2), which modded fluids share.
+    //? if neoforge && >=26.2 {
+    /^@ModifyExpressionValue(method = "submitFluid", at = @At(value = "CONSTANT", args = "floatValue=0.1F"), require = 0)
+    ^///?} elif neoforge {
+    /^@ModifyExpressionValue(method = "renderFluid", at = @At(value = "CONSTANT", args = "floatValue=0.1F"), require = 0)
+    ^///?} elif >=26.2 {
     @ModifyExpressionValue(method = "submitWater", at = @At(value = "CONSTANT", args = "floatValue=0.1F"), require = 0)
     //?} else
     //@ModifyExpressionValue(method = "renderWater", at = @At(value = "CONSTANT", args = "floatValue=0.1F"), require = 0)

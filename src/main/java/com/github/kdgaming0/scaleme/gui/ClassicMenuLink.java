@@ -3,17 +3,19 @@ package com.github.kdgaming0.scaleme.gui;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.Screens;
 import eu.midnightdust.lib.config.MidnightConfigScreen;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class ClassicMenuLink {
     private static final Component TEXT = Component.translatable("scaleme.classic.live_menu");
@@ -27,26 +29,27 @@ public final class ClassicMenuLink {
     private ClassicMenuLink() {
     }
 
-    public static void register() {
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof MidnightConfigScreen config && ScaleMe.MOD_ID.equals(config.modid))
-                addButton(client, config);
-        });
+    /**
+     * Called by each loader after a screen is set up, with the screen's widgets and a way to add one.
+     */
+    public static void afterInit(Minecraft client, Screen screen, List<? extends GuiEventListener> children,
+                                 Consumer<AbstractWidget> add) {
+        if (screen instanceof MidnightConfigScreen config && ScaleMe.MOD_ID.equals(config.modid))
+            addButton(client, config, children, add);
     }
 
-    private static void addButton(Minecraft client, MidnightConfigScreen screen) {
+    private static void addButton(Minecraft client, MidnightConfigScreen screen, List<? extends GuiEventListener> children,
+                                  Consumer<AbstractWidget> add) {
         // The live menu's preview needs your player, so it can't open from the title screen.
         boolean inWorld = client.level != null && client.player != null;
         Button button = Button.builder(TEXT, pressed -> open()).build();
         button.active = inWorld;
         button.setTooltip(Tooltip.create(inWorld ? TOOLTIP : NEEDS_WORLD));
 
-        //? if >=26.1 {
-        List<AbstractWidget> widgets = Screens.getWidgets(screen);
-        //?} else
-        //List<AbstractWidget> widgets = Screens.getButtons(screen);
         int footerY = screen.height - FOOTER_OFFSET;
-        List<AbstractWidget> footer = widgets.stream()
+        List<AbstractWidget> footer = children.stream()
+                .filter(AbstractWidget.class::isInstance)
+                .map(AbstractWidget.class::cast)
                 .filter(widget -> widget.getY() == footerY)
                 .sorted(Comparator.comparingInt(AbstractWidget::getX))
                 .toList();
@@ -58,7 +61,7 @@ public final class ClassicMenuLink {
         } else {
             place(button, screen.width - WIDTH - GAP, 2, WIDTH);
         }
-        widgets.add(button);
+        add.accept(button);
     }
 
     private static void place(AbstractWidget widget, int x, int y, int width) {
@@ -70,7 +73,7 @@ public final class ClassicMenuLink {
 
     private static void open() {
         ScaleMeConfig.saveMenuValues();
-        com.github.kdgaming0.scaleme.util.Screens.open(new ScaleMeScreen());
+        Screens.open(new ScaleMeScreen());
     }
 }
 //?}

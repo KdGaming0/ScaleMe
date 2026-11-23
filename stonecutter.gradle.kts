@@ -1,5 +1,6 @@
 plugins {
     id("me.modmuss50.mod-publish-plugin") version "2.2.+" apply false
+    id("net.neoforged.moddev") version "2.0.148" apply false
 }
 
 // Keep this in sync with `vcsVersion` in settings.gradle.kts
@@ -7,6 +8,9 @@ stonecutter active "26.3"
 
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {
+    // The loader, from the project name ("26.3-neoforge"), for `//? if neoforge` and `//? if fabric`
+    constants.match(if (current.project.endsWith("-neoforge")) "neoforge" else "fabric", "fabric", "neoforge")
+
     replacements {
         string(current.parsed >= "1.21") {
             // In AvatarRendererMixin and EntityRendererMixin: renderNameTag gained a float parameter in 1.21
@@ -55,7 +59,10 @@ stonecutter parameters {
     }
 }
 
-val releaseVersions = listOf("1.20.1", "1.21.1", "1.21.10", "1.21.11", "26.1", "26.2", "26.3")
+val releaseVersions = listOf(
+    "1.20.1", "1.21.1", "1.21.10", "1.21.11", "26.1", "26.2", "26.3",
+    "26.1-neoforge", "26.2-neoforge", "26.3-neoforge",
+)
 
 stonecutter tasks {
     order("publishMods")

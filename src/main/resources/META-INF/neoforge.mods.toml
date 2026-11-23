@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GNU General Public License v3.0"
+
+[[mods]]
+modId = "scaleme"
+version = "${version}"
+displayName = "${name}"
+authors = "Kd_Gaming1"
+description = "Client-side player/item model scaling mod for NeoForge."
+iconFile = "assets/scaleme/icon.png"
+
+[[mixins]]
+config = "scaleme.mixins.json"
+
+[[mixins]]
+config = "scaleme.midnightlib.mixins.json"
+
+[[dependencies.scaleme]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge},)"
+side = "CLIENT"
+
+[[dependencies.scaleme]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+side = "CLIENT"
+
+[[dependencies.scaleme]]
+modId = "midnightlib"
+type = "required"
+versionRange = "[${midnightlib},)"
+side = "CLIENT"
+
+[[dependencies.scaleme]]
+modId = "uilib"
+type = "required"
+versionRange = "[${uilib},)"
+side = "CLIENT"

@@ -1,5 +1,6 @@
 package com.github.kdgaming0.scaleme.testmod;
 
+import com.github.kdgaming0.scaleme.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +31,8 @@ import net.minecraft.world.entity.animal.pig.Pig;
 //?} else
 //import net.minecraft.world.entity.animal.Pig;
 
+import org.slf4j.LoggerFactory;
+
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Locale;
@@ -43,6 +46,10 @@ public final class StationBuilder {
     static final Set<String> FAKE_PLAYER_ITEMS = new LinkedHashSet<>();
 
     private static final String HIDDEN_TAG_TEAM = "scaleme_hidden_tag";
+    // Other players and NPCs come from Carpet's /player, which only exists on Fabric. Without it the stations are
+    // built without them, and the rest of each station still shows.
+    private static final boolean FAKE_PLAYERS = Platform.isModLoaded("carpet");
+    private static boolean warnedNoFakePlayers;
 
     private final MinecraftServer server;
     private final ServerLevel level;
@@ -56,18 +63,21 @@ public final class StationBuilder {
 
     // Needs a real account name: only those get the version 4 UUID that the mod treats as a player.
     public void otherPlayer(String accountName, double dx) {
+        if (!fakePlayersAvailable()) return;
         REAL_PLAYERS.add(accountName);
         fakePlayer(accountName, dx);
     }
 
     // Needs a name with no real account: Carpet then gives it an offline UUID, which the mod treats as an NPC.
     public void npc(String unusedName, double dx) {
+        if (!fakePlayersAvailable()) return;
         NPCS.add(unusedName);
         fakePlayer(unusedName, dx);
     }
 
     // An NPC labelled the way Hypixel does it: its own tag is hidden, so stands above it carry every visible line.
     public void labelledNpc(String unusedName, double dx) {
+        if (!fakePlayersAvailable()) return;
         npc(unusedName, dx);
         TestWorld.command(server, "team add " + HIDDEN_TAG_TEAM);
         TestWorld.command(server, "team modify " + HIDDEN_TAG_TEAM + " nametagVisibility never");
@@ -79,6 +89,7 @@ public final class StationBuilder {
     // Item ids such as "iron_sword" for a fake player's hands. A fake player joins a moment after its spawn command, so
     // the items are given at every scene start instead of here.
     public void playerHolds(String name, String mainHand, String offHand) {
+        if (!fakePlayersAvailable()) return;
         // Carpet lowercases fake player names on older versions.
         for (String target : new String[]{name, name.toLowerCase(Locale.ROOT)}) {
             FAKE_PLAYER_ITEMS.add("item replace entity " + target + " weapon.mainhand with minecraft:" + mainHand);
@@ -237,6 +248,14 @@ public final class StationBuilder {
         named(stand, name);
         level.addFreshEntity(stand);
         stand.startRiding(mob);
+    }
+
+    private static boolean fakePlayersAvailable() {
+        if (!FAKE_PLAYERS && !warnedNoFakePlayers) {
+            warnedNoFakePlayers = true;
+            LoggerFactory.getLogger("ScaleMe Test").warn("Carpet isn't installed, so the test stations have no other players or NPCs");
+        }
+        return FAKE_PLAYERS;
     }
 
     private void fakePlayer(String name, double dx) {

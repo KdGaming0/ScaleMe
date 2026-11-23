@@ -11,10 +11,10 @@
   "environment": "client",
   "entrypoints": {
     "main": [
-      "com.github.kdgaming0.scaleme.ScaleMe"
+      "com.github.kdgaming0.scaleme.platform.fabric.ScaleMeFabric"
     ],
     "client": [
-      "com.github.kdgaming0.scaleme.ScaleMeClient"
+      "com.github.kdgaming0.scaleme.platform.fabric.ScaleMeFabric"
     ]
   },
   "mixins": [
