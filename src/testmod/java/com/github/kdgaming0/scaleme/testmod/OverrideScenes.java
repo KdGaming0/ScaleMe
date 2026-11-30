@@ -186,10 +186,6 @@ final class OverrideScenes {
                 "Vanilla size. Switch items: no dip. Turn and walk: the hand neither lags nor bobs. Click: a normal swing.",
                 HandPresets.STEADY::applyToMain).hands(sword, shield).hotbar("bread")
                 .script(slot(1, "Switch to the bread: no dip"), slot(0, "Switch back: no dip"), turn(90, 8, "Turn quickly: the hand doesn't lag behind"), turn(-90, 8, "And back"), walk(30, "Walk: the hand doesn't bob"), walkBack(30, "Walk back"), click("Click: a normal swing"), pause(20, "Normal swing")));
-        s.add(new Scene("Overrides", "Preset: Still", PLAYERS,
-                "Like Steady, but clicking doesn't swing either.",
-                HandPresets.STILL::applyToMain).hands(sword, shield)
-                .script(click("Click: no swing at all"), pause(20, "Nothing moves"), turn(90, 8, "Turn quickly: no lag"), turn(-90, 8, "And back"), walk(30, "Walk: no bobbing"), walkBack(30, "Walk back")));
         s.add(new Scene("Overrides", "Preset: share code", PLAYERS,
                 "Looks exactly like Preset: Small. Small was saved as a code and read back, hand view included.",
                 () -> sharedCopy(HandPresets.SMALL).applyToMain()).hands(sword, shield));

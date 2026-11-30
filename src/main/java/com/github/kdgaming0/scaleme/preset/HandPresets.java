@@ -11,8 +11,6 @@ import java.util.function.Consumer;
  * Pre-made hand settings. Loading one overwrites every value with the preset's, starting from vanilla. The hand view (FOV, sway, bobbing) is only part of the main settings.
  */
 public enum HandPresets implements HandPreset {
-    VANILLA(settings -> {
-    }),
     SMALL(settings -> {
         settings.mainItemSize = 0.65F;
         settings.mainItemX = -0.007F;
@@ -43,11 +41,7 @@ public enum HandPresets implements HandPreset {
         settings.mainItemYaw = 5.0F;
         settings.lowerOnAttackCooldown = false;
     }),
-    STEADY(0, false, settings -> settings.mainEquipAnimation = 0),
-    STILL(0, false, settings -> {
-        settings.mainEquipAnimation = 0;
-        settings.mainSwingSpeed = 0;
-    });
+    STEADY(0, false, settings -> settings.mainEquipAnimation = 0);
 
     public static final int VANILLA_HAND_FOV = 70;
 

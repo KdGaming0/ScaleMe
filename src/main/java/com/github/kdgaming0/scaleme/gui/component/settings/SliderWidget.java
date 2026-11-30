@@ -64,8 +64,15 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
     }
 
     @Override
+    public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
+        super.onClick(event, doubleClick);
+        setTooltip(null);
+    }
+
+    @Override
     public void onRelease(@NonNull MouseButtonEvent event) {
         super.onRelease(event);
+        setTooltip(setting.tooltip());
         if (!setting.value().equals(committed)) onCommit.accept(setting.target());
     }
 
@@ -75,7 +82,10 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
     public boolean keyPressed(@NonNull KeyEvent event) {
         double before = value;
         boolean handled = super.keyPressed(event);
-        if (value != before) keyboardChanged = true;
+        if (value != before) {
+            keyboardChanged = true;
+            setTooltip(null);
+        }
         if (event.isSelection()) commitKeyboardChange();
         return handled;
     }
@@ -89,6 +99,7 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
     // Committing rebuilds the menu, which must not happen while the focus is being moved, so it waits a tick.
     private void commitKeyboardChange() {
         if (!keyboardChanged) return;
+        setTooltip(setting.tooltip());
         keyboardChanged = false;
         Minecraft.getInstance().schedule(() -> onCommit.accept(setting.target()));
     }
