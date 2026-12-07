@@ -7,6 +7,7 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 - Fabric projects (`1.20.1` to `26.3`) build with `build.gradle.kts` (Loom), NeoForge projects (`26.x-neoforge`) with `neoforge.gradle.kts` (ModDevGradle). Both read `stonecutter.properties.toml`; a NeoForge project adds its Minecraft version as a property tag, so it shares that version's section. The `[mixins]` table there says which versions keep each version-specific mixin.
 - Shared code reaches the loader only through `platform/Platform` (config folder, loaded mods, development) and plain methods the loader's entrypoint calls. `platform/fabric/ScaleMeFabric` and `platform/neoforge/ScaleMeNeoForge` wire each loader's events to them; each build disables the other loader's folder (`sc.files.disable`).
 - Commands are one Brigadier tree built for `Object` (`ScaleMeCommands.build()`): they never read the source, so each loader registers the same tree, and output goes to chat through `Screens.chat`.
+- A mixin that needs a loader's API lives in `platform/<loader>/mixin/` with its own config (`scaleme.fabric.mixins.json`, Fabric's `HudElementRootMixin`). The `[mixins]` table covers that folder too, and NeoForge builds leave the Fabric config out.
 - On NeoForge MidnightLib registers the mods-list config button itself, and the jar bundles MidnightLib and Hypixel's `mod-api` library.
 
 ## Startup and config files
@@ -50,8 +51,10 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 - `EntityScales.isNpc` treats a player whose UUID isn't version 4 as an NPC, because servers give fake players non-random UUIDs. In Hypixel minigames `isResizableNpc` narrows NPC sizing to version 2 UUIDs, so real players are never resized as NPCs.
 - `HypixelLocation` turns Hypixel's location packets into a zone (`OFF_HYPIXEL`, `OPEN` for lobbies and SkyBlock, `MINIGAME`, `DUNGEON`). Unknown locations and server switches count as `MINIGAME`. The packets come from hm-api on Fabric (`FabricHypixel`) and from Hypixel's `mod-api` library on NeoForge (`NeoForgeHypixel`), which registers every `hypixel:*` channel as an optional raw-bytes payload and lets the library read the packets and send the event registration after Hypixel's hello.
 - `EntityScales` applies the limits to the values it returns and never changes saved config (`npcScale()`, `droppedItemScale()`, `NameTagScales.labelTagScale()`, ...).
-- `ThirdPersonCamera` limits the camera distance the same way and holds Alt + scroll's temporary zoom (`MouseHandlerMixin`; cleared when F5 reaches first person in `MinecraftMixin`, on disconnect and when the menu opens).
+- `ThirdPersonCamera` limits the camera distance to vanilla's 4 blocks anywhere on Hypixel, not only in limited zones, and holds Alt + scroll's temporary zoom (`MouseHandlerMixin`; cleared when F5 reaches first person in `MinecraftMixin`, on disconnect and when the menu opens).
 - `ScreenOverlays` limits the pumpkin and powder snow overlays (minigames only).
+- From 1.21.9 `HypixelLocation` also keeps whether you are on SkyBlock and the island (the location's map), tied to the level it arrived in, so `skyblockArea()` is null on a new world until its location comes. If the location arrives up to 3 s before the world change, `tick()` moves it to the new level. Each island entered is added to `seenSkyblockAreas` by `SkyblockAreas.visited`, saved once no screen is open (so a menu's unconfirmed changes aren't saved with it).
+- `HypixelParty` (`>=1.21.9`) holds your Hypixel party's members for My Party entries. It asks only while an enabled override has one: on each location, once a minute, and 1.5 s after a party notice in chat (lines with `": "` are someone typing and are skipped; at most once per 10 s). Each loader sends the request and feeds the answer and chat in (`FabricHypixel` through hm-api, `NeoForgeHypixel`); an answer that changes the members calls `PlayerOverrides.changed()`.
 - Inactive `<1.21.2` branches skip the limits because those versions can't join Hypixel.
 
 ### Culling
@@ -68,7 +71,8 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 
 ### Player overrides
 
-- `PlayerScales` finds the first enabled `PlayerOverride` (list order only) with a name entry matching another player's or NPC's name exactly (ignoring case), its display name with rank or team text, or a floating label above an NPC; with regex on, a `find`. Never your own player.
+- `PlayerScales` finds the first enabled `PlayerOverride` (list order only) with an entry matching: a My Party entry (`Entry.type == PARTY`, no text, `>=1.21.9`) matches members of `HypixelParty`; a name entry matches another player's or NPC's name exactly (ignoring case), its display name with rank or team text, or a floating label above an NPC; with regex on, a `find`. Never your own player.
+- `PlayerOverrides.anyEnabled()` counts a My Party entry only while you are in a party, so the gates stay off elsewhere; `HypixelParty` therefore checks the entries itself to decide whether to ask.
 - `EntityScales` uses its model and name tag size in place of the Other Players/NPC sliders, under the same Hypixel limits.
 - `ArmorStandNameTags` records labels on the NPC under them (`Layout.npc`) and sizes an NPC's labels from that NPC.
 
@@ -78,7 +82,9 @@ One `EntityFacts` per entity (`EntityFactsHolder`, `EntityMixin`, made the first
 
 ### Hiding
 
-`EntityScales.isHidden` is applied in `EntityRenderDispatcherMixin.shouldRender`: a player or entity override's `OverrideVisibility` (`ALWAYS_SHOW` beats Hide Other Players), then Hide Other Players' mode for real players. Labels of a hidden NPC or mob are hidden through `ArmorStandNameTags.labelsHiddenOwner`. Not limited on Hypixel.
+`EntityScales.isHidden` is applied in `EntityRenderDispatcherMixin.shouldRender`: a player or entity override's `OverrideVisibility` (`ALWAYS_SHOW` beats Hide Other Players), then Hide Other Players' mode for real players, which from 1.21.9 `SkyblockAreas.hidesPlayersHere()` can limit to chosen SkyBlock islands (off SkyBlock it never limits; on an unknown island nobody is hidden). Labels of a hidden NPC or mob are hidden through `ArmorStandNameTags.labelsHiddenOwner`. Not limited on Hypixel.
+
+`HiddenParticles` drops particles of hidden players, set by Hidden Players' Particles: with Hide Theirs, those the client makes for the player (`LivingEntityMixin`: effect swirls in `tickEffects`, crumbs in `spawnItemParticles`; `EntityMixin` cancels `spawnSprintParticle` whole, since NeoForge lets the block spawn its own). With Hide Nearby Too, also server particles (`ClientPacketListenerMixin.handleParticleEvent`, after the thread check) inside a hidden player's box grown by 0.5, since the packet doesn't say whose they are. These hooks are optional (`HookFeatures.HIDDEN_PLAYER_PARTICLES`).
 
 ## Name tags
 
@@ -164,6 +170,7 @@ Rules ask it first and hold no preview state of their own. The menu calls `clear
 
 ### Presets and Share
 - The preset dropdown's state lives in `PresetChoice`, including the Save as Preset row's mode. `PresetChoice.matching()` names the preset the edited settings equal (the main settings also need the preset's hand view), which the field shows in place of Choose….
+- The SkyBlock island list (`IslandDropdownComponent`, `SettingRow.AreaToggles`) reuses the preset dropdown's field, lines and tray; its open state is `ScaleMeState.islandsOpen`, closed by `leavePage()`. It offers `SkyblockAreas.offered()`: islands seen, then chosen ones not seen (from a share code), without blank names. The Only on Chosen Islands switch and the list show only on SkyBlock with Hide Other Players not Off.
 - The footer's Share button replaces the tab's rows with the Share page (`ScaleMeState.share`, `gui/component/share/ShareRows`) until a tab, ◀ or Share is pressed. Hovering a part shows its tab, switched in `tick()`.
 
 ### Preview area
@@ -181,7 +188,7 @@ Rules ask it first and hold no preview state of their own. The menu calls `clear
 - `ArmedEntityRenderStateMixin`, `ArmorStandRendererMixin`, `EntityRenderStateMixin`: `>=1.21.2` only.
 - `CameraMixin`: every version. The third-person camera is placed in `alignWithEntity` from 26.1 and in `setup` before; its hand FOV hook is `>=26.1` only, and older versions set the hand FOV in `GameRendererMixin`. NeoForge 26.1 calls its own `modifyFovBasedOnDeathOrFluid(FFZ)F` there.
 - `ScreenEffectRendererMixin`: on NeoForge the water overlay is drawn in NeoForge's `renderFluid` (26.1) or `submitFluid` (26.2), so the underwater opacity hook targets those, and also affects modded fluid overlays drawn there.
-- Preview viewport: `ProjectionMixin` `>=26.1`; `CachedPerspectiveProjectionMatrixBufferMixin` (the hands before 26.1) `>=1.21.10 <26.1`; `GuiGraphicsExtractorMixin`, `WindowMixin` `>=1.21.10` (targeting `GuiGraphics` below 26.1 through the replacement); `PreviewHudMixin` `>=1.21.10` (the HUD in the preview area and the faked overlay; `HudMixin` keeps the game's own HUD hooks).
+- Preview viewport: `ProjectionMixin` `>=26.1`; `CachedPerspectiveProjectionMatrixBufferMixin` (the hands before 26.1) `>=1.21.10 <26.1`; `GuiGraphicsExtractorMixin`, `WindowMixin` `>=1.21.10` (targeting `GuiGraphics` below 26.1 through the replacement); `PreviewHudMixin` `>=1.21.10` (the HUD in the preview area and the faked overlay; `HudMixin` keeps the game's own HUD hooks). The preview draws only vanilla HUD parts, without chat or mods' HUD elements: on Fabric `HudElementRootMixin` (`>=1.21.10`, Fabric only) lets Fabric API's root layer draw only the listed vanilla element ids while the preview is up; on NeoForge `PreviewHudMixin` calls the vanilla layers itself in NeoForge's order (`Hud.registerVanillaLayers`). Lineup and held-item previews blur the world behind them (`SettingsPanelComponent`).
 - `FirstPersonHandsAndItemsMixin`, `FirstPersonHandsAndItemsRendererMixin`: target 26.3's `FirstPersonHandsAndItems` classes, and `ItemInHandRenderer` on older versions through a `>=26.3` branch on `@Mixin`.
 - `HumanoidModelMixin`: every version; injects into `poseRightArm`/`poseLeftArm` by name and reads the entity (`<1.21.2`) or the render state (`>=1.21.2`).
 - `ItemActivationMixin`: 26.3 only (the totem's state moved to `LocalPlayer.itemActivation()`).

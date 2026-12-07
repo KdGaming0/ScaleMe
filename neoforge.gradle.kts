@@ -121,7 +121,7 @@ java {
 
 tasks {
     processResources {
-        exclude("fabric.mod.json")
+        exclude("fabric.mod.json", "scaleme.fabric.mixins.json")
 
         // "~26.3" on Fabric; NeoForge takes a Maven range, so allow every 26.3.x
         val minor = minecraft.substringAfterLast('.').toInt()

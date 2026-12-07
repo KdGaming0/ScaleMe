@@ -4,7 +4,14 @@ package com.github.kdgaming0.scaleme.testmod;
 import com.github.kdgaming0.scaleme.config.override.MobOverride;
 import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.config.ShareCode;
+import com.github.kdgaming0.scaleme.config.override.OverrideLists;
+import com.github.kdgaming0.scaleme.config.override.PlayerOverrides;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import com.github.kdgaming0.scaleme.util.HypixelParty;
+import com.github.kdgaming0.scaleme.util.PlayerScales;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 
@@ -16,6 +23,17 @@ import static com.github.kdgaming0.scaleme.testmod.SceneHelpers.*;
 final class ZoneScenes {
     private ZoneScenes() {}
 
+    // Fakes Hypixel's party answer with Dream in it or not, and checks the override follows.
+    private static void party(Minecraft client, boolean inParty) {
+        if (client.level == null) return;
+        for (Player player : client.level.players()) {
+            if (!player.getName().getString().equals("Dream")) continue;
+            HypixelParty.onPartyInfo(inParty, inParty ? List.of(player.getUUID()) : List.of());
+            if ((PlayerScales.overrideFor(player) != null) != inParty)
+                TestSmoke.problem("party: Dream {} the My Party override", inParty ? "doesn't get" : "keeps");
+        }
+    }
+
     static void add(List<Scene> s) {
         Runnable everythingChanged = () -> {
             ScaleMeConfig.othersScale = 2.0F;
@@ -24,6 +42,31 @@ final class ZoneScenes {
             ScaleMeConfig.nameTagScale = 2.0F;
         };
 
+        s.add(new Scene("Hypixel zones", "My Party override", ZONES,
+                "A My Party override (×2), passed through a share code, and a party faked with Dream in it: Dream is "
+                        + "twice as tall, the NPC normal. Then Dream leaves the party: normal size again.", () -> {
+                    PlayerOverride party = addPlayer("Party", 2.0F, 1.0F, PlayerOverride.Entry.party());
+                    String code = ShareCode.encode(OverrideLists.PLAYERS, PlayerOverrides.all());
+                    PlayerOverrides.list().delete(party);
+                    pasteCode(code);
+                    if (PlayerOverrides.all().size() != 1 || !PlayerOverrides.list().has(PlayerOverrides.all().get(0), PlayerOverride.Entry.party()))
+                        TestSmoke.problem("party: My Party didn't come back from a share code");
+                })
+                .zone(HypixelLocation.Zone.OPEN)
+                .script(run(40, "Dream is in your party: twice as tall", client -> party(client, true)),
+                        run(40, "Dream left the party: normal size", client -> party(client, false))));
+        s.add(new Scene("Hypixel zones", "Hide on chosen island", ZONES,
+                "On SkyBlock's Dungeon Hub, where hiding is switched on: Dream is gone, the NPC is visible.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
+                    ScaleMeConfig.hideOnlyInChosenAreas = true;
+                    ScaleMeConfig.hideInSkyblockAreas = List.of("Dungeon Hub");
+                }).skyblockArea("Dungeon Hub"));
+        s.add(new Scene("Hypixel zones", "Hide on other island", ZONES,
+                "On SkyBlock's Hub, while hiding is only switched on for the Dungeon Hub: Dream and the NPC are visible.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
+                    ScaleMeConfig.hideOnlyInChosenAreas = true;
+                    ScaleMeConfig.hideInSkyblockAreas = List.of("Dungeon Hub");
+                }).skyblockArea("Hub"));
         s.add(new Scene("Hypixel zones", "Lobby / SkyBlock", ZONES,
                 "No limits: Dream and the NPC are twice as tall, the item is three times as large, tags are large. No chat notice.",
                 everythingChanged).zone(HypixelLocation.Zone.OPEN));
@@ -42,7 +85,7 @@ final class ZoneScenes {
                 "Dream stays small, because shrinking is allowed in Dungeons.",
                 () -> ScaleMeConfig.othersScale = 0.5F).zone(HypixelLocation.Zone.DUNGEON));
         s.add(new Scene("Hypixel zones", "Camera in a lobby", ZONES,
-                "No limits: the camera is 10 blocks back.",
+                "The camera is at the vanilla 4 blocks, as everywhere on Hypixel. A chat notice appears.",
                 () -> ScaleMeConfig.thirdPersonDistance = 10.0F).camera(BACK).zone(HypixelLocation.Zone.OPEN));
         s.add(new Scene("Hypixel zones", "Camera in a minigame", ZONES,
                 "The camera is at the vanilla 4 blocks. A chat notice appears.",

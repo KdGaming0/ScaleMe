@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.github.kdgaming0.scaleme.platform.fabric.mixin",
+  "plugin": "com.github.kdgaming0.scaleme.compat.OptionalHooks",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "HudElementRootMixin"
+  ]
+}

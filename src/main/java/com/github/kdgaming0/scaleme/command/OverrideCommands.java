@@ -144,7 +144,9 @@ final class OverrideCommands {
         if (override.entries().isEmpty()) return "-";
         StringJoiner text = new StringJoiner(", ");
         for (OverrideEntry entry : override.entries()) {
-            text.add(entry.regex ? "/" + entry.value + "/" : entry.isName() ? "\"" + entry.value + "\"" : entry.value);
+            // An entry without text, such as My Party, is listed by its kind.
+            String plain = entry.value.isEmpty() ? entry.kind().name().toLowerCase(Locale.ROOT) : entry.value;
+            text.add(entry.regex ? "/" + entry.value + "/" : entry.isName() ? "\"" + entry.value + "\"" : plain);
         }
         return text.toString();
     }

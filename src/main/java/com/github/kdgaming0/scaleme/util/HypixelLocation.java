@@ -23,6 +23,12 @@ public final class HypixelLocation {
     private static ClientLevel lastLevel;
     private static long switchEndsAt;
     private static boolean noticeShown;
+    //? if >=1.21.9 {
+    private static boolean onSkyblock;
+    private static String skyblockArea;
+    private static ClientLevel areaLevel;
+    private static long areaArrivedAt;
+    //?}
 
     private HypixelLocation() {
     }
@@ -54,7 +60,32 @@ public final class HypixelLocation {
         lastLevel = Minecraft.getInstance().level;
         switchEndsAt = 0L;
         zone = zoneOf(serverType, map, lobbyName);
+        onSkyblock = serverType.filter("SKYBLOCK"::equals).isPresent();
+        skyblockArea = onSkyblock ? map.orElse(null) : null;
+        areaLevel = lastLevel;
+        areaArrivedAt = System.currentTimeMillis();
+        if (skyblockArea != null) SkyblockAreas.visited(skyblockArea);
+        HypixelParty.onLocation();
         showNotice();
+    }
+
+    // Stays true while switching between SkyBlock islands, so only the area is unknown then.
+    public static boolean onSkyblock() {
+        return zone() != Zone.OFF_HYPIXEL && onSkyblock;
+    }
+
+    // The SkyBlock island you are on, such as Hub or Dungeon Hub; null off SkyBlock or until the new world's location arrives.
+    public static String skyblockArea() {
+        return onSkyblock() && Minecraft.getInstance().level == areaLevel ? skyblockArea : null;
+    }
+
+    // Each tick. The location can arrive just before the new world: the first world change soon after it takes the
+    // area along.
+    public static void tick() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (areaArrivedAt == 0L || level == areaLevel) return;
+        if (System.currentTimeMillis() - areaArrivedAt < SWITCH_GRACE_MILLIS) areaLevel = level;
+        areaArrivedAt = 0L;
     }
 
     // A location update that couldn't be read
@@ -62,6 +93,8 @@ public final class HypixelLocation {
         lastLevel = Minecraft.getInstance().level;
         switchEndsAt = 0L;
         zone = Zone.MINIGAME;
+        onSkyblock = false;
+        skyblockArea = null;
     }
 
     private static Zone zoneOf(Optional<String> serverType, Optional<String> map, Optional<String> lobbyName) {
@@ -90,6 +123,11 @@ public final class HypixelLocation {
         lastLevel = null;
         switchEndsAt = 0L;
         noticeShown = false;
+        onSkyblock = false;
+        skyblockArea = null;
+        areaLevel = null;
+        areaArrivedAt = 0L;
+        HypixelParty.reset();
     }
     //?}
 }

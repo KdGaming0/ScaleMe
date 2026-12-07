@@ -2,6 +2,10 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
+import com.github.kdgaming0.scaleme.util.HiddenParticles;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 
@@ -12,6 +16,24 @@ import static com.github.kdgaming0.scaleme.testmod.SceneHelpers.*;
 // Camera views, third-person distance, crosshair, Hide Other Players, screen overlays and the totem animation.
 final class ViewScenes {
     private ViewScenes() {}
+
+    // Keeps Notch's Speed going and sends flames at him and hearts beside him, then checks the rule on the first tick.
+    private static void hiddenPlayerParticles(Minecraft client, boolean nearby) {
+        MinecraftServer server = client.getSingleplayerServer();
+        if (server == null || TestRunner.sceneTicks() % 10 != 1) return;
+        if (TestRunner.sceneTicks() % 40 == 1) TestWorld.command(server, "effect give Notch minecraft:speed 3 0");
+        TestWorld.command(server, "execute at Notch run particle minecraft:flame ~ ~1 ~ 0.2 0.5 0.2 0 8 force");
+        TestWorld.command(server, "execute at Notch run particle minecraft:heart ~3 ~1 ~ 0.2 0.3 0.2 0 2 force");
+        if (TestRunner.sceneTicks() != 21 || client.level == null) return;
+        for (Player player : client.level.players()) {
+            if (!player.getName().getString().equals("Notch")) continue;
+            if (!HiddenParticles.fromHidden(player)) TestSmoke.problem("particles: Notch's own particles aren't hidden");
+            if (HiddenParticles.nearHidden(player.getX(), player.getY() + 1.0D, player.getZ()) != nearby)
+                TestSmoke.problem("particles: a server particle at Notch is {}", nearby ? "shown" : "hidden");
+            if (HiddenParticles.nearHidden(player.getX() + 3.0D, player.getY() + 1.0D, player.getZ()))
+                TestSmoke.problem("particles: a server particle 3 blocks from Notch is hidden");
+        }
+    }
 
     static void add(List<Scene> s) {
         s.add(new Scene("View", "Skip front view", PLAYERS,
@@ -73,6 +95,19 @@ final class ViewScenes {
                     ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.WITHIN;
                     ScaleMeConfig.hideOtherPlayersDistance = 5;
                 }).camera(BACK));
+        s.add(new Scene("View", "Hidden players' particles: theirs", PLAYERS,
+                "Hide Other Players is on and Hidden Players' Particles is Hide Theirs. Notch has Speed and the server sends "
+                        + "flames at his spot and hearts 3 blocks to his right: Notch and his potion swirls are gone, the "
+                        + "flames and hearts still show.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
+                    ScaleMeConfig.hiddenPlayerParticles = ScaleMeConfig.HiddenPlayerParticles.THEIRS;
+                }).camera(BACK).everyTick(client -> hiddenPlayerParticles(client, false)));
+        s.add(new Scene("View", "Hidden players' particles: nearby too", PLAYERS,
+                "As the scene before, but Hide Nearby Too: the flames at Notch's spot are gone as well, the hearts 3 "
+                        + "blocks to his right still show.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
+                    ScaleMeConfig.hiddenPlayerParticles = ScaleMeConfig.HiddenPlayerParticles.NEARBY;
+                }).camera(BACK).everyTick(client -> hiddenPlayerParticles(client, true)));
         s.add(new Scene("View", "Overlays: baseline", PLAYERS,
                 "You are burning, frozen and wearing a pumpkin: vanilla fire, frost and pumpkin view.",
                 () -> {}).onFire().frozen().head("carved_pumpkin"));

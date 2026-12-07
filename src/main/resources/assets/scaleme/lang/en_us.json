@@ -433,9 +433,9 @@
   "scaleme.midnightconfig.enum.ThirdPersonCrosshair.BOTH": "Both Views",
 
   "scaleme.midnightconfig.thirdPersonDistance": "Third-Person Camera Distance",
-  "scaleme.midnightconfig.thirdPersonDistance.tooltip": "How far the third-person camera stays behind or in front of you, in blocks. Vanilla is 4.\nCan't go above 4 blocks in Hypixel minigames and Dungeons.",
+  "scaleme.midnightconfig.thirdPersonDistance.tooltip": "How far the third-person camera stays behind or in front of you, in blocks. Vanilla is 4.\nCan't go above 4 blocks on Hypixel.",
   "scaleme.midnightconfig.scrollZoom": "Alt + Scroll Camera Distance",
-  "scaleme.midnightconfig.scrollZoom.tooltip": "In third person, hold Alt and scroll to move the camera closer or further away. Lasts until you go back to first person; your Third-Person Camera Distance setting isn't changed.\nCan't go above 4 blocks in Hypixel minigames and Dungeons.",
+  "scaleme.midnightconfig.scrollZoom.tooltip": "In third person, hold Alt and scroll to move the camera closer or further away. Lasts until you go back to first person; your Third-Person Camera Distance setting isn't changed.\nCan't go above 4 blocks on Hypixel.",
 
 
   "scaleme.midnightconfig.showOwnNameTag": "Show Your Own Name Tag",
@@ -448,6 +448,19 @@
   "scaleme.midnightconfig.enum.HideOtherPlayers.WITHIN": "Only Close By",
   "scaleme.midnightconfig.hideOtherPlayersDistance": "Hide Within",
   "scaleme.midnightconfig.hideOtherPlayersDistance.tooltip": "Players closer to you than this many blocks are hidden.",
+  "scaleme.midnightconfig.hideOnlyInChosenAreas": "Only on Chosen Islands",
+  "scaleme.midnightconfig.hideOnlyInChosenAreas.tooltip": "On SkyBlock, only hide other players on the islands switched on below. Off SkyBlock, Hide Other Players works as set.",
+  "scaleme.midnightconfig.hideInSkyblockAreas": "Hide On",
+  "scaleme.midnightconfig.hideInSkyblockAreas.tooltip": "The SkyBlock islands where other players are hidden.",
+  "scaleme.screen.skyblock_area.tooltip": "Hide other players on %s.",
+  "scaleme.screen.skyblock_area.none": "No islands visited yet",
+  "scaleme.screen.skyblock_area.none_chosen": "None",
+  "scaleme.screen.skyblock_area.hint": "An island shows up in this list once you have visited it.",
+  "scaleme.midnightconfig.hiddenPlayerParticles": "Hidden Players' Particles",
+  "scaleme.midnightconfig.hiddenPlayerParticles.tooltip": "What happens to the particles of players you don't see.\nHide Theirs: hides the particles the game makes for them, such as potion swirls, sprint dust and eating crumbs.\nHide Nearby Too: also hides particles the server sends to where a hidden player stands, such as armor and ability effects. Particles from something else at that spot are hidden too.",
+  "scaleme.midnightconfig.enum.HiddenPlayerParticles.SHOW": "Show",
+  "scaleme.midnightconfig.enum.HiddenPlayerParticles.THEIRS": "Hide Theirs",
+  "scaleme.midnightconfig.enum.HiddenPlayerParticles.NEARBY": "Hide Nearby Too",
 
   "scaleme.midnightconfig.overlays": "§f§o────── Screen Overlays ──────",
 
@@ -654,6 +667,9 @@
   "scaleme.screen.player_override.add_targeted.already": "%s is already in this override.",
   "scaleme.screen.player_override.add_name": "+ Name",
   "scaleme.screen.player_override.add_name.tooltip": "Adds a player or NPC by name.",
+  "scaleme.screen.player_override.add_party": "+ My Party",
+  "scaleme.screen.player_override.add_party.tooltip": "Adds everyone in your Hypixel party, updated as players join or leave. Only works on Hypixel. Only one override can have it.",
+  "scaleme.screen.player_override.entry.party": "My Party (Hypixel)",
   "scaleme.screen.player_override.entry.name.box": "Player name",
   "scaleme.screen.player_override.entry.name.hint": "e.g. Notch",
   "scaleme.screen.player_override.entry.name.tooltip": "Matches a player or NPC with exactly this name, or an NPC with this floating text above it. Capital letters and colors don't matter.",

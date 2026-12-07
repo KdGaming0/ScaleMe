@@ -119,11 +119,11 @@ Each area names its single decision point. Change rules there, never in a mixin 
 
 ## Mixins
 
-- Mixins live in `mixin/`, are listed alphabetically in `scaleme.mixins.json`, and use the `scaleme$` prefix for handlers, helpers and constants (with `@Unique`).
+- Mixins live in `mixin/`, are listed alphabetically in `scaleme.mixins.json`, and use the `scaleme$` prefix for handlers, helpers and constants (with `@Unique`). A mixin that needs a loader's API lives in that loader's `platform/<loader>/mixin/` with its own config (`scaleme.fabric.mixins.json`), since shared code never imports a loader.
 - Keep them thin hooks: a rule that switches on a config value belongs in `util/`.
 - `defaultRequire` is 1, so a missing target crashes at launch, and a passing build doesn't prove a target exists. Only a launch does.
 - A mixin whose target exists only in some versions is listed in the `[mixins]` table of `stonecutter.properties.toml` with the versions that keep it, the one place saying which versions drop which mixin; both build scripts read it. Stonecutter comments a dropped file out (`/*!stonecutter-disabled`) and leaves it out of the build, and `processResources` removes it from `scaleme.mixins.json`. Don't wrap the file in a condition. To edit one dropped on 26.3, switch to a version that keeps it. Where 1.20.1 and 1.21.1 need different hooks, the file branches on `>=1.21.2`.
-- **Optional hooks**: a hook for a cosmetic feature whose target other mods often rewrite (overlays, fire, totem, camera distance, crosshair, name tag style) and every hook that only serves the menu preview gets `require = 0` and `@CompatHook(...)`. Use a `compat/HookFeatures` constant named as a player would name the feature, or one of `MenuPreview`'s hook names. Wrap the feature's settings in `Page.Builder.needsHook`. Hooks for scaling, hiding, culling and the hands stay required.
+- **Optional hooks**: a hook for a cosmetic feature whose target other mods often rewrite (overlays, fire, totem, camera distance, crosshair, name tag style, hidden players' particles) and every hook that only serves the menu preview gets `require = 0` and `@CompatHook(...)`. Use a `compat/HookFeatures` constant named as a player would name the feature, or one of `MenuPreview`'s hook names. Wrap the feature's settings in `Page.Builder.needsHook`. Hooks for scaling, hiding the model and name tag, culling and the hands stay required.
 - **MidnightLib hooks** live in `compat/midnightlib/` with their own non-required mixin config; mark their injectors `@CompatHook` too.
 
 ## Settings menu (`gui/`)

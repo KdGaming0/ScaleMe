@@ -15,7 +15,7 @@ Type `/scaleme` to open the new settings menu. Every change shows right away in 
 In addition to the existing player size and dropped item size, Scale Me 4.0 adds:
 - **Mob scaling:** Separate sizes for hostile, neutral and passive mobs and for bosses.
 - **Other Entities Size:** Make arrows, tridents, boats, minecarts, item frames, experience orbs and anything else that isn't a player or mob bigger or smaller.
-- **Player overrides:** Give specific players their own size, name tag size and held item size, hide them, or set them to **Always Show** so they stay visible with Hide Other Players on. NPCs can be matched by their name or by the floating text above them.
+- **Player overrides:** Give specific players their own size, name tag size and held item size, hide them, or set them to **Always Show** so they stay visible with Hide Other Players on. NPCs can be matched by their name or by the floating text above them. On Hypixel, a **My Party** entry matches everyone in your party, and keeps up as players join or leave (Minecraft 1.21.10 or newer).
 - **Entity overrides:** Give one kind of entity, or entities with a certain name, their own size. Names also match the floating text above a mob, as on Hypixel SkyBlock, and that text moves with the mob, even when it has several lines.
 
 #### Name Tags
@@ -57,6 +57,8 @@ Scale Me 4.0 comes with a new and improved way to share your settings with frien
 - **Alt + Scroll Camera Distance:** In third person, hold Alt and scroll to move the camera closer or further away until you switch back to first person. You can turn this off.
 - **Camera Views:** Besides the front view, you can now skip the back view when you press F5.
 - **Hide Other Players** can now hide everyone, or only players within a distance you choose.
+- **Only on Chosen Islands:** On Hypixel SkyBlock, hide other players only on the islands you pick. Islands show up in the list once you have visited them (Minecraft 1.21.10 or newer).
+- **Hidden Players' Particles:** Hide the potion swirls, sprint dust and eating crumbs of players you've hidden, and optionally the particles the server shows where they stand.
 - **Screen overlays:** Move the fire you see while burning down the screen or make it see-through, and fade the carved pumpkin view, powder snow frost, nether portal swirl, underwater view and spyglass scope.
 - **Totem of Undying animation:** Make it smaller or bigger, shorter or longer, or move it up or down the screen, all the way off it if you like.
 
@@ -66,6 +68,7 @@ Scale Me 4.0 comes with a new and improved way to share your settings with frien
 #### Hypixel
 - Other players' size now works everywhere on Hypixel except minigames and Dungeons, not only on SkyBlock.
 - In minigames and Dungeons, settings that could give an advantage are limited. Your settings come back when you leave.
+- The third-person camera can't go further back than vanilla anywhere on Hypixel.
 - A chat message tells you when your settings are limited, with a link to stop showing it.
 
 #### Commands

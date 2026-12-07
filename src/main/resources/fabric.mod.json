@@ -19,6 +19,7 @@
   },
   "mixins": [
     "scaleme.mixins.json",
+    "scaleme.fabric.mixins.json",
     "scaleme.midnightlib.mixins.json"
   ],
   "depends": {

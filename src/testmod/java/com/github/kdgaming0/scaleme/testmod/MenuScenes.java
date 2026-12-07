@@ -11,6 +11,8 @@ import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
+import com.github.kdgaming0.scaleme.util.Screens;
+import net.minecraft.network.chat.Component;
 //?}
 import net.minecraft.client.CameraType;
 import net.minecraft.world.item.Items;
@@ -31,6 +33,7 @@ final class MenuScenes {
                         + "Cancel fit their text and Done takes the rest of the footer. Click Name Tags: the Floating Text group "
                         + "shows; click Size: Players again. Group buttons Players / Floating Text / Mobs / Items on top, Players selected. "
                         + "You, Player and NPC stand on one floor line with their name tags and reach the dashed Normal size line. "
+                        + "The world behind the lineup is blurred, the panel and lineup are sharp. "
                         + "Every ↺ button is greyed out.",
                 () -> {}).menu(0));
         s.add(new Scene("Menu", "Preview hook warning", PLAYERS,
@@ -112,7 +115,7 @@ final class MenuScenes {
         s.add(new Scene("Menu", "Hand: third-person items", PLAYERS,
                 "Third Person is selected above the item rows, with no Create Override button. Below them, You, Player, NPC and Mob each hold the preset "
                         + "Diamond Pickaxe and Shield: yours half size, the player's twice, the NPC's three times, the "
-                        + "zombie's one and a half times. The Mob frame is highlighted.", () -> {
+                        + "zombie's one and a half times. The Mob frame is highlighted and the world behind the lineup is blurred.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
                     ScaleMeConfig.splitHeldItemSize = true;
                     ScaleMeConfig.ownerHeldItemSize = 0.5F;
@@ -141,6 +144,12 @@ final class MenuScenes {
                     PreviewHeldItem.setSlot(0);
                     PreviewHeldItem.setOffHandSlot(6);
                 }).hands("iron_sword", "shield").menu(2));
+        s.add(new Scene("Menu", "Hand: only the game's HUD", PLAYERS,
+                "A chat line was sent as the menu opened, and this test panel is another mod's HUD element: neither shows "
+                        + "in the preview, which has only the hotbar and crosshair, centred beside the panel. Close the menu: "
+                        + "the chat line and the test panel are back.",
+                () -> {}).hands("iron_sword", "shield").menu(2)
+                .menuOpened(() -> Screens.chat(Component.literal("This chat line must not show in the menu's preview"))));
         s.add(new Scene("Menu", "Hand: panel on the right", PLAYERS,
                 "Same as the baseline hands, but the panel is on the right and the view is centred in the area left of it.",
                 () -> ScaleMeState.session().panelOnRight = true).hands("iron_sword", "shield").menu(2));
@@ -156,6 +165,16 @@ final class MenuScenes {
                     ScaleMeConfig.thirdPersonCrosshair = ScaleMeConfig.ThirdPersonCrosshair.BOTH;
                     ScaleMeConfig.showOwnNameTag = true;
                 }).menu(3));
+        s.add(new Scene("Menu", "View page: SkyBlock islands", PLAYERS,
+                "On SkyBlock's Hub, with the Dungeon Hub seen before. Under Hide Other Players: Only on Chosen Islands ON, "
+                        + "then Hide On with \"Dungeon Hub\" in gold and a ↺, and a grey note that islands show up once "
+                        + "visited. Click Hide On: a list opens with Dungeon Hub ticked and Hub not. Click Hub: it gets a tick, "
+                        + "the list stays open and Notch disappears. Turn Hide Other Players off: the islands go away.", () -> {
+                    ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
+                    ScaleMeConfig.hideOnlyInChosenAreas = true;
+                    ScaleMeConfig.hideInSkyblockAreas = List.of("Dungeon Hub");
+                    ScaleMeConfig.seenSkyblockAreas = List.of("Dungeon Hub");
+                }).skyblockArea("Hub").menu(3));
         s.add(new Scene("Menu", "View page: hovered row", PLAYERS,
                 "Opens in First Person. Hover Third-Person Camera Distance: Back View, 8 blocks back. Press First Person and hover "
                         + "it again: Back View again. Press Front View and hover it: stays in Front View. "

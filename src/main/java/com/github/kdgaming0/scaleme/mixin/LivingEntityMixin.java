@@ -1,11 +1,18 @@
 package com.github.kdgaming0.scaleme.mixin;
 
+import com.github.kdgaming0.scaleme.compat.CompatHook;
+import com.github.kdgaming0.scaleme.compat.HookFeatures;
+import com.github.kdgaming0.scaleme.util.HiddenParticles;
 import com.github.kdgaming0.scaleme.util.SwingRepeats;
 import com.github.kdgaming0.scaleme.util.SwingTiming;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=26.3 {
@@ -22,6 +29,17 @@ import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+    @Unique
+    private static final String SCALEME$ADD_PARTICLE = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V";
+
+    // Potion effect swirls and eating or item-break crumbs.
+    @CompatHook(HookFeatures.HIDDEN_PLAYER_PARTICLES)
+    @WrapWithCondition(require = 0, method = {"tickEffects", "spawnItemParticles"}, at = @At(value = "INVOKE", target = SCALEME$ADD_PARTICLE))
+    private boolean scaleme$hideOwnParticles(Level level, ParticleOptions particle, double x, double y, double z,
+                                             double xSpeed, double ySpeed, double zSpeed) {
+        return !HiddenParticles.fromHidden((LivingEntity) (Object) this);
+    }
+
     //? if >=26.3 {
     @WrapOperation(
             method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z",

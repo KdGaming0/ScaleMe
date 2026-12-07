@@ -46,7 +46,7 @@ final class TestCommands {
         LiteralArgumentBuilder<Object> testZone = literal("testzone");
         for (HypixelLocation.Zone zone : HypixelLocation.Zone.values()) {
             testZone.then(literal(zone.name().toLowerCase(Locale.ROOT)).executes(context -> {
-                TestZone.set(zone);
+                TestZone.set(zone, null);
                 Screens.chat(Component.literal("Test zone: " + zone));
                 return 1;
             }));

@@ -30,20 +30,29 @@ public final class PlayerOverride extends OverrideList.Listed<PlayerOverride.Ent
     public List<String> names() {
         List<String> names = new ArrayList<>();
         for (Entry entry : entries) {
-            if (!entry.regex && !entry.value.isBlank()) names.add(entry.value.trim());
+            if (entry.isName() && !entry.regex && !entry.value.isBlank()) names.add(entry.value.trim());
         }
         return names;
     }
 
     /**
-     * A player's name, or a regex. Without regex it must match the whole name, ignoring capitals.
+     * A player's name, or a regex. Without regex it must match the whole name, ignoring capitals. A PARTY entry
+     * matches the members of your Hypixel party instead and has no text.
      */
     public static final class Entry extends OverrideEntry {
+        public Type type = Type.NAME;
+
         public Entry() {
         }
 
         public Entry(String value) {
             this.value = value;
+        }
+
+        public static Entry party() {
+            Entry entry = new Entry("");
+            entry.type = Type.PARTY;
+            return entry;
         }
 
         public static Entry regex(String value) {
@@ -54,11 +63,16 @@ public final class PlayerOverride extends OverrideList.Listed<PlayerOverride.Ent
 
         @Override
         public Type kind() {
-            return Type.NAME;
+            return type;
+        }
+
+        @Override
+        public boolean hasText() {
+            return type != Type.PARTY;
         }
     }
 
     public enum Type {
-        NAME
+        NAME, PARTY
     }
 }

@@ -59,7 +59,12 @@ public final class EntityScales {
             PlayerOverride override = PlayerScales.overrideFor(player);
             OverrideVisibility visibility = override != null ? override.visibility : OverrideVisibility.DEFAULT;
             if (visibility != OverrideVisibility.DEFAULT) return visibility == OverrideVisibility.HIDE;
-            return ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF && !isNpc(player) && hiddenByDistance(player);
+            if (ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.OFF || isNpc(player)) return false;
+            // The SkyBlock area filter needs Hypixel's location, known from 1.21.9.
+            //? if >=1.21.9 {
+            if (!SkyblockAreas.hidesPlayersHere()) return false;
+            //?}
+            return hiddenByDistance(player);
         }
         if (entity instanceof ArmorStand stand) return ArmorStandNameTags.labelsHiddenOwner(stand);
         if (entity instanceof ItemEntity || !MobOverrides.anyHides()) return false;

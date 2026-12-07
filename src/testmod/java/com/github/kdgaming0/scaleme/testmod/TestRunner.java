@@ -184,7 +184,7 @@ final class TestRunner {
         scene.settings.run();
         // Scenes set config fields directly, so the hand settings copy is read again before this frame draws.
         HandOverrides.mainChanged();
-        TestZone.set(scene.zone);
+        TestZone.set(scene.zone, scene.skyblockArea);
         TestHooks.set(scene.hookOff);
         client.options.setCameraType(scene.camera);
         if (scene.station != currentStation) teleport(client, scene.station);

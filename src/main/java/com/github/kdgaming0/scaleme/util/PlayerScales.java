@@ -53,6 +53,13 @@ public final class PlayerScales {
     private static boolean matchesAny(PlayerOverride override, EntityFacts.Text name, EntityFacts.Text shown, Player player,
                                       EntityFacts<PlayerOverride> facts) {
         for (PlayerOverride.Entry entry : override.entries) {
+            // My Party needs Hypixel's party, known from 1.21.9; it has no text, so it matches nobody before.
+            //? if >=1.21.9 {
+            if (entry.type == PlayerOverride.Type.PARTY) {
+                if (HypixelParty.contains(player.getUUID())) return true;
+                continue;
+            }
+            //?}
             if (entry.lower().isEmpty()) continue;
             if (matches(entry, name) || matches(entry, shown) || facts.anyLabel(player, label -> matches(entry, label)))
                 return true;

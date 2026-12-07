@@ -6,12 +6,14 @@ import com.github.kdgaming0.scaleme.ScaleMeClient;
 import com.github.kdgaming0.scaleme.ScaleMeKeys;
 import com.github.kdgaming0.scaleme.command.ScaleMeCommands;
 import com.github.kdgaming0.scaleme.gui.ClassicMenuLink;
+import com.github.kdgaming0.scaleme.util.HypixelParty;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -41,6 +43,9 @@ public final class ScaleMeNeoForge {
         game.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
             ScaleMeClient.onDisconnect();
             NeoForgeHypixel.onDisconnect();
+        });
+        game.addListener(ClientChatReceivedEvent.System.class, event -> {
+            if (!event.isOverlay()) HypixelParty.onChat(event.getMessage().getString());
         });
         game.addListener(ClientTickEvent.Pre.class, event -> ScaleMeClient.onStartTick(Minecraft.getInstance()));
         game.addListener(ClientTickEvent.Post.class, event -> ScaleMeClient.onEndTick(Minecraft.getInstance()));

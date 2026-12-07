@@ -205,6 +205,7 @@ public class SettingsPanelComponent extends AbstractComponent {
                     PresetDropdownComponent.addActions(list, rowWidth, enabled, screen::refresh);
                 }
                 case SettingRow.OverrideLink link -> list.addComponent(linkRow(screen, rowWidth, link.kind(), enabled));
+                case SettingRow.AreaToggles areas -> addAreaRows(rowWidth, contentWidth, areas, enabled, commit);
             }
         }
     }
@@ -250,6 +251,17 @@ public class SettingsPanelComponent extends AbstractComponent {
         RowParts.place(row, widgetFor(single.setting(), contentWidth, null, commit), 0, 0, enabled);
         RowParts.place(row, new ResetWidget(single.settings(), enabled, commit), contentWidth + ScaleMeStyle.GAP, 0, true);
         return row;
+    }
+
+    // The islands field with its ↺, and under it how an island gets into the list.
+    private void addAreaRows(int rowWidth, int contentWidth, SettingRow.AreaToggles areas, boolean enabled,
+                             Consumer<PreviewTarget> commit) {
+        IslandDropdownComponent islands = new IslandDropdownComponent(contentWidth, areas.setting(), enabled, commit);
+        EmptyComponent row = new EmptyComponent(0, 0, rowWidth, islands.getHeight());
+        row.addComponent(islands);
+        RowParts.place(row, new ResetWidget(areas.settings(), enabled, commit), contentWidth + ScaleMeStyle.GAP, 0, true);
+        list.addComponent(row);
+        list.addComponent(new NoteComponent(rowWidth, Component.translatable("scaleme.screen.skyblock_area.hint")));
     }
 
     private static EmptyComponent groupRow(int rowWidth, int contentWidth, SettingRow.Group group, boolean enabled,

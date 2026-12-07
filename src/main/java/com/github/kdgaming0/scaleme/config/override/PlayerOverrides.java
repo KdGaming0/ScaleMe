@@ -1,5 +1,7 @@
 package com.github.kdgaming0.scaleme.config.override;
 
+//? if >=1.21.9
+import com.github.kdgaming0.scaleme.util.HypixelParty;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.util.Mth;
 
@@ -38,7 +40,8 @@ public final class PlayerOverrides {
     }
 
     /**
-     * Some enabled override has an entry that can match someone: not blank, and not a broken regex.
+     * Some enabled override has an entry that can match someone: My Party while in a Hypixel party, or a name that is
+     * not blank and not a broken regex.
      */
     public static boolean anyEnabled() {
         count();
@@ -57,11 +60,21 @@ public final class PlayerOverrides {
         anyEnabled = false;
         anyHides = false;
         for (PlayerOverride override : all) {
-            if (!override.enabled || override.entries.stream().noneMatch(entry -> !entry.value.trim().isEmpty() && !entry.isBroken()))
+            if (!override.enabled || override.entries.stream().noneMatch(PlayerOverrides::canMatch))
                 continue;
             anyEnabled = true;
             if (override.visibility == OverrideVisibility.HIDE) anyHides = true;
         }
+    }
+
+    // HypixelParty calls changed() when the party changes, so the count follows it.
+    private static boolean canMatch(PlayerOverride.Entry entry) {
+        if (entry.hasText()) return !entry.value.trim().isEmpty() && !entry.isBroken();
+        // My Party needs Hypixel's party, known from 1.21.9.
+        //? if >=1.21.9 {
+        return HypixelParty.inParty();
+        //?} else
+        //return false;
     }
 
     // Leave fields missing from a hand-edited file null.

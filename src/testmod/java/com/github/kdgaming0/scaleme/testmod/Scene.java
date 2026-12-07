@@ -16,6 +16,8 @@ public final class Scene {
     final Runnable settings;
     CameraType camera = CameraType.FIRST_PERSON;
     HypixelLocation.Zone zone = HypixelLocation.Zone.OFF_HYPIXEL;
+    // The SkyBlock island faked with an OPEN zone; null for none.
+    String skyblockArea;
     String mainHand = "air";
     String offHand = "air";
     String head = "air";
@@ -126,6 +128,13 @@ public final class Scene {
 
     public Scene zone(HypixelLocation.Zone zone) {
         this.zone = zone;
+        return this;
+    }
+
+    // On SkyBlock, on this island (1.21.9 and newer).
+    public Scene skyblockArea(String area) {
+        this.zone = HypixelLocation.Zone.OPEN;
+        this.skyblockArea = area;
         return this;
     }
 

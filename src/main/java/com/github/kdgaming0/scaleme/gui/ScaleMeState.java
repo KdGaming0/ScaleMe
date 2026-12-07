@@ -30,6 +30,7 @@ public final class ScaleMeState {
     public MobOverride openMobOverride;
     public PlayerOverride openPlayerOverride;
     public boolean groupPickerOpen;
+    public boolean islandsOpen;
     public Component notice;
     public final PresetChoice presets = new PresetChoice();
     public final ShareChoice share = new ShareChoice();
@@ -62,6 +63,7 @@ public final class ScaleMeState {
     public void leavePage() {
         presets.close();
         groupPickerOpen = false;
+        islandsOpen = false;
         notice = null;
     }
 

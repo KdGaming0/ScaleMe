@@ -96,6 +96,13 @@ public abstract class OverrideEntry {
         return current;
     }
 
+    /**
+     * Whether the entry is made of its text; one without text (My Party) matches by itself.
+     */
+    public boolean hasText() {
+        return true;
+    }
+
     public boolean isBroken() {
         return isName() && regex && !value.isEmpty() && pattern() == null;
     }

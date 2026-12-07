@@ -44,9 +44,9 @@ public class PresetDropdownComponent extends AbstractComponent {
     private static final String KEY = "scaleme.screen.preset";
     private static final Identifier FIELD = Identifier.withDefaultNamespace("widget/slider");
     private static final Identifier FIELD_HOVERED = Identifier.withDefaultNamespace("widget/slider_highlighted");
-    private static final int OPTION_HEIGHT = 16;
+    static final int OPTION_HEIGHT = 16;
     private static final int DIVIDER_ROOM = 5;
-    private static final int TRAY_PADDING = ScaleMeStyle.FRAME_EDGE + 1;
+    static final int TRAY_PADDING = ScaleMeStyle.FRAME_EDGE + 1;
     private static final int ICON_SIZE = 8;
     private static final int BUTTON_PADDING = 16;
     private static final float QUARTER_TURN = (float) (Math.PI / 2);
@@ -66,7 +66,10 @@ public class PresetDropdownComponent extends AbstractComponent {
         // The menu rebuilds after every change, so the match is found once here rather than every frame.
         HandPreset matching = presets.matching();
 
-        Header header = new Header(width, open, matching, this::getHeight, () -> {
+        // Settings that match no preset have no choice to show, only an invitation to make one.
+        Component value = matching == null ? Component.translatable(KEY + ".choose") : matching.label();
+        Header header = new Header(width, Component.translatable(KEY), Tooltip.create(Component.translatable(KEY + ".tooltip")),
+                open, value, matching != null, this::getHeight, () -> {
             presets.open = !presets.open;
             rebuild.run();
         });
@@ -183,15 +186,21 @@ public class PresetDropdownComponent extends AbstractComponent {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, int parentWidth, int parentHeight) {
         graphics.nextStratum();
-        if (!open) return;
-        int x = getTotalX();
-        int top = getTotalY() + ScaleMeStyle.ROW_HEIGHT;
-        int bottom = getTotalY() + getHeight();
-        graphics.fill(x, top, x + getWidth(), bottom, ScaleMeStyle.TRAY_FILL);
+        if (open) extractTray(graphics, this, dividers);
+    }
+
+    // The open tray under the header, with lines between groups at the given heights from the component's top.
+    static void extractTray(GuiGraphicsExtractor graphics, AbstractComponent dropdown, List<Integer> dividers) {
+        int x = dropdown.getTotalX();
+        int y = dropdown.getTotalY();
+        int width = dropdown.getWidth();
+        int top = y + ScaleMeStyle.ROW_HEIGHT;
+        int bottom = y + dropdown.getHeight();
+        graphics.fill(x, top, x + width, bottom, ScaleMeStyle.TRAY_FILL);
         for (int dividerY : dividers) {
-            graphics.fill(x + TRAY_PADDING, getTotalY() + dividerY, x + getWidth() - TRAY_PADDING, getTotalY() + dividerY + 1, ScaleMeStyle.TRAY_DIVIDER);
+            graphics.fill(x + TRAY_PADDING, y + dividerY, x + width - TRAY_PADDING, y + dividerY + 1, ScaleMeStyle.TRAY_DIVIDER);
         }
-        frame(graphics, x, getTotalY(), getWidth(), getHeight(), top, bottom);
+        frame(graphics, x, y, width, dropdown.getHeight(), top, bottom);
     }
 
     // The part of the frame around the whole dropdown that lies between two heights. The button is drawn after the
@@ -202,21 +211,24 @@ public class PresetDropdownComponent extends AbstractComponent {
         graphics.disableScissor();
     }
 
-    // The label, the applied choice and an arrow: down while closed, up while open.
-    private static class Header extends ScaleMeButton {
-        private static final Component CHOOSE = Component.translatable(KEY + ".choose");
+    // The label, the applied choice and an arrow: down while closed, up while open. The choice is gold when it is
+    // one, grey when it is only a placeholder.
+    static class Header extends ScaleMeButton {
         private final boolean open;
-        private final @Nullable HandPreset matching;
+        private final Component value;
+        private final boolean chosen;
         private final IntSupplier dropdownHeight;
         private final Runnable onPress;
 
-        Header(int width, boolean open, @Nullable HandPreset matching, IntSupplier dropdownHeight, Runnable onPress) {
-            super(0, 0, width, ScaleMeStyle.ROW_HEIGHT, Component.translatable(KEY));
+        Header(int width, Component label, @Nullable Tooltip tooltip, boolean open, Component value, boolean chosen,
+               IntSupplier dropdownHeight, Runnable onPress) {
+            super(0, 0, width, ScaleMeStyle.ROW_HEIGHT, label);
             this.open = open;
-            this.matching = matching;
+            this.value = value;
+            this.chosen = chosen;
             this.dropdownHeight = dropdownHeight;
             this.onPress = onPress;
-            setTooltip(Tooltip.create(Component.translatable(KEY + ".tooltip")));
+            setTooltip(tooltip);
         }
 
         @Override
@@ -235,18 +247,20 @@ public class PresetDropdownComponent extends AbstractComponent {
             Font font = Minecraft.getInstance().font;
             int textY = ScaleMeStyle.textY(font, getY(), getHeight());
             int arrowX = getX() + getWidth() - SettingWidget.TEXT_INSET - ICON_SIZE;
-            // Settings that match no preset have no choice to show, only an invitation to make one.
-            Component value = matching == null ? CHOOSE : matching.label();
-            int valueColor = !active ? ScaleMeStyle.TEXT_DISABLED : matching == null ? ScaleMeStyle.SECONDARY_TEXT : ScaleMeStyle.ACCENT;
-            graphics.text(font, getMessage(), getX() + SettingWidget.TEXT_INSET, textY, active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED, true);
-            graphics.text(font, value, arrowX - SettingWidget.VALUE_GAP - font.width(value), textY, valueColor, true);
+            int valueColor = !active ? ScaleMeStyle.TEXT_DISABLED : chosen ? ScaleMeStyle.ACCENT : ScaleMeStyle.SECONDARY_TEXT;
+            int labelX = getX() + SettingWidget.TEXT_INSET;
+            graphics.text(font, getMessage(), labelX, textY, active ? ScaleMeStyle.TEXT : ScaleMeStyle.TEXT_DISABLED, true);
+            // A long choice, such as many islands, is cut short before the label.
+            int valueRoom = arrowX - SettingWidget.VALUE_GAP * 2 - labelX - font.width(getMessage());
+            String shown = ScaleMeStyle.fit(font, value.getString(), valueRoom);
+            graphics.text(font, ScaleMeStyle.line(shown), arrowX - SettingWidget.VALUE_GAP - font.width(shown), textY, valueColor, true);
             ScaleMeStyle.icon(graphics, ScaleMeStyle.ICON_ARROW, arrowX, getY() + (getHeight() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE,
                     active ? ScaleMeStyle.TEXT : ScaleMeStyle.VANILLA_INACTIVE_TEXT, open ? -QUARTER_TURN : QUARTER_TURN);
         }
     }
 
     // A line of the tray: flat, lit up under the mouse, and marked when it is the one applied.
-    private static class Option extends ScaleMeButton {
+    static class Option extends ScaleMeButton {
         private final boolean selected;
         private final Runnable onPress;
 
@@ -265,12 +279,13 @@ public class PresetDropdownComponent extends AbstractComponent {
         @Override
         protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             graphics.nextStratum();
-            if (isHoveredOrFocused())
+            if (active && isHoveredOrFocused())
                 graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
             Font font = Minecraft.getInstance().font;
             // Text and check mark line up with the button's label and arrow above.
             int inset = SettingWidget.TEXT_INSET - TRAY_PADDING;
-            graphics.text(font, getMessage(), getX() + inset, ScaleMeStyle.textY(font, getY(), getHeight()), ScaleMeStyle.TEXT, true);
+            graphics.text(font, getMessage(), getX() + inset, ScaleMeStyle.textY(font, getY(), getHeight()),
+                    active ? ScaleMeStyle.TEXT : ScaleMeStyle.SECONDARY_TEXT, true);
             if (selected) {
                 ScaleMeStyle.icon(graphics, ScaleMeStyle.ICON_CHECKMARK, getX() + getWidth() - inset - ICON_SIZE,
                         getY() + (getHeight() - ICON_SIZE) / 2, ICON_SIZE, ICON_SIZE, ScaleMeStyle.ACCENT, false);

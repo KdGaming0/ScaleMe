@@ -32,6 +32,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.gui.Hud;
 //?} else
 //import net.minecraft.client.gui.Gui;
+//? if neoforge {
+/*import com.github.kdgaming0.scaleme.util.Screens;
+*///?}
 
 // The settings menu's hooks into the HUD: the overlay it fakes, and the HUD moved into the preview area.
 //? if >=26.2 {
@@ -95,12 +98,96 @@ public abstract class PreviewHudMixin {
         graphics.pose().translate(PreviewViewport.x(), PreviewViewport.y());
         PreviewViewport.setDrawingHud(true);
         try {
+            //? if neoforge {
+            /*scaleme$extractPreviewParts(graphics, deltaTracker);
+            *///?} else
             original.call(graphics, deltaTracker);
         } finally {
             PreviewViewport.setDrawingHud(false);
             graphics.pose().popMatrix();
         }
     }
+
+    //? if neoforge {
+    /*@Shadow
+    public int leftHeight;
+
+    @Shadow
+    public int rightHeight;
+
+    @Shadow
+    protected abstract void updateContextualBarRenderer();
+
+    @Shadow
+    protected abstract void extractCameraOverlays(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractHealthLevel(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractArmorLevel(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractFoodLevel(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractVehicleHealth(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractAirLevel(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractContextualInfoBarBackground(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractExperienceLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractContextualInfoBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void maybeExtractSelectedItemName(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void maybeExtractSpectatorTooltip(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    // NeoForge draws the HUD as named layers that mods add to or replace, with events around each. The preview draws
+    // only vanilla's own layers that the Hand and View tabs need, in NeoForge's order (Hud.registerVanillaLayers).
+    @Unique
+    private void scaleme$extractPreviewParts(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        //? if >=26.2
+        minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden = Screens.hudHidden();
+        if (Screens.hudHidden()) return;
+
+        leftHeight = 39;
+        rightHeight = 39;
+        updateContextualBarRenderer();
+        extractCameraOverlays(graphics, deltaTracker);
+        extractCrosshair(graphics, deltaTracker);
+        graphics.nextStratum();
+        extractHotbar(graphics, deltaTracker);
+        boolean survival = minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
+        if (survival) {
+            extractHealthLevel(graphics);
+            extractArmorLevel(graphics);
+            extractFoodLevel(graphics);
+        }
+        extractVehicleHealth(graphics);
+        if (survival) extractAirLevel(graphics);
+        extractContextualInfoBarBackground(graphics, deltaTracker);
+        extractExperienceLevel(graphics, deltaTracker);
+        extractContextualInfoBar(graphics, deltaTracker);
+        maybeExtractSelectedItemName(graphics, deltaTracker);
+        maybeExtractSpectatorTooltip(graphics, deltaTracker);
+    }
+    *///?}
 
     @CompatHook(MenuPreview.HUD_HOOK)
     @ModifyExpressionValue(require = 0,

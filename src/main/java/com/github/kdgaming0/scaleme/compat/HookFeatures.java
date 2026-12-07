@@ -15,6 +15,7 @@ public final class HookFeatures {
     public static final String TOTEM_ANIMATION = "Totem animation settings";
     public static final String CAMERA_DISTANCE = "Third-person camera distance";
     public static final String CROSSHAIR = "Third-person crosshair";
+    public static final String HIDDEN_PLAYER_PARTICLES = "Hiding hidden players' particles";
     public static final String NAME_TAG_BACKGROUND = "Name tag background";
     public static final String NAME_TAG_SHADOW = "Name tag text shadow";
     public static final String NAME_TAGS_THROUGH_WALLS = "Name tags through walls";

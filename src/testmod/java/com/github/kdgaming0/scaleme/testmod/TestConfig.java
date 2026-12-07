@@ -7,11 +7,14 @@ import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.preview.MenuPreview;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
+//? if >=1.21.9
+import com.github.kdgaming0.scaleme.util.HypixelParty;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -42,6 +45,9 @@ final class TestConfig {
             }
             for (OverrideList<?, ?> kind : OverrideLists.ALL) kind.restore("[]");
             ThirdPersonCamera.resetZoom();
+            // Hypixel code only exists on 1.21.9 and newer.
+            //? if >=1.21.9
+            HypixelParty.onPartyInfo(false, List.of());
             // Only in memory; a scene that saves a preset writes the instance's file, which runTestWorld deletes.
             Field ownPresets = UserHandPresets.class.getDeclaredField("presets");
             ownPresets.setAccessible(true);

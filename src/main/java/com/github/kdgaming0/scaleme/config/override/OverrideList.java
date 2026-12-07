@@ -115,7 +115,7 @@ public final class OverrideList<T extends OverrideList.Listed<E>, E extends Over
         List<T> overrides = fromJson(json);
         for (T override : overrides) {
             shareRepair.accept(override);
-            override.entries().removeIf(entry -> entry.value.trim().isEmpty());
+            override.entries().removeIf(entry -> entry.hasText() && entry.value.trim().isEmpty());
         }
         return overrides;
     }

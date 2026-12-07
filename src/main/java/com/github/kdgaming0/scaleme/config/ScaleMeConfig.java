@@ -4,6 +4,8 @@ import com.github.kdgaming0.scaleme.ScaleMe;
 import eu.midnightdust.lib.config.MidnightConfig;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 @SuppressWarnings("unused")
 public class ScaleMeConfig extends MidnightConfig {
@@ -550,6 +552,21 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = VIEW, isSlider = true, min = 1, max = 64)
     public static int hideOtherPlayersDistance = 8;
 
+    // The SkyBlock area filter only exists where Hypixel's location is known, 1.21.9 and newer. Hidden from the
+    // classic menu, since the live menu shows it only while you are on SkyBlock.
+    //? if >=1.21.9 {
+    @Hidden
+    @Entry(category = VIEW)
+    public static boolean hideOnlyInChosenAreas = false;
+
+    @Hidden
+    @Entry(category = VIEW)
+    public static List<String> hideInSkyblockAreas = new ArrayList<>();
+    //?}
+
+    @Entry(category = VIEW)
+    public static HiddenPlayerParticles hiddenPlayerParticles = HiddenPlayerParticles.THEIRS;
+
     @Comment(category = VIEW, centered = true)
     public static Comment overlays;
 
@@ -589,6 +606,8 @@ public class ScaleMeConfig extends MidnightConfig {
 
     public enum HideOtherPlayers {OFF, EVERYWHERE, WITHIN}
 
+    public enum HiddenPlayerParticles {SHOW, THEIRS, NEARBY}
+
     public enum BlockPose {AUTO, ALWAYS, NEVER}
 
     public enum RepeatedSwings {RESTART, FINISH_FIRST, HOLD_AT_BOTTOM}
@@ -600,6 +619,11 @@ public class ScaleMeConfig extends MidnightConfig {
     //? if >=1.21.9 {
     @Entry(category = OTHER)
     public static boolean showHypixelNotice = true;
+
+    // The SkyBlock areas visited so far, offered in the area filter. Other, so share codes leave it out.
+    @Hidden
+    @Entry(category = OTHER)
+    public static List<String> seenSkyblockAreas = new ArrayList<>();
     //?}
 
     @Hidden

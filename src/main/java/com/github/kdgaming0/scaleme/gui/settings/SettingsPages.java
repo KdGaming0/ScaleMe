@@ -7,6 +7,7 @@ import com.github.kdgaming0.scaleme.gui.OverrideKind;
 import com.github.kdgaming0.scaleme.gui.component.preview.LineupGroup;
 import com.github.kdgaming0.scaleme.gui.settings.Page.PreviewMode;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
+import com.github.kdgaming0.scaleme.util.HypixelLocation;
 
 import java.util.List;
 
@@ -214,6 +215,12 @@ public final class SettingsPages {
                 .setting("hideOtherPlayersMode", NONE)
                 .visibleWhen(() -> ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.WITHIN, rows -> rows
                         .setting("hideOtherPlayersDistance", NONE))
+                .visibleWhen(() -> ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF
+                        && HypixelLocation.onSkyblock(), rows -> rows
+                        .setting("hideOnlyInChosenAreas", NONE)
+                        .visibleWhen(() -> ScaleMeConfig.hideOnlyInChosenAreas, areas -> areas
+                                .skyblockAreas("hideInSkyblockAreas", NONE)))
+                .needsHook(HookFeatures.HIDDEN_PLAYER_PARTICLES, rows -> rows.setting("hiddenPlayerParticles", NONE))
                 .header("overlays")
                 .needsHook(HookFeatures.FIRE_OVERLAY_HEIGHT, rows -> rows.setting("fireOverlayLower", FIRE_OVERLAY))
                 .needsHook(HookFeatures.FIRE_OVERLAY_OPACITY, rows -> rows.setting("fireOverlayOpacity", FIRE_OVERLAY))

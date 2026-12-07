@@ -18,11 +18,16 @@ public final class ThirdPersonCamera {
 
     public static float distance() {
         float distance = clamp(ScaleMeConfig.thirdPersonDistance + zoom);
-        return EntityScales.isLimitedZone() ? Math.min(distance, VANILLA_DISTANCE) : distance;
+        return onHypixel() ? Math.min(distance, VANILLA_DISTANCE) : distance;
     }
 
     public static boolean isLimited() {
-        return EntityScales.isLimitedZone() && ScaleMeConfig.thirdPersonDistance > VANILLA_DISTANCE;
+        return onHypixel() && ScaleMeConfig.thirdPersonDistance > VANILLA_DISTANCE;
+    }
+
+    // A farther camera is never allowed on Hypixel, lobbies and SkyBlock included.
+    private static boolean onHypixel() {
+        return HypixelLocation.zone() != HypixelLocation.Zone.OFF_HYPIXEL;
     }
 
     public static void scroll(double amount) {

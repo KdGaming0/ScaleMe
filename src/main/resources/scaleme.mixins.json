@@ -12,6 +12,7 @@
     "AvatarRendererMixin",
     "CachedPerspectiveProjectionMatrixBufferMixin",
     "CameraMixin",
+    "ClientPacketListenerMixin",
     "EnderDragonRendererMixin",
     "EntityMixin",
     "EntityRenderDispatcherMixin",

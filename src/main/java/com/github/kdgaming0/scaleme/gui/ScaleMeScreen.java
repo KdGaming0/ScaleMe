@@ -243,6 +243,13 @@ public class ScaleMeScreen extends AbstractScreen {
 
     @Override
     public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        // The lineup stands in front of the world, so the world behind it gets the game's menu blur.
+        Page.PreviewMode mode = mode();
+        if (mode != Page.PreviewMode.LINEUP && mode != Page.PreviewMode.HELD_ITEMS) return;
+        //? if >=26.1 {
+        extractBlurredBackground(graphics);
+        //?} else
+        //renderBlurredBackground(graphics);
     }
 
     @Override

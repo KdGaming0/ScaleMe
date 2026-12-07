@@ -18,7 +18,10 @@ val requiredJava: JavaVersion = when {
 val versionedMixins: Map<String, Boolean> = sc.properties.raw("mixins").asMap()
     .map { (name, keptIn) -> name to !sc.eval(sc.current.version, keptIn.toString()) }.toMap()
 val excludedMixins = versionedMixins.filterValues { it }.keys
-versionedMixins.forEach { (name, dropped) -> sc.files.disable(dropped, "com/github/kdgaming0/scaleme/mixin/$name.java") }
+versionedMixins.forEach { (name, dropped) ->
+    sc.files.disable(dropped, "com/github/kdgaming0/scaleme/mixin/$name.java")
+    sc.files.disable(dropped, "com/github/kdgaming0/scaleme/platform/fabric/mixin/$name.java")
+}
 // The NeoForge side of the loader layer, built by neoforge.gradle.kts
 sc.files.disable(true, "com/github/kdgaming0/scaleme/platform/neoforge/")
 sc.files.disable(true, "com/github/kdgaming0/scaleme/testmod/platform/neoforge/")

@@ -36,6 +36,16 @@ public sealed interface SettingRow {
         }
     }
 
+    /**
+     * One on/off row per SkyBlock island for the list setting of chosen islands.
+     */
+    record AreaToggles(Setting setting, BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
+        @Override
+        public List<Setting> settings() {
+            return List.of(setting);
+        }
+    }
+
     record Group(Component title, List<Setting> settings, List<Component> labels,
                  BooleanSupplier visible, BooleanSupplier enabled) implements SettingRow {
     }

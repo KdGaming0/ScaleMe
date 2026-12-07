@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.platform.neoforge;
 
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import com.github.kdgaming0.scaleme.util.HypixelParty;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.hypixel.data.type.ServerType;
@@ -10,7 +11,9 @@ import net.hypixel.modapi.HypixelModAPI;
 import net.hypixel.modapi.HypixelModAPIImplementation;
 import net.hypixel.modapi.packet.HypixelPacket;
 import net.hypixel.modapi.packet.impl.clientbound.ClientboundHelloPacket;
+import net.hypixel.modapi.packet.impl.clientbound.ClientboundPartyInfoPacket;
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket;
+import net.hypixel.modapi.packet.impl.serverbound.ServerboundPartyInfoPacket;
 import net.hypixel.modapi.serializer.PacketSerializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
@@ -48,6 +51,9 @@ public final class NeoForgeHypixel implements HypixelModAPIImplementation {
         api.createHandler(ClientboundLocationPacket.class, packet -> HypixelLocation.onLocation(
                 packet.getServerType().map(ServerType::name), packet.getMap(), packet.getLobbyName()));
         api.subscribeToEventPacket(ClientboundLocationPacket.class);
+        api.createHandler(ClientboundPartyInfoPacket.class, packet ->
+                HypixelParty.onPartyInfo(packet.isInParty(), packet.getMembers()));
+        HypixelParty.setRequester(() -> api.sendPacket(new ServerboundPartyInfoPacket()));
     }
 
     static void registerPayloads(RegisterPayloadHandlersEvent event) {

@@ -30,8 +30,10 @@ public final class OverrideKind<T extends OverrideList.Listed<E>, E extends Over
             "scaleme.screen.mob_override.", MobOverrideDisplay::icon, MobOverrideDisplay::describe,
             MobOverride::new, ScaleMeScreen::openMobOverride);
     public static final OverrideKind<PlayerOverride, PlayerOverride.Entry> PLAYERS = new OverrideKind<>(OverrideLists.PLAYERS,
-            "scaleme.screen.player_override.", entry -> new ItemStack(entry.regex ? Items.NAME_TAG : Items.PLAYER_HEAD),
-            entry -> Component.empty(), PlayerOverride::new, ScaleMeScreen::openPlayerOverride);
+            "scaleme.screen.player_override.", entry -> new ItemStack(entry.type == PlayerOverride.Type.PARTY ? Items.CAKE
+                    : entry.regex ? Items.NAME_TAG : Items.PLAYER_HEAD),
+            entry -> Component.translatable("scaleme.screen.player_override.entry.party"), PlayerOverride::new,
+            ScaleMeScreen::openPlayerOverride);
 
     public final OverrideList<T, E> code;
     public final String key;

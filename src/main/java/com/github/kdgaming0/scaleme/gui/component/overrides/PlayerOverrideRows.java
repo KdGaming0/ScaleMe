@@ -53,6 +53,13 @@ public final class PlayerOverrideRows {
             rows.screen.refresh();
         }), width + gap, true);
         rows.list.addComponent(row);
+
+        EmptyComponent partyRow = rows.row();
+        rows.place(partyRow, button(text("add_party"), rows.rowWidth, text("add_party.tooltip"), () -> {
+            rows.notice(PlayerOverrides.list().addEntry(override, Entry.party()), text("entry.party"));
+            rows.screen.refresh();
+        }), 0, !PlayerOverrides.list().has(override, Entry.party()));
+        rows.list.addComponent(partyRow);
     }
 
     private static Component text(String key) {

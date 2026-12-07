@@ -86,6 +86,12 @@ public record Page(Component title, PreviewMode mode, @Nullable LineupGroup line
             return this;
         }
 
+        Builder skyblockAreas(String field, PreviewTarget target) {
+            Setting setting = Setting.of(field, target, hook);
+            if (setting != null) rows.add(new SettingRow.AreaToggles(setting, visible, enabled));
+            return this;
+        }
+
         /**
          * Sliders named {@code prefix + suffix}, such as mainItemX, mainItemY and mainItemZ, in one row.
          */

@@ -3,6 +3,11 @@ package com.github.kdgaming0.scaleme;
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
+//? if >=1.21.9 {
+import com.github.kdgaming0.scaleme.util.HypixelLocation;
+import com.github.kdgaming0.scaleme.util.HypixelParty;
+import com.github.kdgaming0.scaleme.util.SkyblockAreas;
+//?}
 import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
 import eu.midnightdust.lib.config.MidnightConfig;
@@ -35,6 +40,12 @@ public final class ScaleMeClient {
 
     public static void onEndTick(Minecraft client) {
         ScaleMeKeys.tick(client);
+        // Hypixel code only exists on 1.21.9 and newer.
+        //? if >=1.21.9 {
+        HypixelLocation.tick();
+        HypixelParty.tick();
+        SkyblockAreas.tick();
+        //?}
     }
 
     private static void showFirstJoinNotice(Minecraft client) {
