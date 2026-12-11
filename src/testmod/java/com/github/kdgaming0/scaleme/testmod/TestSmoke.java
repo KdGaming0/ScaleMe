@@ -153,8 +153,12 @@ final class TestSmoke {
             RenderExtrasHolder extras = RenderExtrasHolder.of(state);
             String who = entity.getScoreboardName() + " (" + MobScales.typeId(entity) + ")";
             expect(who, "other scale", extras.scaleme$otherScale(), EntityScales.otherEntityScale(entity));
-            // An armor stand's tag is sized by its label layout instead.
-            if (!(entity instanceof ArmorStand)) {
+            // An armor stand's tag is sized by its label layout instead; unnamed entities skip tag scale extraction.
+            //? if >=26.1 {
+            boolean hasTag = state.nameTag != null || state.scoreText != null;
+            //?} else
+            //boolean hasTag = state.nameTag != null;
+            if (!(entity instanceof ArmorStand) && hasTag) {
                 expect(who, "name tag scale", extras.scaleme$nameTagScale(), NameTagScales.nameTagScale(entity) * NameTagScales.distanceTagScale(entity));
             }
             if (entity instanceof EnderDragon dragon) expect(who, "model scale", extras.scaleme$modelScale(), EntityScales.mobScale(dragon));

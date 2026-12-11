@@ -16,8 +16,6 @@ import net.minecraft.world.phys.Vec3;
 public final class NameTagScales {
     public enum TagKind {OWNER, OTHERS, NPC, ARMOR_STAND, ITEM, OTHER}
 
-    private static final TagKind[] TAG_KINDS = TagKind.values();
-
     // Past this distance a tag stops shrinking, as far as Name Tag Size at Distance asks.
     private static final double KEEP_SIZE_FROM = 8.0D;
 
@@ -31,8 +29,8 @@ public final class NameTagScales {
     public static float nameTagScale(Entity entity) {
         if (!ScaleGates.tags || isTagSizeLimited(entity)) return 1.0F;
         if (entity instanceof Player player && !EntityScales.isOwner(player)) {
-            Float override = PlayerScales.tagScale(player);
-            if (override != null) return override;
+            float override = PlayerScales.tagScale(player);
+            if (override >= 0.0F) return override;
         }
 
         return configuredTagScale(tagKind(entity));
@@ -71,22 +69,30 @@ public final class NameTagScales {
     }
 
     public static float distanceTagScale(Entity entity) {
-        if (!ScaleGates.tags) return 1.0F;
+        if (!ScaleGates.distanceSize) return 1.0F;
         return distanceTagScale(entity, configuredDistanceSize(tagKind(entity)));
     }
 
     public static float distanceTagScale(Entity entity, int strength) {
         if (strength == 0 || isTagSizeLimited(entity)) return 1.0F;
 
-        double distance = cameraPosition().distanceTo(entity.position().add(0.0D, entity.getBbHeight(), 0.0D));
-        if (distance <= KEEP_SIZE_FROM || !isInLevel(entity)) return 1.0F;
-        return (float) Math.pow(distance / KEEP_SIZE_FROM, strength / 100.0D);
+        Vec3 cam = cameraPosition();
+        double dx = cam.x - entity.getX();
+        double dy = cam.y - (entity.getY() + entity.getBbHeight());
+        double dz = cam.z - entity.getZ();
+        double distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq <= KEEP_SIZE_FROM * KEEP_SIZE_FROM || !isInLevel(entity)) return 1.0F;
+        return (float) Math.pow(Math.sqrt(distSq) / KEEP_SIZE_FROM, strength / 100.0D);
     }
 
     public static boolean isNameTagTooFar(Entity entity) {
         int max = ScaleMeConfig.nameTagMaxDistance;
         if (max >= 64) return false;
-        return cameraPosition().distanceToSqr(entity.position()) > (double) max * max && isInLevel(entity);
+        Vec3 cam = cameraPosition();
+        double dx = cam.x - entity.getX();
+        double dy = cam.y - entity.getY();
+        double dz = cam.z - entity.getZ();
+        return dx * dx + dy * dy + dz * dz > (double) max * max && isInLevel(entity);
     }
 
     public static float labelTagScale(float configured) {
@@ -95,20 +101,22 @@ public final class NameTagScales {
 
     // Whether any name tag could be drawn larger, checked before reading an entity's name.
     static boolean canEnlargeTags() {
-        if (usesDistanceSize() || PlayerOverrides.anyEnabled() || MenuPreview.showsSizes()) return true;
-        for (TagKind kind : TAG_KINDS) {
-            if (configuredTagScale(kind) > 1.0F) return true;
-        }
-        return false;
+        return usesDistanceSize() || PlayerOverrides.anyEnabled() || MenuPreview.showsSizes() || enlargesTagScale();
+    }
+
+    static boolean enlargesTagScale() {
+        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale > 1.0F;
+        return ScaleMeConfig.ownerNameTagScale > 1.0F || ScaleMeConfig.othersNameTagScale > 1.0F
+                || ScaleMeConfig.npcNameTagScale > 1.0F || ScaleMeConfig.armorStandNameTagScale > 1.0F
+                || ScaleMeConfig.itemNameTagScale > 1.0F || ScaleMeConfig.otherNameTagScale > 1.0F;
     }
 
     // Whether any name tag size is set to something other than 1, before player overrides and the menu preview.
-    static boolean changesTags() {
-        if (usesDistanceSize()) return true;
-        for (TagKind kind : TAG_KINDS) {
-            if (configuredTagScale(kind) != 1.0F) return true;
-        }
-        return false;
+    static boolean changesTagScale() {
+        if (!ScaleMeConfig.splitNameTagScale) return ScaleMeConfig.nameTagScale != 1.0F;
+        return ScaleMeConfig.ownerNameTagScale != 1.0F || ScaleMeConfig.othersNameTagScale != 1.0F
+                || ScaleMeConfig.npcNameTagScale != 1.0F || ScaleMeConfig.armorStandNameTagScale != 1.0F
+                || ScaleMeConfig.itemNameTagScale != 1.0F || ScaleMeConfig.otherNameTagScale != 1.0F;
     }
 
     // Whether the Hypixel limits change a name tag size that is set here.
@@ -127,11 +135,11 @@ public final class NameTagScales {
         return ScaleMeConfig.ownerNameTagScale != 1.0F || ScaleMeConfig.othersNameTagScale != 1.0F;
     }
 
-    private static boolean usesDistanceSize() {
-        for (TagKind kind : TAG_KINDS) {
-            if (configuredDistanceSize(kind) > 0) return true;
-        }
-        return false;
+    static boolean usesDistanceSize() {
+        if (!ScaleMeConfig.splitNameTagDistanceSize) return ScaleMeConfig.nameTagDistanceSize > 0;
+        return ScaleMeConfig.ownerTagDistanceSize > 0 || ScaleMeConfig.othersTagDistanceSize > 0
+                || ScaleMeConfig.npcTagDistanceSize > 0 || ScaleMeConfig.armorStandTagDistanceSize > 0
+                || ScaleMeConfig.itemTagDistanceSize > 0 || ScaleMeConfig.otherTagDistanceSize > 0;
     }
 
     private static boolean isTagSizeLimited(Entity entity) {

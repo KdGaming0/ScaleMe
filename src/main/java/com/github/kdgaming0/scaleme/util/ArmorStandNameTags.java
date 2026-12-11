@@ -66,8 +66,8 @@ public final class ArmorStandNameTags {
         if (isNpcLabel && playerOverrides && layout.npc != null) {
             npcScale = EntityScales.npcScale(layout.npc);
             moveTagWithNpcScale = ScaleMeConfig.moveNameTagWithScale && npcScale != 1.0F;
-            Float overrideTag = PlayerScales.tagScale(layout.npc);
-            if (overrideTag != null) npcTagScale = NameTagScales.labelTagScale(overrideTag) * npcDistanceScale;
+            float overrideTag = PlayerScales.tagScale(layout.npc);
+            if (overrideTag >= 0.0F) npcTagScale = NameTagScales.labelTagScale(overrideTag) * npcDistanceScale;
         }
 
         float tagScale = isNpcLabel ? npcTagScale : standTagScale;
@@ -104,7 +104,7 @@ public final class ArmorStandNameTags {
 
     // Runs from the culling check, so a tag raised above its stand is found before the stand is ever drawn.
     public static Layout cullLayout(ArmorStand stand) {
-        return canChangeLabels() && stand.shouldShowName() ? resolve(stand) : null;
+        return ScaleGates.changeLabels && stand.shouldShowName() ? resolve(stand) : null;
     }
 
     // Whether resolve could change any stand, from the settings alone, checked before reading a stand's name.

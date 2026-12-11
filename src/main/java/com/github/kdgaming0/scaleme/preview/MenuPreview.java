@@ -27,6 +27,7 @@ public final class MenuPreview {
 
     private static final int TOTEM_PAUSE_TICKS = 10;
     private static final Map<Entity, Sizes> SIZES = new IdentityHashMap<>();
+    private static boolean hasSizes;
     private static Entity ownerStandIn;
     private static ItemOverride edited;
     private static boolean blockPose;
@@ -42,30 +43,39 @@ public final class MenuPreview {
      */
     public static void show(Entity entity, DoubleSupplier model, DoubleSupplier tag, DoubleSupplier heldItem) {
         SIZES.put(entity, new Sizes(model, tag, heldItem));
+        hasSizes = true;
         ScaleGates.refresh();
     }
 
-    public static Float scale(Entity entity) {
-        Sizes sizes = sizes(entity);
-        return sizes == null ? null : (float) sizes.model.getAsDouble();
+    /**
+     * Returns the preview model scale, or {@code -1.0F} when none is set for this entity.
+     */
+    public static float scale(Entity entity) {
+        if (!hasSizes) return -1.0F;
+        Sizes sizes = SIZES.get(entity);
+        return sizes == null ? -1.0F : (float) sizes.model.getAsDouble();
     }
 
-    public static Float tagScale(Entity entity) {
-        Sizes sizes = sizes(entity);
-        return sizes == null || sizes.tag == null ? null : (float) sizes.tag.getAsDouble();
+    /**
+     * Returns the preview name tag scale, or {@code -1.0F} when none is set for this entity.
+     */
+    public static float tagScale(Entity entity) {
+        if (!hasSizes) return -1.0F;
+        Sizes sizes = SIZES.get(entity);
+        return sizes == null || sizes.tag == null ? -1.0F : (float) sizes.tag.getAsDouble();
     }
 
-    public static Float heldItemScale(Entity entity) {
-        Sizes sizes = sizes(entity);
-        return sizes == null || sizes.heldItem == null ? null : (float) sizes.heldItem.getAsDouble();
+    /**
+     * Returns the preview held item scale, or {@code -1.0F} when none is set for this entity.
+     */
+    public static float heldItemScale(Entity entity) {
+        if (!hasSizes) return -1.0F;
+        Sizes sizes = SIZES.get(entity);
+        return sizes == null || sizes.heldItem == null ? -1.0F : (float) sizes.heldItem.getAsDouble();
     }
 
     public static boolean showsSizes() {
-        return !SIZES.isEmpty();
-    }
-
-    private static Sizes sizes(Entity entity) {
-        return SIZES.isEmpty() ? null : SIZES.get(entity);
+        return hasSizes;
     }
 
     /**
@@ -84,6 +94,7 @@ public final class MenuPreview {
      */
     public static void clearEntities() {
         SIZES.clear();
+        hasSizes = false;
         ownerStandIn = null;
         ScaleGates.refresh();
     }

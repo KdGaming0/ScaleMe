@@ -74,7 +74,7 @@ public abstract class ItemEntityRendererMixin {
         RenderExtrasHolder extras = RenderExtrasHolder.of(state);
         extras.scaleme$setOnGround(DroppedItemPhysics.resting(entity));
         extras.scaleme$setRestAngle(entity.bobOffs);
-        DroppedItemPhysics.raiseNameTag(state);
+        DroppedItemPhysics.raiseNameTag(entity, state);
     }
 
     @Unique
@@ -96,9 +96,9 @@ public abstract class ItemEntityRendererMixin {
 
     @WrapOperation(method = SUBMIT, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
     private void scaleme$raise(PoseStack poseStack, float xo, float yo, float zo, Operation<Void> original,
-                               @Local(argsOnly = true) ItemEntityRenderState state) {
+                               @Local(argsOnly = true) ItemEntityRenderState state, @Local AABB bounds) {
         if (DroppedItemPhysics.liesFlat(state)) {
-            DroppedItemPhysics.raise(poseStack, state);
+            DroppedItemPhysics.raise(poseStack, bounds, state.count);
         } else {
             original.call(poseStack, xo, yo, zo);
         }
@@ -114,16 +114,16 @@ public abstract class ItemEntityRendererMixin {
     //? if >=26.3 {
     @WrapOperation(method = SUBMIT, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotate(Lcom/mojang/math/Axis;F)V"))
     private void scaleme$layDown(PoseStack poseStack, Axis axis, float angle, Operation<Void> original,
-                                 @Local(argsOnly = true) ItemEntityRenderState state) {
+                                 @Local(argsOnly = true) ItemEntityRenderState state, @Local AABB bounds) {
         original.call(poseStack, axis, angle);
-        if (DroppedItemPhysics.liesFlat(state)) DroppedItemPhysics.layDown(poseStack, state);
+        if (DroppedItemPhysics.liesFlat(state)) DroppedItemPhysics.layDown(poseStack, bounds);
     }
     //?} else {
     /*@WrapOperation(method = SUBMIT, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
     private void scaleme$layDown(PoseStack poseStack, Quaternionfc rotation, Operation<Void> original,
-                                 @Local(argsOnly = true) ItemEntityRenderState state) {
+                                 @Local(argsOnly = true) ItemEntityRenderState state, @Local AABB bounds) {
         original.call(poseStack, rotation);
-        if (DroppedItemPhysics.liesFlat(state)) DroppedItemPhysics.layDown(poseStack, state);
+        if (DroppedItemPhysics.liesFlat(state)) DroppedItemPhysics.layDown(poseStack, bounds);
     }
     *///?}
 

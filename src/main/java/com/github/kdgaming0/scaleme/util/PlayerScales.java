@@ -16,17 +16,17 @@ public final class PlayerScales {
     }
 
     public static float modelScale(Player player, float fallback) {
-        Float preview = MenuPreview.scale(player);
-        if (preview != null) return preview;
+        float preview = MenuPreview.scale(player);
+        if (preview >= 0.0F) return preview;
         PlayerOverride override = overrideFor(player);
         return override != null ? override.scale : fallback;
     }
 
-    public static Float tagScale(Player player) {
-        Float preview = MenuPreview.tagScale(player);
-        if (preview != null) return preview;
+    public static float tagScale(Player player) {
+        float preview = MenuPreview.tagScale(player);
+        if (preview >= 0.0F) return preview;
         PlayerOverride override = overrideFor(player);
-        return override != null ? override.nameTagScale : null;
+        return override != null ? override.nameTagScale : -1.0F;
     }
 
     public static PlayerOverride overrideFor(Player player) {

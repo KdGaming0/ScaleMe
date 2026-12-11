@@ -19,6 +19,8 @@ import net.minecraft.network.chat.HoverEvent;
 
 // The client's startup and events. Each loader's entrypoint in platform/ registers the keys and commands and calls these.
 public final class ScaleMeClient {
+    private static boolean screenWasOpen;
+
     private ScaleMeClient() {
     }
 
@@ -35,7 +37,9 @@ public final class ScaleMeClient {
     }
 
     public static void onStartTick(Minecraft client) {
-        HandOverrides.mainChanged();
+        boolean screenOpen = Screens.anyOpen();
+        if (screenOpen || screenWasOpen) HandOverrides.mainChanged();
+        screenWasOpen = screenOpen;
     }
 
     public static void onEndTick(Minecraft client) {

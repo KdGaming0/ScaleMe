@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
+import com.github.kdgaming0.scaleme.util.EntityFacts;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -86,7 +87,15 @@ public abstract class EntityRendererMixin {
             //? if >=26.1
             state.scoreText = null;
         }
-        RenderExtrasHolder.of(state).scaleme$setNameTagScale(NameTagScales.nameTagScale(entity) * NameTagScales.distanceTagScale(entity));
+        // Unnamed in-level entities have no tag to draw, so skip the scale and distance math.
+        // Preview entities (not in a level) have state.nameTag set after extractRenderState.
+        //? if >=26.1 {
+        boolean hasTag = state.nameTag != null || state.scoreText != null;
+        //?} else
+        //boolean hasTag = state.nameTag != null;
+        float tagScale = hasTag || !EntityFacts.isInLevel(entity)
+                ? NameTagScales.nameTagScale(entity) * NameTagScales.distanceTagScale(entity) : 1.0F;
+        RenderExtrasHolder.of(state).scaleme$setNameTagScale(tagScale);
     }
 
     // A rider on a resized mob is drawn at the mob's scaled seat. Vanilla resets passengerOffset every extraction.
@@ -116,6 +125,17 @@ public abstract class EntityRendererMixin {
     )
     private void scaleme$applyNameTagScale(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
                                            SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
+        //? if >=26.1 {
+        if (state.nameTag == null && state.scoreText == null) {
+            original.call(renderer, state, poseStack, submitNodeCollector, camera);
+            return;
+        }
+        //?} else {
+        /*if (state.nameTag == null) {
+            original.call(renderer, state, poseStack, submitNodeCollector, camera);
+            return;
+        }
+        *///?}
         RenderExtrasHolder extras = RenderExtrasHolder.of(state);
         float scale = extras.scaleme$nameTagScale();
         // The whole renderer is already scaled for other entities, so the tag undoes that size, and its height unless

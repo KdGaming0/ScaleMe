@@ -59,7 +59,7 @@ public final class HeldItemTransform {
     public static void apply(PoseStack poseStack, InteractionHand hand, HumanoidArm mainArm) {
         HandSettings settings = HandOverrides.forHand(hand);
         boolean main = hand == InteractionHand.MAIN_HAND || settings.offHandSamePosition;
-        float size = size(hand);
+        float size = main ? settings.mainItemSize : settings.offItemSize;
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 

@@ -52,7 +52,7 @@ public abstract class LivingEntityRendererMixin {
 
         state.scale *= scale;
 
-        if (state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
+        if (state.nameTag != null && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(scale);
         }
     }

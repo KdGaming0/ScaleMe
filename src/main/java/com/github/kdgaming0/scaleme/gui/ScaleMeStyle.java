@@ -88,11 +88,11 @@ public final class ScaleMeStyle {
     }
 
     private static final int MAX_CACHED_TEXT = 1024;
-    private static final Map<FitKey, String> FITTED = new HashMap<>();
+    private static final Map<String, FitEntry> FITTED = new HashMap<>();
     private static final Map<String, FormattedCharSequence> LINES = new HashMap<>();
     private static Language linesLanguage;
 
-    private record FitKey(String text, int width) {
+    private record FitEntry(int width, String fitted) {
     }
 
     public static void clearTextCache() {
@@ -101,11 +101,13 @@ public final class ScaleMeStyle {
     }
 
     public static String fit(Font font, String text, int width) {
+        FitEntry entry = FITTED.get(text);
+        if (entry != null && entry.width == width) return entry.fitted;
         if (FITTED.size() > MAX_CACHED_TEXT) FITTED.clear();
-        return FITTED.computeIfAbsent(new FitKey(text, width), key -> {
-            if (font.width(text) <= width) return text;
-            return font.plainSubstrByWidth(text, Math.max(0, width - font.width("..."))) + "...";
-        });
+        String fitted = font.width(text) <= width ? text
+                : font.plainSubstrByWidth(text, Math.max(0, width - font.width("..."))) + "...";
+        FITTED.put(text, new FitEntry(width, fitted));
+        return fitted;
     }
 
     /**
@@ -117,7 +119,11 @@ public final class ScaleMeStyle {
             LINES.clear();
             linesLanguage = language;
         }
-        return LINES.computeIfAbsent(text, key -> language.getVisualOrder(FormattedText.of(key)));
+        FormattedCharSequence cached = LINES.get(text);
+        if (cached != null) return cached;
+        FormattedCharSequence built = language.getVisualOrder(FormattedText.of(text));
+        LINES.put(text, built);
+        return built;
     }
 
     public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {

@@ -120,12 +120,31 @@ public final class DroppedItemPhysics {
     }
 
     public static void raiseNameTag(ItemEntityRenderState state) {
+        raiseNameTag(null, state);
+    }
+
+    public static void raiseNameTag(ItemEntity entity, ItemEntityRenderState state) {
         if (!ScaleMeConfig.moveNameTagWithScale) return;
 
         float scale = EntityScales.droppedItemScale();
-        if (scale == 1.0F || state.nameTagAttachment == null || state.item.isEmpty()) return;
+        if (scale == 1.0F || state.nameTag == null || state.nameTagAttachment == null || state.item.isEmpty()) return;
 
-        state.nameTagAttachment = state.nameTagAttachment.add(0.0D, (scale - 1.0D) * itemTop(state), 0.0D);
+        AABB bounds = modelBounds(entity, state);
+        float top = itemTop(state, bounds, Mth.sin(state.ageInTicks / 10.0F + state.bobOffset));
+        state.nameTagAttachment = state.nameTagAttachment.add(0.0D, (scale - 1.0D) * top, 0.0D);
+    }
+
+    private static AABB modelBounds(ItemEntity entity, ItemEntityRenderState state) {
+        if (entity == null) return state.item.getModelBoundingBox();
+        EntityFacts<?> facts = EntityFacts.of(entity);
+        int bucket = EntityScales.refreshBucket(entity);
+        net.minecraft.world.item.ItemStack stack = entity.getItem();
+        if (facts.itemBounds == null || facts.itemBoundsStack != stack || facts.itemBoundsBucket != bucket) {
+            facts.itemBounds = state.item.getModelBoundingBox();
+            facts.itemBoundsStack = stack;
+            facts.itemBoundsBucket = bucket;
+        }
+        return facts.itemBounds;
     }
 
     public static float itemTop(ItemEntityRenderState state) {
@@ -134,7 +153,10 @@ public final class DroppedItemPhysics {
 
     // At a point of the bob: vanillaWave -1 is its bottom, 1 its top.
     public static float itemTop(ItemEntityRenderState state, float vanillaWave) {
-        AABB bounds = state.item.getModelBoundingBox();
+        return itemTop(state, state.item.getModelBoundingBox(), vanillaWave);
+    }
+
+    private static float itemTop(ItemEntityRenderState state, AABB bounds, float vanillaWave) {
         if (liesFlat(state)) return lyingTop(bounds, state.count);
 
         return bobWave(state, vanillaWave) * 0.1F + 0.1F + HOVER + (float) bounds.getYsize();

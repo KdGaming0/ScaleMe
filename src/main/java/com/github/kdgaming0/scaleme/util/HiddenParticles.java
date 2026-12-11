@@ -28,8 +28,10 @@ public final class HiddenParticles {
         if (level == null) return false;
         for (Player player : level.players()) {
             if (!EntityScales.isHidden(player)) continue;
-            AABB box = player.getBoundingBox().inflate(NEARBY_MARGIN);
-            if (box.contains(x, y, z)) return true;
+            AABB box = player.getBoundingBox();
+            if (x >= box.minX - NEARBY_MARGIN && x < box.maxX + NEARBY_MARGIN
+                    && y >= box.minY - NEARBY_MARGIN && y < box.maxY + NEARBY_MARGIN
+                    && z >= box.minZ - NEARBY_MARGIN && z < box.maxZ + NEARBY_MARGIN) return true;
         }
         return false;
     }

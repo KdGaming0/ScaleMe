@@ -26,6 +26,7 @@ public final class HandOverrides {
     private static final long CACHE_NANOS = 1_000_000_000L;
     private static final HandSettings MAIN = new HandSettings();
     private static final ItemStack[] DRAWING = new ItemStack[2];
+    private static final HandSettings[] DRAWING_SETTINGS = new HandSettings[2];
     private static final ItemFacts[] CACHE = new ItemFacts[4];
     private static int newest;
     private static boolean mainStale = true;
@@ -34,7 +35,12 @@ public final class HandOverrides {
     }
 
     public static HandSettings forHand(InteractionHand hand) {
-        return forStack(stackFor(hand));
+        int ordinal = hand.ordinal();
+        HandSettings drawn = DRAWING_SETTINGS[ordinal];
+        if (drawn != null) return drawn;
+        HandSettings resolved = forStack(stackFor(hand));
+        if (DRAWING[ordinal] != null) DRAWING_SETTINGS[ordinal] = resolved;
+        return resolved;
     }
 
     public static HandSettings forStack(ItemStack stack) {
@@ -60,11 +66,15 @@ public final class HandOverrides {
     }
 
     public static void startDrawing(InteractionHand hand, ItemStack stack) {
-        DRAWING[hand.ordinal()] = stack;
+        int ordinal = hand.ordinal();
+        DRAWING[ordinal] = stack;
+        DRAWING_SETTINGS[ordinal] = null;
     }
 
     public static void stopDrawing(InteractionHand hand) {
-        DRAWING[hand.ordinal()] = null;
+        int ordinal = hand.ordinal();
+        DRAWING[ordinal] = null;
+        DRAWING_SETTINGS[ordinal] = null;
     }
 
     // The settings the menu's Hand rows edit: the open item override's, else the main ones.
@@ -88,9 +98,56 @@ public final class HandOverrides {
             facts.stack = stack;
             facts.bucket = bucket;
             facts.revision = ItemOverrides.revision();
-            facts.override = new ItemFacts(stack, 0L).enabled;
+            facts.override = bestEnabled(stack);
         }
         return facts.override;
+    }
+
+    private static ItemOverride bestEnabled(ItemStack stack) {
+        ItemOverride best = null;
+        int bestRank = -1;
+        String name = null;
+        String lowerName = null;
+        String itemId = null;
+        for (ItemOverride override : ItemOverrides.all()) {
+            if (!override.enabled) continue;
+            int rank = -1;
+            for (ItemOverride.Entry entry : override.entries) {
+                int entryRank = entry.type.ordinal();
+                if (entryRank <= rank || entryRank <= bestRank) continue;
+                String wanted = entry.lower();
+                if (wanted.isEmpty()) continue;
+                boolean matched;
+                switch (entry.type) {
+                    case NAME:
+                        if (name == null) name = plainName(stack);
+                        if (entry.regex) {
+                            matched = entry.find(name);
+                        } else {
+                            if (lowerName == null) lowerName = name.toLowerCase(Locale.ROOT);
+                            matched = lowerName.contains(wanted);
+                        }
+                        break;
+                    case ITEM:
+                        if (itemId == null) itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                        matched = itemId.equals(entry.id());
+                        break;
+                    case GROUP:
+                        ItemGroup group = ItemGroup.byId(wanted);
+                        matched = group != null && group.matches(stack);
+                        break;
+                    default:
+                        matched = false;
+                        break;
+                }
+                if (matched) rank = entryRank;
+            }
+            if (rank > bestRank) {
+                best = override;
+                bestRank = rank;
+            }
+        }
+        return best;
     }
 
     public static ItemOverride anyOverrideFor(ItemStack stack) {

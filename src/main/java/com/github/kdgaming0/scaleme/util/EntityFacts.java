@@ -5,6 +5,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -25,10 +27,17 @@ public final class EntityFacts<T> {
     private int bucket = -1;
     private int revision = -1;
     private String typeId;
-    private final Map<Integer, Label> labels = new HashMap<>();
+    private Map<Integer, Label> labels;
 
     public int tagWidth;
     public int tagWidthBucket = -1;
+    public AABB cullBase;
+    public double cullH;
+    public double cullV;
+    public AABB cullExpanded;
+    public ItemStack itemBoundsStack;
+    public int itemBoundsBucket = -1;
+    public AABB itemBounds;
     private HandOverrides.HeldFacts[] held;
     private ArmorStandNameTags.Layout layout;
 
@@ -70,6 +79,7 @@ public final class EntityFacts<T> {
     }
 
     public void recordLabel(Entity owner, ArmorStand stand) {
+        if (labels == null) labels = new HashMap<>(4);
         labels.put(stand.getId(), new Label(Text.of(plain(stand.getDisplayName())), owner.tickCount));
     }
 
@@ -77,6 +87,7 @@ public final class EntityFacts<T> {
      * Whether a label seen above the entity within the last second passes. Older labels are forgotten.
      */
     public boolean anyLabel(Entity owner, Predicate<Text> matches) {
+        if (labels == null || labels.isEmpty()) return false;
         Iterator<Label> seen = labels.values().iterator();
         while (seen.hasNext()) {
             Label label = seen.next();
@@ -93,6 +104,7 @@ public final class EntityFacts<T> {
      * The text of the label seen last, or null when there is none.
      */
     public String newestLabel() {
+        if (labels == null || labels.isEmpty()) return null;
         Label newest = null;
         for (Label label : labels.values()) {
             if (!label.text.plain().isBlank() && (newest == null || label.seenAt > newest.seenAt)) newest = label;

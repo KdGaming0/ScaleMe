@@ -15,7 +15,13 @@ public final class ScaleGates {
     static boolean sizes;
     static boolean otherEntities;
     static boolean tags;
+    static boolean enlargeTags;
+    static boolean distanceSize;
     static boolean heldItems;
+    static boolean enlargeHeldItems;
+    static boolean changeLabels;
+    static boolean mobConfigured;
+    static boolean anyHides;
     static boolean culling;
 
     private ScaleGates() {
@@ -25,16 +31,23 @@ public final class ScaleGates {
         boolean preview = MenuPreview.showsSizes();
         boolean players = PlayerOverrides.anyEnabled();
         boolean mobs = MobOverrides.anyEnabled();
+        mobConfigured = MobScales.configured();
         otherEntities = ScaleMeConfig.otherEntityScale != 1.0F || mobs || preview;
-        sizes = otherEntities || players || MobScales.configured() || ScaleMeConfig.ownerScale != 1.0F
+        sizes = otherEntities || players || mobConfigured || ScaleMeConfig.ownerScale != 1.0F
                 || ScaleMeConfig.othersScale != 1.0F || ScaleMeConfig.npcScale != 1.0F;
-        tags = players || preview || NameTagScales.changesTags();
+        distanceSize = NameTagScales.usesDistanceSize();
+        tags = players || preview || distanceSize || NameTagScales.changesTagScale();
+        enlargeTags = distanceSize || players || preview || NameTagScales.enlargesTagScale();
         heldItems = ScaleMeConfig.customHandEnabled && (players || mobs || preview || !ItemOverrides.all().isEmpty()
                 || MenuPreview.edited() != null || ScaleMeConfig.heldItemSize != 1.0F || ScaleMeConfig.splitHeldItemSize
                 && (ScaleMeConfig.ownerHeldItemSize != 1.0F || ScaleMeConfig.othersHeldItemSize != 1.0F
                 || ScaleMeConfig.npcHeldItemSize != 1.0F || ScaleMeConfig.mobHeldItemSize != 1.0F));
-        culling = sizes || ScaleMeConfig.droppedItemScale > 1.0F || NameTagScales.canEnlargeTags()
-                || heldItems && EntityScales.canEnlargeHeldItems() || ArmorStandNameTags.canChangeLabels();
+        enlargeHeldItems = heldItems && EntityScales.canEnlargeHeldItems();
+        changeLabels = ArmorStandNameTags.canChangeLabels();
+        anyHides = ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF
+                || PlayerOverrides.anyHides() || MobOverrides.anyHides();
+        culling = sizes || ScaleMeConfig.droppedItemScale > 1.0F || enlargeTags
+                || enlargeHeldItems || changeLabels;
     }
 
     public static boolean heldItems() {

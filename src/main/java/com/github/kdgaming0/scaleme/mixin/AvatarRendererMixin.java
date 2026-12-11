@@ -42,7 +42,7 @@ public abstract class AvatarRendererMixin {
 
         state.scale *= scale;
 
-        if (state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
+        if ((state.nameTag != null || state.scoreText != null) && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
             state.nameTagAttachment = state.nameTagAttachment.scale(scale);
         }
     }

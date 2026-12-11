@@ -310,6 +310,7 @@ public class ScaleMeScreen extends AbstractScreen {
         minecraft.options.setCameraType(openedCamera);
         Screens.setHudHidden(openedHudHidden);
         MenuPreview.clear();
+        ScaleMeStyle.clearTextCache();
         if (!confirming && !finished) leaveUnconfirmed();
     }
 

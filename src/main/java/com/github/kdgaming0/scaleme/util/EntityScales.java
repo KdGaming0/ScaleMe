@@ -52,8 +52,7 @@ public final class EntityScales {
     }
 
     public static boolean isHidden(Entity entity) {
-        if (ScaleMeConfig.hideOtherPlayersMode == ScaleMeConfig.HideOtherPlayers.OFF && !PlayerOverrides.anyHides()
-                && !MobOverrides.anyHides()) return false;
+        if (!ScaleGates.anyHides) return false;
         if (isOwner(entity)) return false;
         if (entity instanceof Player player) {
             PlayerOverride override = PlayerScales.overrideFor(player);
@@ -94,7 +93,7 @@ public final class EntityScales {
      */
     public static Vec3 seatOffset(Entity rider) {
         // A label stand riding a mob is moved by ArmorStandNameTags, which follows Move Name Tag With Scale.
-        if (!ScaleGates.sizes) return Vec3.ZERO;
+        if (!ScaleGates.sizes || !rider.isPassenger()) return Vec3.ZERO;
         Entity vehicle = rider.getVehicle();
         if (rider instanceof ArmorStand || vehicle == null || vehicle instanceof Player) return Vec3.ZERO;
         float scale = modelScale(vehicle);
@@ -134,23 +133,23 @@ public final class EntityScales {
 
         // A menu preview's size stands in for the override's, under the same limits.
         if (holder instanceof Player player) {
-            Float preview = MenuPreview.heldItemScale(player);
+            float preview = MenuPreview.heldItemScale(player);
             if (isResizableNpc(player)) {
                 if (HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON) return 1.0F;
-                if (preview != null) return preview;
+                if (preview >= 0.0F) return preview;
                 PlayerOverride override = PlayerScales.overrideFor(player);
                 return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.NPC);
             }
             if (isNpc(player)) return 1.0F;
-            if (preview != null) return othersScale(preview);
+            if (preview >= 0.0F) return othersScale(preview);
             PlayerOverride override = PlayerScales.overrideFor(player);
             return othersScale(override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.OTHERS));
         }
 
         if (holder instanceof Mob mob) {
             if (isLimitedZone()) return 1.0F;
-            Float preview = MenuPreview.heldItemScale(mob);
-            if (preview != null) return preview;
+            float preview = MenuPreview.heldItemScale(mob);
+            if (preview >= 0.0F) return preview;
             MobOverride override = MobScales.overrideFor(mob);
             return override != null ? override.heldItemScale : heldItemSize(holder, slot, stack, Holder.MOB);
         }
@@ -166,15 +165,22 @@ public final class EntityScales {
     }
 
     static double heldItemReach(LivingEntity holder, float modelScale) {
+        if (!ScaleGates.enlargeHeldItems) return 0.0D;
         return HELD_ITEM_REACH * modelScale * Math.max(0.0D, largestHeldItemScale(holder) - 1.0D);
     }
 
     private static float largestHeldItemScale(LivingEntity holder) {
-        if (!canEnlargeHeldItems()) return 1.0F;
+        if (!ScaleGates.enlargeHeldItems) return 1.0F;
+        if (holder instanceof Mob && isLimitedZone()) return 1.0F;
+        ItemStack main = holder.getMainHandItem();
+        ItemStack off = holder.getOffhandItem();
+        if (main.isEmpty() && off.isEmpty()) return 1.0F;
         boolean rightHanded = holder.getMainArm() == HumanoidArm.RIGHT;
-        ItemStack right = rightHanded ? holder.getMainHandItem() : holder.getOffhandItem();
-        ItemStack left = rightHanded ? holder.getOffhandItem() : holder.getMainHandItem();
-        return Math.max(heldItemScale(holder, 0, right), heldItemScale(holder, 1, left));
+        ItemStack right = rightHanded ? main : off;
+        ItemStack left = rightHanded ? off : main;
+        float r = right.isEmpty() ? 1.0F : heldItemScale(holder, 0, right);
+        float l = left.isEmpty() ? 1.0F : heldItemScale(holder, 1, left);
+        return Math.max(r, l);
     }
 
     private static float heldItemSize(LivingEntity holder, int slot, ItemStack stack, Holder kind) {

@@ -61,17 +61,17 @@ public final class MobScales {
     }
 
     public static float scale(Mob mob) {
-        Float preview = MenuPreview.scale(mob);
-        if (preview != null) return preview;
-        if (!configured()) return 1.0F;
+        float preview = MenuPreview.scale(mob);
+        if (preview >= 0.0F) return preview;
+        if (!ScaleGates.mobConfigured) return 1.0F;
         MobOverride override = overrideFor(mob);
         return override != null ? override.scale : categoryScale(category(mob));
     }
 
     public static float otherScale(Entity entity) {
         if (entity instanceof FishingHook) return 1.0F;
-        Float preview = MenuPreview.scale(entity);
-        if (preview != null) return preview;
+        float preview = MenuPreview.scale(entity);
+        if (preview >= 0.0F) return preview;
         float slider = entity instanceof Display ? 1.0F : ScaleMeConfig.otherEntityScale;
         if (!MobOverrides.anyEnabled()) return slider;
         MobOverride override = overrideFor(entity);
