@@ -45,6 +45,7 @@ final class TestRunner {
 
     private static List<Scene> selectedScenes() {
         if (TestProfile.ENABLED) return TestProfile.scenes();
+        if (ReadmeScenes.ENABLED) return ReadmeScenes.all();
         List<Scene> scenes = filter(TestScenes.all(), "scaleme.test.group", (scene, group) -> scene.group.equalsIgnoreCase(group));
         return filter(scenes, "scaleme.test.scene", TestRunner::matchesScene);
     }

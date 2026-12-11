@@ -82,8 +82,9 @@ final class TestWorld {
         server.overworld().getAllEntities().forEach(entities::add);
         entities.stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::discard);
 
+        String floor = ReadmeScenes.ENABLED ? "minecraft:grass_block" : "minecraft:smooth_stone";
         command(server, "fill " + -PLATFORM_HALF_WIDTH + " " + PLATFORM_Y + " " + -PLATFORM_HALF_DEPTH + " "
-                + (PLATFORM_HALF_WIDTH - 1) + " " + PLATFORM_Y + " " + PLATFORM_HALF_DEPTH + " minecraft:smooth_stone");
+                + (PLATFORM_HALF_WIDTH - 1) + " " + PLATFORM_Y + " " + PLATFORM_HALF_DEPTH + " " + floor);
         command(server, "time set noon");
         command(server, "weather clear");
         // The game rule was renamed in 1.21.11. The name a version doesn't know just fails quietly.

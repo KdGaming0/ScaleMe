@@ -63,16 +63,20 @@ public final class StationBuilder {
 
     // Needs a real account name: only those get the version 4 UUID that the mod treats as a player.
     public void otherPlayer(String accountName, double dx) {
+        otherPlayer(accountName, dx, 0.0D);
+    }
+
+    public void otherPlayer(String accountName, double dx, double dz) {
         if (!fakePlayersAvailable()) return;
         REAL_PLAYERS.add(accountName);
-        fakePlayer(accountName, dx);
+        fakePlayer(accountName, dx, dz);
     }
 
     // Needs a name with no real account: Carpet then gives it an offline UUID, which the mod treats as an NPC.
     public void npc(String unusedName, double dx) {
         if (!fakePlayersAvailable()) return;
         NPCS.add(unusedName);
-        fakePlayer(unusedName, dx);
+        fakePlayer(unusedName, dx, 0.0D);
     }
 
     // An NPC labelled the way Hypixel does it: its own tag is hidden, so stands above it carry every visible line.
@@ -100,6 +104,10 @@ public final class StationBuilder {
     public void mobHolds(Mob mob, String mainHand, String offHand) {
         mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item(mainHand)));
         mob.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(item(offHand)));
+    }
+
+    public void mobWearsHead(Mob mob, String headItem) {
+        mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item(headItem)));
     }
 
     private static Item item(String id) {
@@ -258,9 +266,9 @@ public final class StationBuilder {
         return FAKE_PLAYERS;
     }
 
-    private void fakePlayer(String name, double dx) {
+    private void fakePlayer(String name, double dx, double dz) {
         // Facing 180 turns them north, towards the viewer.
-        String position = String.format(Locale.ROOT, "%.2f %d 0.5", x(dx), TestWorld.FLOOR_Y);
+        String position = String.format(Locale.ROOT, "%.2f %d %.2f", x(dx), TestWorld.FLOOR_Y, 0.5D + dz);
         if (server.getPlayerList().getPlayerByName(name) == null) {
             TestWorld.command(server, "player " + name + " spawn at " + position + " facing 180 0");
         } else {

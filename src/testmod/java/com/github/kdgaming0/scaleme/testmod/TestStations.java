@@ -159,6 +159,7 @@ public final class TestStations {
     public static final List<Station> ALL = all();
 
     private static List<Station> all() {
+        if (ReadmeScenes.ENABLED) return ReadmeScenes.stations();
         List<Station> all = new ArrayList<>(List.of(PLAYERS, ARMOR_STANDS, NPC_LABELS, ITEMS_AND_MOBS, CULLING, ZONES, DROPPED_ITEMS,
                 CAMERA_WALLS, NAME_TAGS, MOBS, MOB_LABELS, DRAGON, PLAYER_OVERRIDES, HELD_ITEMS, OTHER_ENTITIES, RIDING));
         if (TestProfile.ENABLED) all.add(CROWD);

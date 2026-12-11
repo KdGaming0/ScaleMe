@@ -123,6 +123,7 @@ runs/
 graphify-out
 .graphifyignore
 IMPLEMENTATION_LOG.md
+skills/
 
 # Stonecutter
 versions
