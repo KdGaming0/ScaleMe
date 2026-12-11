@@ -39,7 +39,7 @@ Versions are declared in `settings.gradle.kts`: Fabric `1.20.1`, `1.21.1`, `1.21
 - `./gradlew :26.3:buildAndCollect`: copy the jars into `build/libs/<mod.version>/`.
 - `./gradlew "Set active project to <ver>"` switches the active version; `./gradlew "Reset active project"` goes back to 26.3. Always reset before committing.
 - Never run publish tasks (`publishMods`, `publishToAllPlatforms`) unless asked. They are dry runs without `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`; changelog text comes from `CHANGELOG.md`.
-- Mod and dependency versions live in `stonecutter.properties.toml`, not the build scripts. A Minecraft version's section holds both loaders' values (NeoForge-only keys: `deps.neoforge`, `deps.midnightlib_neoforge`). A new Minecraft version needs `settings.gradle.kts`, `stonecutter.properties.toml` (including `deps.carpet_version`, a Modrinth version id) and `releaseVersions` in `stonecutter.gradle.kts`.
+- Mod and dependency versions live in `stonecutter.properties.toml`, not the build scripts. A Minecraft version's section holds both loaders' values (NeoForge-only keys: `deps.neoforge`, `deps.midnightlib_neoforge`). A new Minecraft version needs `settings.gradle.kts`, `stonecutter.properties.toml` (including `deps.carpet_version`, a Modrinth version id), `releaseVersions` in `stonecutter.gradle.kts`, and `.github/workflows/build.yml`.
 
 ## Multi-version
 
