@@ -33,6 +33,8 @@ public enum SharePart {
     PRESETS("presets", "Presets", null);
 
     private static final Gson GSON = new Gson();
+    // MidnightLib skips @Hidden fields when recording defaults; capture their initial values before loading config.
+    private static final Map<Field, Object> HIDDEN_DEFAULTS = new HashMap<>();
 
     public final String id;
     final String label;
@@ -180,9 +182,9 @@ public enum SharePart {
         MidnightConfig.Entry entry = field.getAnnotation(MidnightConfig.Entry.class);
         if (!entry.isSlider()) return value;
         if (value instanceof Float number) {
-            return Float.isNaN(number) ? defaultValue(field) : Mth.clamp(number, (float) entry.min(), (float) entry.max());
+            return Float.isNaN(number) ? defaultValue(field) : Math.clamp(number, (float) entry.min(), (float) entry.max());
         }
-        if (value instanceof Integer number) return Mth.clamp(number, (int) entry.min(), (int) entry.max());
+        if (value instanceof Integer number) return Math.clamp(number, (int) entry.min(), (int) entry.max());
         return value;
     }
 
@@ -194,7 +196,20 @@ public enum SharePart {
         }
     }
 
-    static Object defaultValue(Field field) {
-        return MidnightConfig.getDefaultValue(ScaleMe.MOD_ID, field.getName());
+    public static void recordDefaults() {
+        for (Field field : ScaleMeConfig.class.getFields()) {
+            if (field.getAnnotation(MidnightConfig.Entry.class) == null
+                    || field.getAnnotation(MidnightConfig.Hidden.class) == null
+                    || !Modifier.isStatic(field.getModifiers())) continue;
+            Object initial = value(field);
+            HIDDEN_DEFAULTS.put(field, initial instanceof List<?> list ? List.copyOf(list) : initial);
+        }
+    }
+
+    public static Object defaultValue(Field field) {
+        Object value = MidnightConfig.getDefaultValue(ScaleMe.MOD_ID, field.getName());
+        if (value != null) return value;
+        Object fallback = HIDDEN_DEFAULTS.get(field);
+        return fallback instanceof List<?> list ? new ArrayList<>(list) : fallback;
     }
 }

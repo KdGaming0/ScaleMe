@@ -13,6 +13,10 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+//? if >=26.4 {
+import eu.midnightdust.core.MidnightLib;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+//?}
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -31,6 +35,12 @@ public final class ScaleMeNeoForge {
         NeoForgeHypixel.init();
 
         modBus.addListener(FMLClientSetupEvent.class, event -> ScaleMeClient.init());
+        //? if >=26.4 {
+        // MidnightLib 1.10.0+26.4-neoforge registers /midnightconfig auto-commands with a plain lambda predicate and
+        // raw Brigadier argument types, which 26.4's CommandBox rejects on singleplayer world load. Drop them.
+        modBus.addListener(FMLLoadCompleteEvent.class, event ->
+                MidnightLib.commands.removeIf(cmd -> "midnightconfig".equals(cmd.getLiteral())));
+        //?}
         modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
             event.registerCategory(ScaleMeKeys.CATEGORY);
             for (KeyMapping key : ScaleMeKeys.create()) event.register(key);

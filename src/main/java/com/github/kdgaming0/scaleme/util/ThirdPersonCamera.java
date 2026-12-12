@@ -64,6 +64,6 @@ public final class ThirdPersonCamera {
     }
 
     private static float clamp(float distance) {
-        return Mth.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
+        return Math.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
     }
 }

@@ -237,10 +237,10 @@ public class PresetDropdownComponent extends AbstractComponent {
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
             graphics.nextStratum();
             // No hover outline while open: its white edge would show through the gold frame's corners.
-            ScaleMeStyle.sprite(graphics, !open && isHoveredOrFocused() ? FIELD_HOVERED : FIELD, getX(), getY(), getWidth(), getHeight());
+            ScaleMeStyle.sprite(graphics, !open && (isHovered() || isFocused()) ? FIELD_HOVERED : FIELD, getX(), getY(), getWidth(), getHeight());
             if (open)
                 frame(graphics, getX(), getY(), getWidth(), dropdownHeight.getAsInt(), getY(), getY() + getHeight());
 
@@ -277,9 +277,9 @@ public class PresetDropdownComponent extends AbstractComponent {
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
             graphics.nextStratum();
-            if (active && isHoveredOrFocused())
+            if (active && (isHovered() || isFocused()))
                 graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
             Font font = Minecraft.getInstance().font;
             // Text and check mark line up with the button's label and arrow above.

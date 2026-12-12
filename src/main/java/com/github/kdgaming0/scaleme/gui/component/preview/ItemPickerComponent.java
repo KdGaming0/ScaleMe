@@ -39,7 +39,7 @@ public class ItemPickerComponent extends ToolbarComponent {
         Font font = Minecraft.getInstance().font;
         labelWidth = Math.max(font.width(MAIN), font.width(OFF));
         int spare = previewWidth - ROOM - labelWidth - BUTTON * 2 - SLOT_SIZE - GAP * 5;
-        nameWidth = Mth.clamp(spare, 0, MAX_NAME_WIDTH);
+        nameWidth = Math.clamp(spare, 0, MAX_NAME_WIDTH);
         setRowWidth(labelWidth + BUTTON * 2 + SLOT_SIZE + nameWidth + GAP * 5);
         setHeight(BUTTON * 2 + GAP);
         addLine(0, PreviewHeldItem::showNextItem);

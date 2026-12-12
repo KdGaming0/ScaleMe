@@ -59,9 +59,14 @@ public abstract class PreviewHudMixin {
     @Shadow
     protected abstract void extractTextureOverlay(GuiGraphicsExtractor graphics, Identifier texture, float alpha);
 
+    // 26.4 moved DeltaTracker onto GuiGraphicsExtractor.
     @CompatHook(MenuPreview.OVERLAY_HOOK)
     @Inject(require = 0, method = "extractCameraOverlays", at = @At("RETURN"))
-    private void scaleme$previewOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    //? if >=26.4 {
+    private void scaleme$previewOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    //?} else {
+    /*private void scaleme$previewOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    *///?}
         switch (MenuPreview.overlay()) {
             case PUMPKIN -> {
                 if (Minecraft.getInstance().options.getCameraType().isFirstPerson())
@@ -89,9 +94,17 @@ public abstract class PreviewHudMixin {
     @WrapMethod(require = 0, method = "extractRenderState")
             //?} else
     //@WrapMethod(require = 0, method = "render")
-    private void scaleme$extractInPreview(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
+    //? if >=26.4 {
+    private void scaleme$extractInPreview(GuiGraphicsExtractor graphics, Operation<Void> original) {
+    //?} else {
+    /*private void scaleme$extractInPreview(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
+    *///?}
         if (!PreviewViewport.active()) {
-            original.call(graphics, deltaTracker);
+            //? if >=26.4 {
+            original.call(graphics);
+            //?} else {
+            /*original.call(graphics, deltaTracker);
+            *///?}
             return;
         }
         graphics.pose().pushMatrix();
@@ -99,9 +112,16 @@ public abstract class PreviewHudMixin {
         PreviewViewport.setDrawingHud(true);
         try {
             //? if neoforge {
-            /*scaleme$extractPreviewParts(graphics, deltaTracker);
-            *///?} else
-            original.call(graphics, deltaTracker);
+            /*//? if >=26.4 {
+            scaleme$extractPreviewParts(graphics);
+            //?} else {
+            /^scaleme$extractPreviewParts(graphics, deltaTracker);
+            ^///?}
+            *///?} elif >=26.4 {
+            original.call(graphics);
+            //?} else {
+            /*original.call(graphics, deltaTracker);
+            *///?}
         } finally {
             PreviewViewport.setDrawingHud(false);
             graphics.pose().popMatrix();
@@ -118,7 +138,33 @@ public abstract class PreviewHudMixin {
     @Shadow
     protected abstract void updateContextualBarRenderer();
 
+    // 26.4 moved DeltaTracker onto GuiGraphicsExtractor.
+    //? if >=26.4 {
     @Shadow
+    protected abstract void extractCameraOverlays(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractCrosshair(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractHotbar(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractContextualInfoBarBackground(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractExperienceLevel(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void extractContextualInfoBar(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void maybeExtractSelectedItemName(GuiGraphicsExtractor graphics);
+
+    @Shadow
+    protected abstract void maybeExtractSpectatorTooltip(GuiGraphicsExtractor graphics);
+    //?} else {
+    /^@Shadow
     protected abstract void extractCameraOverlays(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
 
     @Shadow
@@ -126,6 +172,22 @@ public abstract class PreviewHudMixin {
 
     @Shadow
     protected abstract void extractHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractContextualInfoBarBackground(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractExperienceLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void extractContextualInfoBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void maybeExtractSelectedItemName(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+
+    @Shadow
+    protected abstract void maybeExtractSpectatorTooltip(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+    ^///?}
 
     @Shadow
     protected abstract void extractHealthLevel(GuiGraphicsExtractor graphics);
@@ -142,25 +204,14 @@ public abstract class PreviewHudMixin {
     @Shadow
     protected abstract void extractAirLevel(GuiGraphicsExtractor graphics);
 
-    @Shadow
-    protected abstract void extractContextualInfoBarBackground(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractExperienceLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void extractContextualInfoBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void maybeExtractSelectedItemName(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
-    @Shadow
-    protected abstract void maybeExtractSpectatorTooltip(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
-
     // NeoForge draws the HUD as named layers that mods add to or replace, with events around each. The preview draws
     // only vanilla's own layers that the Hand and View tabs need, in NeoForge's order (Hud.registerVanillaLayers).
     @Unique
-    private void scaleme$extractPreviewParts(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    //? if >=26.4 {
+    private void scaleme$extractPreviewParts(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /^private void scaleme$extractPreviewParts(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    ^///?}
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=26.2
         minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden = Screens.hudHidden();
@@ -169,10 +220,17 @@ public abstract class PreviewHudMixin {
         leftHeight = 39;
         rightHeight = 39;
         updateContextualBarRenderer();
-        extractCameraOverlays(graphics, deltaTracker);
+        //? if >=26.4 {
+        extractCameraOverlays(graphics);
+        extractCrosshair(graphics);
+        graphics.nextStratum();
+        extractHotbar(graphics);
+        //?} else {
+        /^extractCameraOverlays(graphics, deltaTracker);
         extractCrosshair(graphics, deltaTracker);
         graphics.nextStratum();
         extractHotbar(graphics, deltaTracker);
+        ^///?}
         boolean survival = minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
         if (survival) {
             extractHealthLevel(graphics);
@@ -181,11 +239,19 @@ public abstract class PreviewHudMixin {
         }
         extractVehicleHealth(graphics);
         if (survival) extractAirLevel(graphics);
-        extractContextualInfoBarBackground(graphics, deltaTracker);
+        //? if >=26.4 {
+        extractContextualInfoBarBackground(graphics);
+        extractExperienceLevel(graphics);
+        extractContextualInfoBar(graphics);
+        maybeExtractSelectedItemName(graphics);
+        maybeExtractSpectatorTooltip(graphics);
+        //?} else {
+        /^extractContextualInfoBarBackground(graphics, deltaTracker);
         extractExperienceLevel(graphics, deltaTracker);
         extractContextualInfoBar(graphics, deltaTracker);
         maybeExtractSelectedItemName(graphics, deltaTracker);
         maybeExtractSpectatorTooltip(graphics, deltaTracker);
+        ^///?}
     }
     *///?}
 

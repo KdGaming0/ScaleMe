@@ -37,7 +37,7 @@ public class IconButton extends ScaleMeButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.nextStratum();
         extractDefaultSprite(graphics);
         ScaleMeStyle.icon(graphics, icon, getX() + (getWidth() - iconSize) / 2, getY() + (getHeight() - iconSize) / 2,

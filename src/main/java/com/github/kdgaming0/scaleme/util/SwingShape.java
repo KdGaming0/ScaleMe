@@ -83,7 +83,7 @@ public final class SwingShape {
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         float vanillaAngle = side * VANILLA_ANGLE * Mth.DEG_TO_RAD;
         Matrix3f m = MATRIX.set(SWING_TURN.rotationY(-vanillaAngle).mul(turn).rotateY(vanillaAngle));
-        float z = (float) Math.asin(Mth.clamp(m.m01, -1.0F, 1.0F));
+        float z = (float) Math.asin(Math.clamp(m.m01, -1.0F, 1.0F));
         float y = (float) Math.atan2(-m.m02, m.m00);
         float x = (float) Math.atan2(-m.m21, m.m11);
 

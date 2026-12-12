@@ -53,21 +53,21 @@ final class OverrideCommands {
         LiteralArgumentBuilder<Object> node = literal(SharePart.of(kind).id)
                 .then(literal("list").executes(context -> list(context, kind)))
                 .then(literal("toggle").then(argument(NAME, StringArgumentType.greedyString())
-                        .suggests((context, builder) -> suggestNames(kind, builder, false))
+                        .suggests(ScaleMeCommands.suggest((context, builder) -> suggestNames(kind, builder, false)))
                         .executes(context -> toggle(context, kind))))
                 .then(literal("clear").executes(context -> clear(context, kind)));
         if (kind == OverrideLists.MOBS || kind == OverrideLists.PLAYERS) {
             node.then(literal("highlight").then(argument(NAME, StringArgumentType.string())
-                    .suggests((context, builder) -> suggestNames(kind, builder, true))
+                    .suggests(ScaleMeCommands.suggest((context, builder) -> suggestNames(kind, builder, true)))
                     .executes(context -> highlight(context, kind, null))
                     .then(argument(VALUE, StringArgumentType.word())
-                            .suggests((context, builder) -> suggestValues(builder, "on", "off", "#55FF55", "#55FFFF", "#FFFF55", "#FF5555"))
+                            .suggests(ScaleMeCommands.suggest((context, builder) -> suggestValues(builder, "on", "off", "#55FF55", "#55FFFF", "#FFFF55", "#FF5555")))
                             .executes(context -> highlight(context, kind, StringArgumentType.getString(context, VALUE))))));
             node.then(literal("throughwalls").then(argument(NAME, StringArgumentType.string())
-                    .suggests((context, builder) -> suggestNames(kind, builder, true))
+                    .suggests(ScaleMeCommands.suggest((context, builder) -> suggestNames(kind, builder, true)))
                     .executes(context -> throughWalls(context, kind, null))
                     .then(argument(VALUE, StringArgumentType.word())
-                            .suggests((context, builder) -> suggestValues(builder, "on", "off"))
+                            .suggests(ScaleMeCommands.suggest((context, builder) -> suggestValues(builder, "on", "off")))
                             .executes(context -> throughWalls(context, kind, StringArgumentType.getString(context, VALUE))))));
         }
         return node;

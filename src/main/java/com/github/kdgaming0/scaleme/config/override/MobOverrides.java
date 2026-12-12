@@ -99,8 +99,8 @@ public final class MobOverrides {
         if (override.name == null) override.name = "";
         if (override.visibility != OverrideVisibility.HIDE) override.visibility = OverrideVisibility.DEFAULT;
         if (override.entries == null) override.entries = new ArrayList<>();
-        override.scale = Float.isNaN(override.scale) ? 1.0f : Mth.clamp(override.scale, 0.1f, 5.0f);
-        override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
+        override.scale = Float.isNaN(override.scale) ? 1.0f : Math.clamp(override.scale, 0.1f, 5.0f);
+        override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Math.clamp(override.heldItemScale, 0.1f, 3.0f);
         override.highlightColor = HighlightColors.normalize(override.highlightColor);
     }
 }

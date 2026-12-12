@@ -102,11 +102,11 @@ public final class PlayerOverrides {
         if (override.entries == null) override.entries = new ArrayList<>();
         override.scale = clamp(override.scale);
         override.nameTagScale = clamp(override.nameTagScale);
-        override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
+        override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Math.clamp(override.heldItemScale, 0.1f, 3.0f);
         override.highlightColor = HighlightColors.normalize(override.highlightColor);
     }
 
     private static float clamp(float scale) {
-        return Float.isNaN(scale) ? 1.0f : Mth.clamp(scale, 0.1f, 5.0f);
+        return Float.isNaN(scale) ? 1.0f : Math.clamp(scale, 0.1f, 5.0f);
     }
 }

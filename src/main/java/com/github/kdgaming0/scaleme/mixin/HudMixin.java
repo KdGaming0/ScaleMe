@@ -17,9 +17,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?}
-//? if >=26.3 {
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-//?} elif >=1.21.10 {
+// 26.4 replaced RenderPipeline with GuiPipeline in GuiGraphicsExtractor; 26.3 moved RenderPipeline to renderpearl.
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} elif >=26.3 {
+/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+*///?} elif >=1.21.10 {
 /*import com.mojang.blaze3d.pipeline.RenderPipeline;
 *///?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem;
@@ -88,12 +91,17 @@ public abstract class HudMixin {
     @Unique
     private static final String SPYGLASS = "renderSpyglassOverlay";
     *///?}
-    //? if >=26.3 {
+    //? if >=26.4 {
     @Unique
+    private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    @Unique
+    private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/gui/GuiPipeline;IIIII)V";
+    //?} elif >=26.3 {
+    /*@Unique
     private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
     @Unique
     private static final String SCOPE_FILL = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;IIIII)V";
-    //?} elif >=1.21.10 {
+    *///?} elif >=1.21.10 {
     /*@Unique
     private static final String SCOPE_BLIT = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V";
     @Unique
@@ -114,7 +122,11 @@ public abstract class HudMixin {
 
     @CompatHook(HookFeatures.SPYGLASS_OVERLAY_OPACITY)
     @WrapOperation(require = 0, method = SPYGLASS, at = @At(value = "INVOKE", target = SCOPE_BLIT))
-    private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
+    //? if >=26.4 {
+    private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier texture,
+    //?} else {
+    /*private void scaleme$spyglassScopeOpacity(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
+    *///?}
                                               int x, int y, float u, float v, int width, int height,
                                               int textureWidth, int textureHeight, Operation<Void> original) {
         if (ScreenOverlays.spyglassOpacity() == 1.0F) {

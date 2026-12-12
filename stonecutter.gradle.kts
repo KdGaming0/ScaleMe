@@ -1,10 +1,10 @@
 plugins {
     id("me.modmuss50.mod-publish-plugin") version "2.2.+" apply false
-    id("net.neoforged.moddev") version "2.0.148" apply false
+    id("net.neoforged.moddev") version "2.0.150" apply false
 }
 
 // Keep this in sync with `vcsVersion` in settings.gradle.kts
-stonecutter active "26.3"
+stonecutter active "26.4"
 
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {
@@ -19,6 +19,10 @@ stonecutter parameters {
                 "Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V"
             )
             include("**/mixin/AvatarRendererMixin.java", "**/mixin/EntityRendererMixin.java")
+        }
+        string(current.parsed < "26.4") {
+            // Mth.clamp was removed in 26.4 in favour of Math.clamp (Java 21+; 1.20.1 compiles on Java 17).
+            replace("Math.clamp(", "Mth.clamp(")
         }
         string(current.parsed < "26.2") {
             // ItemInHandRenderer's render methods became submit... in 26.2. ItemInHandLayer kept its name, so only these files.
@@ -60,8 +64,8 @@ stonecutter parameters {
 }
 
 val releaseVersions = listOf(
-    "1.20.1", "1.21.1", "1.21.10", "1.21.11", "26.1", "26.2", "26.3",
-    "26.1-neoforge", "26.2-neoforge", "26.3-neoforge",
+    "1.20.1", "1.21.1", "1.21.10", "1.21.11", "26.1", "26.2", "26.3", "26.4",
+    "26.1-neoforge", "26.2-neoforge", "26.3-neoforge", "26.4-neoforge",
 )
 
 stonecutter tasks {

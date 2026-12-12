@@ -30,19 +30,25 @@ public abstract class HudElementRootMixin {
     @Shadow
     public abstract Identifier id();
 
-    // 26.1 renamed render to extractRenderState.
+    // 26.1 renamed render to extractRenderState; 26.4 dropped DeltaTracker.
     @CompatHook(MenuPreview.HUD_HOOK)
             //? if >=26.1 {
     @Inject(require = 0, method = "extractRenderState", at = @At("HEAD"), cancellable = true)
             //?} else
     //@Inject(require = 0, method = "render", at = @At("HEAD"), cancellable = true)
-    private void scaleme$onlyVanillaInPreview(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, HudElement vanillaElement, CallbackInfo ci) {
+    //? if >=26.4 {
+    private void scaleme$onlyVanillaInPreview(GuiGraphicsExtractor graphics, HudElement vanillaElement, CallbackInfo ci) {
+    //?} else {
+    /*private void scaleme$onlyVanillaInPreview(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, HudElement vanillaElement, CallbackInfo ci) {
+    *///?}
         if (!PreviewViewport.drawingHud()) return;
         ci.cancel();
         if (!SCALEME$PREVIEW_PARTS.contains(id().getPath())) return;
-        //? if >=26.1 {
-        vanillaElement.extractRenderState(graphics, deltaTracker);
-        //?} else
+        //? if >=26.4 {
+        vanillaElement.extractRenderState(graphics);
+        //?} elif >=26.1 {
+        /*vanillaElement.extractRenderState(graphics, deltaTracker);
+        *///?} else
         //vanillaElement.render(graphics, deltaTracker);
     }
 }

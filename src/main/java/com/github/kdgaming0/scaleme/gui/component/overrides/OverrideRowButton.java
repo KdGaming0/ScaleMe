@@ -41,7 +41,7 @@ public class OverrideRowButton extends ScaleMeButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.nextStratum();
         extractDefaultSprite(graphics);
         Font font = Minecraft.getInstance().font;

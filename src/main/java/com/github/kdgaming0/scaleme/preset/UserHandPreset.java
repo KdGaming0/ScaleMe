@@ -72,7 +72,7 @@ public final class UserHandPreset implements HandPreset {
         name = cleanName(name);
         if (settings == null) settings = new HandSettings();
         settings.repair();
-        handFov = Mth.clamp(handFov, 30, 110);
-        handSway = Mth.clamp(handSway, 0, 100);
+        handFov = Math.clamp(handFov, 30, 110);
+        handSway = Math.clamp(handSway, 0, 100);
     }
 }

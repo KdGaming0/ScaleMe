@@ -104,7 +104,9 @@ dependencies {
         include("net.azureaaron:hm-api:$it")
     }
 
-    modRuntimeOnly("maven.modrinth:resourcepackcached:${property("deps.rpc_version")}")
+    findProperty("deps.rpc_version")?.let {
+        modRuntimeOnly("maven.modrinth:resourcepackcached:$it")
+    }
     modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:${property("deps.devauth_version")}")
     modRuntimeOnly("maven.modrinth:modmenu:${property("deps.modmenu_version")}")
 

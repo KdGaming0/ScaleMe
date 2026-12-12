@@ -48,7 +48,7 @@ public class ChoiceWidget extends ScaleMeButton implements SettingWidget {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.nextStratum();
         extractDefaultSprite(graphics);
         Object current = setting.value();

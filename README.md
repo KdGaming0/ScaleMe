@@ -223,7 +223,7 @@ Client-side only. Putting it on a server does nothing.
 
 Drop those and the [latest Scale Me](https://modrinth.com/mod/scaleme/versions) in your `mods` folder, and you are ready to play. MidnightLib (and HM API on Fabric / Hypixel Mod API on NeoForge) are included in the mod, so you don't need to download them.
 
-As of writing this, Scale Me supports Minecraft 1.20.1, 1.21.1, 1.21.10, 1.21.11, 26.1, 26.2, and 26.3 on Fabric, and 26.1, 26.2, and 26.3 on NeoForge. All supported Minecraft versions are on the [versions page](https://modrinth.com/mod/scaleme/versions).
+As of writing this, Scale Me supports Minecraft 1.20.1, 1.21.1, 1.21.10, 1.21.11, 26.1, 26.2, 26.3, and 26.4 on Fabric, and 26.1, 26.2, 26.3, and 26.4 on NeoForge. All supported Minecraft versions are on the [versions page](https://modrinth.com/mod/scaleme/versions).
 
 If you want a complete modpack for Hypixel SkyBlock, you can use my [SkyBlock Enhanced modpack](https://modrinth.com/modpack/skyblock-enhanced). It comes with many SkyBlock mods, giving you everything you may need in one download.
 

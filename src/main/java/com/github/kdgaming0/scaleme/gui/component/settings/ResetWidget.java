@@ -38,9 +38,9 @@ public class ResetWidget extends IconButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
         active = enabled && anyChanged();
-        super.extractContents(graphics, mouseX, mouseY, partialTick);
+        super.drawContents(graphics);
     }
 }
 //?}

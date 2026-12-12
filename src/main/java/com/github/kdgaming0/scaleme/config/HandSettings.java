@@ -164,9 +164,9 @@ public final class HandSettings {
             Object value = get(OWN[i], this);
             if (value instanceof Float number) {
                 float fixed = Float.isNaN(number) ? (float) get(OWN[i], DEFAULTS) : number;
-                set(OWN[i], this, Mth.clamp(fixed, (float) entry.min(), (float) entry.max()));
+                set(OWN[i], this, Math.clamp(fixed, (float) entry.min(), (float) entry.max()));
             } else if (value instanceof Integer number) {
-                set(OWN[i], this, Mth.clamp(number, (int) entry.min(), (int) entry.max()));
+                set(OWN[i], this, Math.clamp(number, (int) entry.min(), (int) entry.max()));
             }
         }
     }

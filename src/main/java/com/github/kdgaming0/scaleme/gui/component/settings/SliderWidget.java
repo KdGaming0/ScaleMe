@@ -109,10 +109,17 @@ public class SliderWidget extends AbstractSliderButton implements SettingWidget 
         return Component.translatable("gui.narrate.slider", setting.label());
     }
 
+    // 26.4 moved mouse coordinates and partial ticks onto GuiGraphicsExtractor.
     @Override
-    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    //? if >=26.4 {
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        graphics.nextStratum();
+        super.extractWidgetRenderState(graphics);
+    //?} else {
+    /*public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         graphics.nextStratum();
         super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+    *///?}
 
         Object current = setting.value();
         if (!current.equals(shownValue)) {

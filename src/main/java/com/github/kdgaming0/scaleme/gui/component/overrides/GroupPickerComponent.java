@@ -68,9 +68,9 @@ public class GroupPickerComponent extends AbstractComponent {
         }
 
         @Override
-        protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
             graphics.nextStratum();
-            if (active && isHoveredOrFocused()) {
+            if (active && (isHovered() || isFocused())) {
                 graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ScaleMeStyle.TRAY_HOVER);
             }
             int iconX = getX() + (getWidth() - ICON_SIZE) / 2;

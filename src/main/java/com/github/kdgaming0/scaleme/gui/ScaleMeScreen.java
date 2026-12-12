@@ -134,7 +134,7 @@ public class ScaleMeScreen extends AbstractScreen {
     private ScaleMeScreen(int page, boolean fromTop) {
         super(TITLE);
         Minecraft minecraft = Minecraft.getInstance();
-        if (fromTop) state.showPage(Mth.clamp(page, 0, pages.size() - 1));
+        if (fromTop) state.showPage(Math.clamp(page, 0, pages.size() - 1));
         lineup = LineupSlot.create(minecraft);
         openedCamera = minecraft.options.getCameraType();
         openedHudHidden = Screens.hudHidden();
@@ -233,16 +233,30 @@ public class ScaleMeScreen extends AbstractScreen {
         MenuPreview.tick();
     }
 
+    // 26.4 moved mouse coordinates and partial ticks onto GuiGraphicsExtractor.
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    //? if >=26.4 {
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+    //?} else {
+    /*public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    *///?}
         PreviewTarget hovered = list != null ? list.hoveredTarget(mouseX, mouseY) : null;
         if (hovered != null) state.setTarget(hovered);
         showViewPreview(hovered);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        //? if >=26.4 {
+        super.extractRenderState(graphics);
+        //?} else {
+        /*super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        *///?}
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    //? if >=26.4 {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    *///?}
         // The lineup stands in front of the world, so the world behind it gets the game's menu blur.
         Page.PreviewMode mode = mode();
         if (mode != Page.PreviewMode.LINEUP && mode != Page.PreviewMode.HELD_ITEMS) return;
@@ -377,7 +391,7 @@ public class ScaleMeScreen extends AbstractScreen {
 
     private int panelWidth() {
         int usual = ScaleMeStyle.panelWidth(width);
-        return Mth.clamp(SettingsPanelComponent.minWidth(pages), usual, Math.max(usual, width / 2));
+        return Math.clamp(SettingsPanelComponent.minWidth(pages), usual, Math.max(usual, width / 2));
     }
 
     // Whether a hook the preview needs was turned off, so the preview may look different from the game.

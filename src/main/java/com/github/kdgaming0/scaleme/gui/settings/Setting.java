@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.gui.settings;
 //? if >=1.21.10 {
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.compat.OptionalHooks;
+import com.github.kdgaming0.scaleme.config.SharePart;
 import com.github.kdgaming0.scaleme.config.HandSettings;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
@@ -156,7 +157,7 @@ public final class Setting {
     public @Nullable Object defaultValue() {
         if (fixedOwner != null) return fixedDefault;
         if (!configDefaultRead) {
-            configDefault = MidnightConfig.getDefaultValue(ScaleMe.MOD_ID, field.getName());
+            configDefault = SharePart.defaultValue(field);
             configDefaultRead = true;
         }
         return configDefault;

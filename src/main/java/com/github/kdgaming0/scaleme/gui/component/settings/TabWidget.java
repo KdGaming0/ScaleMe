@@ -6,9 +6,13 @@ import com.github.kdgaming0.scaleme.gui.component.ScaleMeButton;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
+// 26.4 replaced RenderPipelines.GUI_TEXTURED with GuiPipeline.TEXTURED.
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -24,6 +28,7 @@ public class TabWidget extends ScaleMeButton {
     public static final int HEIGHT = 24;
     private static final int UNSELECTED_DROP = 3;
 
+    private static final Identifier SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png");
     private static final int SEPARATOR_HEIGHT = 2;
     private static final int TEXT_ROOM = 6;
     private static final int DOT_SIZE = 3;
@@ -50,13 +55,13 @@ public class TabWidget extends ScaleMeButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.nextStratum();
         boolean selected = this.selected.getAsBoolean();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SPRITES.get(selected, isHoveredOrFocused()),
-                getX(), getY(), getWidth(), getHeight());
+        boolean highlighted = isHovered() || isFocused();
+        ScaleMeStyle.sprite(graphics, SPRITES.get(selected, highlighted), getX(), getY(), getWidth(), getHeight());
         var font = Minecraft.getInstance().font;
-        int color = selected || isHoveredOrFocused() ? ScaleMeStyle.TEXT : ScaleMeStyle.VANILLA_INACTIVE_TEXT;
+        int color = selected || highlighted ? ScaleMeStyle.TEXT : ScaleMeStyle.VANILLA_INACTIVE_TEXT;
         int textY = getY() + (getHeight() - font.lineHeight) / 2 + (selected ? 0 : UNSELECTED_DROP) - 1;
         int dotRoom = changed ? DOT_ROOM : 0;
         String label = ScaleMeStyle.fit(font, getMessage().getString(), getWidth() - TEXT_ROOM - dotRoom);
@@ -70,8 +75,13 @@ public class TabWidget extends ScaleMeButton {
 
     public static void separator(GuiGraphicsExtractor graphics, int x0, int x1, int tabsY) {
         if (x1 <= x0) return;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.INWORLD_HEADER_SEPARATOR, x0, tabsY + HEIGHT - SEPARATOR_HEIGHT,
+        //? if >=26.4 {
+        graphics.blit(GuiPipeline.TEXTURED, SEPARATOR, x0, tabsY + HEIGHT - SEPARATOR_HEIGHT,
                 0.0F, 0.0F, x1 - x0, SEPARATOR_HEIGHT, 32, SEPARATOR_HEIGHT);
+        //?} else {
+        /*graphics.blit(RenderPipelines.GUI_TEXTURED, SEPARATOR, x0, tabsY + HEIGHT - SEPARATOR_HEIGHT,
+                0.0F, 0.0F, x1 - x0, SEPARATOR_HEIGHT, 32, SEPARATOR_HEIGHT);
+        *///?}
     }
 }
 //?}

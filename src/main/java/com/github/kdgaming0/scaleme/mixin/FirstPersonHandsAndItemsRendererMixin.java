@@ -75,7 +75,26 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     }
 
 
+    // 26.4 renamed renderPlayerArm to submitPlayerArm and added the hand parameter.
+    //? if >=26.4 {
     @WrapOperation(
+            method = "submitArmWithItem",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;submitPlayerArm(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IFFLnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V"
+            )
+    )
+    private void scaleme$transformEmptyHand(FirstPersonHandsAndItemsRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+                                            int lightCoords, float inverseArmHeight, float attackValue, InteractionHand hand, HumanoidArm arm,
+                                            PlayerRenderState playerState, Operation<Void> original) {
+        if (EmptyHandTransform.hidden()) return;
+        if (EmptyHandTransform.isActive()) {
+            EmptyHandTransform.apply(poseStack, arm);
+        }
+        original.call(renderer, poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attackValue, hand, arm, playerState);
+    }
+    //?} else {
+    /*@WrapOperation(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
@@ -91,6 +110,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         }
         original.call(renderer, poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attackValue, arm, playerState);
     }
+    *///?}
 
     @ModifyExpressionValue(
             method = "submitHandsWithItems",
@@ -109,8 +129,14 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
         return SwingTiming.retime(swing.hand(), swing.durationTicks(), swingAnimation);
     }
 
+    // 26.4 moved item swing dispatch into applyItemSwingAnimation, renamed swingArm to swingArmWithItem,
+    // and dropped HumanoidArm from SpearAnimations.firstPersonAttack.
     @ModifyExpressionValue(
-            method = "submitArmWithItem",
+            //? if >=26.4 {
+            method = "applyItemSwingAnimation",
+            //?} else {
+            /*method = "submitArmWithItem",
+            *///?}
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/item/component/SwingAnimation;type()Lnet/minecraft/world/item/SwingAnimationType;"
@@ -122,18 +148,40 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     }
 
     @WrapOperation(
-            method = "submitArmWithItem",
+            //? if >=26.4 {
+            method = {"submitArmWithItem", "applyItemSwingAnimation"},
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArmWithItem(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"
+            )
+            //?} else {
+            /*method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArm(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"
             )
+            *///?}
     )
     private void scaleme$swingShape(FirstPersonHandsAndItemsRenderer renderer, float animation, PoseStack poseStack, int invert, HumanoidArm arm,
                                     Operation<Void> original, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
         SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(renderer, animation, swingPose, invert, arm));
     }
 
+    //? if >=26.4 {
     @WrapOperation(
+            method = "applyItemSwingAnimation",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/model/effects/SpearAnimations;firstPersonAttack(FLcom/mojang/blaze3d/vertex/PoseStack;I)V"
+            )
+    )
+    private void scaleme$stabShape(float attack, PoseStack poseStack, int invert, Operation<Void> original,
+                                   @Local(argsOnly = true, name = "hand") InteractionHand hand,
+                                   @Local(argsOnly = true, name = "arm") HumanoidArm arm) {
+        SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(attack, swingPose, invert));
+    }
+    //?} else {
+    /*@WrapOperation(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
@@ -144,6 +192,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
                                    Operation<Void> original, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
         SwingShape.apply(poseStack, hand, arm, true, swingPose -> original.call(attack, swingPose, invert, arm));
     }
+    *///?}
 
     @WrapOperation(
             method = "submitHandsWithItems",

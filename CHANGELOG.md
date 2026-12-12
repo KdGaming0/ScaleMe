@@ -84,8 +84,8 @@ Scale Me 4.0 comes with a new and improved way to share your settings with frien
 ### Other Changes
 - Reduced CPU and memory overhead so Scale Me stays light even in crowded worlds.
 - Your settings from Scale Me 3 are carried over when you update. A few may look a little different, so a chat message points you to `/scaleme` to check them. Your old settings file is kept as a backup.
-- Added support for Minecraft 1.20.1 and 1.21.1. Scale Me now works on 1.20.1, 1.21.1, 1.21.10, 1.21.11, 26.1, 26.2 and 26.3. Minecraft 1.21.9 is no longer supported.
-- Scale Me now also runs on NeoForge, for Minecraft 26.1, 26.2 and 26.3.
+- Added support for Minecraft 1.20.1, 1.21.1 and 26.4. Scale Me now works on 1.20.1, 1.21.1, 1.21.10, 1.21.11, 26.1, 26.2, 26.3 and 26.4. Minecraft 1.21.9 is no longer supported.
+- Scale Me now also runs on NeoForge, for Minecraft 26.1, 26.2, 26.3 and 26.4.
 - New players get a chat message the first time they join a world, telling them to type `/scaleme`.
 - If another mod changes the same part of the game as a Scale Me setting, that setting is turned off instead of crashing the game.
 - Hypixel NPC Size is now **NPC Size** and works on any server.

@@ -29,9 +29,11 @@ jobs:
           - 26.1
           - 26.2
           - 26.3
+          - 26.4
           - 26.1-neoforge
           - 26.2-neoforge
           - 26.3-neoforge
+          - 26.4-neoforge
 
     steps:
       - uses: actions/checkout@v4

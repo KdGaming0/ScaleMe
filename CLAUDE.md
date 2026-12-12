@@ -31,13 +31,13 @@ Packages under `com.github.kdgaming0.scaleme`:
 
 ## Build
 
-Versions are declared in `settings.gradle.kts`: Fabric `1.20.1`, `1.21.1`, `1.21.10`, `1.21.11`, `26.1`, `26.2`, `26.3`, and NeoForge `26.1-neoforge`, `26.2-neoforge`, `26.3-neoforge`. `26.3` (Fabric) is the active version, so the checked-in source is its variant. Fabric projects use `build.gradle.kts` (Loom), NeoForge projects `neoforge.gradle.kts` (ModDevGradle); the two mirror each other, so a change to one usually needs the other.
+Versions are declared in `settings.gradle.kts`: Fabric `1.20.1`, `1.21.1`, `1.21.10`, `1.21.11`, `26.1`, `26.2`, `26.3`, `26.4`, and NeoForge `26.1-neoforge`, `26.2-neoforge`, `26.3-neoforge`, `26.4-neoforge`. `26.4` (Fabric) is the active version, so the checked-in source is its variant. Fabric projects use `build.gradle.kts` (Loom), NeoForge projects `neoforge.gradle.kts` (ModDevGradle); the two mirror each other, so a change to one usually needs the other.
 
 - `./gradlew build`: build every version, the mod and the test mod. It is the only automated gate (no unit tests, no lint); CI runs it on JDK 25.
-- `./gradlew :26.3:build`: build one version.
-- `./gradlew :26.3:runClient`: dev client (DevAuth, Mod Menu) in the shared `run/`; `:26.3-neoforge:runClient` uses `run/neoforge/`. `./gradlew :26.3:runTestWorld` (or `:26.3-neoforge:runTestWorld`): the test instance (see Testing).
-- `./gradlew :26.3:buildAndCollect`: copy the jars into `build/libs/<mod.version>/`.
-- `./gradlew "Set active project to <ver>"` switches the active version; `./gradlew "Reset active project"` goes back to 26.3. Always reset before committing.
+- `./gradlew :26.4:build`: build one version.
+- `./gradlew :26.4:runClient`: dev client (DevAuth, Mod Menu) in the shared `run/`; `:26.4-neoforge:runClient` uses `run/neoforge/`. `./gradlew :26.4:runTestWorld` (or `:26.4-neoforge:runTestWorld`): the test instance (see Testing).
+- `./gradlew :26.4:buildAndCollect`: copy the jars into `build/libs/<mod.version>/`.
+- `./gradlew "Set active project to <ver>"` switches the active version; `./gradlew "Reset active project"` goes back to 26.4. Always reset before committing.
 - Never run publish tasks (`publishMods`, `publishToAllPlatforms`) unless asked. They are dry runs without `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`; changelog text comes from `CHANGELOG.md`.
 - Mod and dependency versions live in `stonecutter.properties.toml`, not the build scripts. A Minecraft version's section holds both loaders' values (NeoForge-only keys: `deps.neoforge`, `deps.midnightlib_neoforge`). A new Minecraft version needs `settings.gradle.kts`, `stonecutter.properties.toml` (including `deps.carpet_version`, a Modrinth version id), `releaseVersions` in `stonecutter.gradle.kts`, and `.github/workflows/build.yml`.
 
@@ -46,13 +46,13 @@ Versions are declared in `settings.gradle.kts`: Fabric `1.20.1`, `1.21.1`, `1.21
 `src/` is written for the active version. Stonecutter generates the others into `versions/<ver>/build/generated/`; never edit anything under `versions/`. The IDE only type-checks the active version.
 
 - `1.20.1` to `1.21.11` are obfuscated and remapped with Mojang mappings (`loomx.applyMojangMappings()`), so names are Mojang's, not Yarn's. `26.x` is unobfuscated. `loom-back-compat` picks the Loom variant.
-- Java is 17 on 1.20.1, 21 on 1.21.x and 25 on 26.x. **Shared code must compile on Java 17**: no `getLast()`, `Math.clamp`, pattern-matching `switch` or other Java 21+ API or syntax outside a version branch. Clamp with `Mth.clamp`.
+- Java is 17 on 1.20.1, 21 on 1.21.x and 25 on 26.x. **Shared code must compile on Java 17**: no `getLast()`, pattern-matching `switch` or other Java 21+ API or syntax outside a version branch. Clamp with `Math.clamp(` (26.4 removed `Mth.clamp`, and `stonecutter.gradle.kts` rewrites `Math.clamp(` to `Mth.clamp(` on `<26.4`; keep `import net.minecraft.util.Mth;`).
 
 ### Loaders
 
 - Loader differences use the `fabric` and `neoforge` constants, in the same syntax as versions: `//? if neoforge {`. NeoForge exists only from 26.1, so a `neoforge` branch may use 26.x API.
 - Shared code never imports `net.fabricmc` or `net.neoforged`. It asks `platform/Platform` (inline loader conditions) or offers plain methods (`ScaleMe.init`, `ScaleMeClient.onJoin`, `ClassicMenuLink.afterInit`, `HypixelLocation.onLocation`) that each loader's entrypoint in `platform/fabric/` or `platform/neoforge/` calls from its own events. The test mod does the same through `ScaleMeTestMod` and `testmod/platform/`.
-- `platform/fabric/` and `platform/neoforge/` are whole loader-only folders: each build script disables the other loader's with `sc.files.disable`, so the active version (Fabric 26.3) holds the NeoForge files commented out (`/*!stonecutter-disabled`). To edit them, switch to `26.3-neoforge`, then reset.
+- `platform/fabric/` and `platform/neoforge/` are whole loader-only folders: each build script disables the other loader's with `sc.files.disable`, so the active version (Fabric 26.4) holds the NeoForge files commented out (`/*!stonecutter-disabled`). To edit them, switch to `26.4-neoforge`, then reset.
 - Commands are built for `Object` (`ScaleMeCommands.build()`), since they never read the source; each loader registers the same tree. Command output goes through `Screens.chat`.
 
 ### Choosing a mechanism
@@ -62,7 +62,7 @@ Pick the first that works:
 1. **Version-neutral code**: APIs that are the same in every version.
 2. **Inline condition**: the default for any difference confined to one file, including a single renamed token, different logic, signatures or control flow, or a class or method missing in some versions. Put a one-line comment above it saying what changed and when. Bigger differences use the same tool (whole methods, imports or a whole file in a closed block), never a parallel per-version file. Share logic through helpers so branches stay short.
 3. **Replacement** in `stonecutter.gradle.kts` (`parameters { replacements { ... } }`), only when the same name, package or token changes across several files.
-   - Write the 26.3 form in source and guard on the versions that still use the old one (`current.parsed < "<version that introduced the change>"`).
+   - Write the 26.4 form in source and guard on the versions that still use the old one (`current.parsed < "<version that introduced the change>"`).
    - Match whole tokens or full import lines (`Gui` also matches `GuiGraphics`), and check the result in the jar: a loose match can silently corrupt an unrelated descriptor.
    - A replaced name also hits classes that kept it (`submitArmWithItem` was renamed in `ItemInHandRenderer` but not `ItemInHandLayer`), and only a launch shows the failure. Limit such a replacement to the files that need it with `include("**/mixin/<File>.java")`.
    - Regex pairs must be exact inverses. Delete a replacement once nothing in `src/` matches it.
@@ -81,7 +81,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 
 - Conditions: `>=1.21.9`, `<26.1`, or `1.21.1` for one version. `{ … }` makes a closed scope; without braces a condition covers only the next non-empty line. Only the **last** branch of a chain may be brace-less (`//?} else`, then the line, with no closing `//?}`). Put the newest version's branch first.
 - Leave a blank line between a brace-less condition's line and a `//` comment after it: switching versions back strips that comment's `//`.
-- **Never add, move or remove the `/*` `*/` markers by hand.** To edit an inactive branch, switch to its version, edit it as live code, then reset. To add a condition, write every branch as live code, then run `./gradlew "Set active project to 26.3"`.
+- **Never add, move or remove the `/*` `*/` markers by hand.** To edit an inactive branch, switch to its version, edit it as live code, then reset. To add a condition, write every branch as live code, then run `./gradlew "Set active project to 26.4"`.
 - IntelliJ's Optimize Imports and reformatting see only the active version. Run `./gradlew build` after them.
 - Conditions work in Java, Kotlin, Json5, YAML, `.properties` and access wideners, not plain `.json`. Vary `fabric.mod.json` and lang files through `processResources` `expand(...)` placeholders. `scaleme.mixins.json` holds no placeholders: it lists every mixin with the active version's `JAVA_25` level, and `processResources` drops the version's dropped mixins and sets the level per version.
 
@@ -122,14 +122,14 @@ Each area names its single decision point. Change rules there, never in a mixin 
 - Mixins live in `mixin/`, are listed alphabetically in `scaleme.mixins.json`, and use the `scaleme$` prefix for handlers, helpers and constants (with `@Unique`). A mixin that needs a loader's API lives in that loader's `platform/<loader>/mixin/` with its own config (`scaleme.fabric.mixins.json`), since shared code never imports a loader.
 - Keep them thin hooks: a rule that switches on a config value belongs in `util/`.
 - `defaultRequire` is 1, so a missing target crashes at launch, and a passing build doesn't prove a target exists. Only a launch does.
-- A mixin whose target exists only in some versions is listed in the `[mixins]` table of `stonecutter.properties.toml` with the versions that keep it, the one place saying which versions drop which mixin; both build scripts read it. Stonecutter comments a dropped file out (`/*!stonecutter-disabled`) and leaves it out of the build, and `processResources` removes it from `scaleme.mixins.json`. Don't wrap the file in a condition. To edit one dropped on 26.3, switch to a version that keeps it. Where 1.20.1 and 1.21.1 need different hooks, the file branches on `>=1.21.2`.
+- A mixin whose target exists only in some versions is listed in the `[mixins]` table of `stonecutter.properties.toml` with the versions that keep it, the one place saying which versions drop which mixin; both build scripts read it. Stonecutter comments a dropped file out (`/*!stonecutter-disabled`) and leaves it out of the build, and `processResources` removes it from `scaleme.mixins.json`. Don't wrap the file in a condition. To edit one dropped on 26.4, switch to a version that keeps it. Where 1.20.1 and 1.21.1 need different hooks, the file branches on `>=1.21.2`.
 - **Optional hooks**: a hook for a cosmetic feature whose target other mods often rewrite (overlays, fire, totem, camera distance, crosshair, name tag style, hidden players' particles) and every hook that only serves the menu preview gets `require = 0` and `@CompatHook(...)`. Use a `compat/HookFeatures` constant named as a player would name the feature, or one of `MenuPreview`'s hook names. Wrap the feature's settings in `Page.Builder.needsHook`. Hooks for scaling, hiding the model and name tag, culling and the hands stay required.
 - **MidnightLib hooks** live in `compat/midnightlib/` with their own non-required mixin config; mark their injectors `@CompatHook` too.
 
 ## Settings menu (`gui/`)
 
 - Only `>=1.21.10`; older versions open MidnightLib's menu from `/scaleme`. Game-side behaviour never lives in `gui/`: it goes in `util/`, `preview/` or `config/`.
-- Write 26.3's drawing names (`GuiGraphicsExtractor`, `extract*`, `graphics.text/centeredText/fakeItem/entity`, `Identifier`); replacements turn them into the older forms.
+- Write 26.4's drawing names (`GuiGraphicsExtractor`, `extract*`, `graphics.text/centeredText/fakeItem/entity`, `Identifier`); replacements turn them into the older forms.
 - A config field appears only once it is listed in `gui/settings/SettingsPages`. Name a slider so `Setting.unitKey` gives the right unit: `*Pitch/Yaw/Roll` and FOV/angle `°`, `*Distance` blocks, other ints %, float `*Scale`/`*Size` ×.
 - Wording: labels say "Size", never "Scale"; floating armor stand text is "Floating Text". Use terms players know from similar mods, never copied text.
 - Colours: gold (`ScaleMeStyle.ACCENT`) only marks a value changed from its default, change dots, active frames and an override's ON. Everything else is white or grey. Frames use the dark palette; controls keep vanilla sprites so resource packs apply.
@@ -145,7 +145,7 @@ Each area names its single decision point. Change rules there, never in a mixin 
 - **Scripts**: a scene that needs the player or world to act gets `.script(...)` from `Steps`. Write each step's text as what you see, starting with the action. A script that places or mines blocks cleans up (`clearPlaced`, `repairFloor`).
 - **Test entities** go in a station in `TestStations`. Fake player names must be unique. Other players and NPCs come from Carpet, which is Fabric-only: NeoForge test worlds build the stations without them, so player and NPC checks need a Fabric run.
 - **Options**: `-Pgroup=<names>`, `-Pscene=<numbers or name parts>` (comma-separated; with both, a scene must match both), `-Psmoke` (unattended, reports `SMOKE PROBLEM`s and quits), `-Pwindow=<w>x<h>`, `-PlegacyConfig=<3.x scaleme.json>`.
-- **Which scenes to run**: launches are slow, so always pass `-Pgroup=` or `-Pscene=` with the scenes covering the change, 26.3 first, other versions after approval.
+- **Which scenes to run**: launches are slow, so always pass `-Pgroup=` or `-Pscene=` with the scenes covering the change, 26.4 first, other versions after approval.
   - A new mixin or changed injection target needs one `-Psmoke` launch per version; a small group is enough.
   - GUI, lang and scene-text changes need only `build`.
   - Run every group only before a release or after changes to shared state (the test world, `TestConfig`, widgets used on several pages).

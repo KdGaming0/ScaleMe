@@ -30,8 +30,15 @@ public class SettingsList extends ScrollContainerWidget {
     *///?}
 
     // UI Lib's loop, but rows scrolled out of view aren't drawn at all, instead of only being cut off by the scissor.
+    // 26.4 moved mouse coordinates and partial ticks onto GuiGraphicsExtractor.
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    //? if >=26.4 {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
+    //?} else {
+    /*protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    *///?}
         graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
         int y = -(int) scrollAmount();
         for (IComponent row : getComponents()) {
@@ -46,9 +53,11 @@ public class SettingsList extends ScrollContainerWidget {
             y += row.getHeight() + ROW_SPACING;
         }
         graphics.disableScissor();
-        //? if >=26.1 {
-        extractScrollbar(graphics, mouseX, mouseY);
-        //?} else
+        //? if >=26.4 {
+        extractScrollbar(graphics);
+        //?} elif >=26.1 {
+        /*extractScrollbar(graphics, mouseX, mouseY);
+        *///?} else
         //renderScrollbar(graphics, mouseX, mouseY);
     }
 

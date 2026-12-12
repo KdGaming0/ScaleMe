@@ -35,17 +35,22 @@ public final class TestModFabric implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             ScaleMeTestMod.afterScreenInit(screen);
             // Registered on each init, because Fabric drops a screen's render hooks whenever the window re-initialises it.
-            //? if >=26.1 {
-            ScreenEvents.afterExtract(screen).register((current, graphics, mouseX, mouseY, partialTick) ->
-            //?} else
+            // 26.4 moved mouse coordinates and partial ticks onto GuiGraphicsExtractor.
+            //? if >=26.4 {
+            ScreenEvents.afterExtract(screen).register((current, graphics) ->
+            //?} elif >=26.1 {
+            /*ScreenEvents.afterExtract(screen).register((current, graphics, mouseX, mouseY, partialTick) ->
+            *///?} else
             //ScreenEvents.afterRender(screen).register((current, graphics, mouseX, mouseY, partialTick) ->
                     ScaleMeTestMod.afterScreenDrawn(client, current, graphics));
         });
         ClientTickEvents.START_CLIENT_TICK.register(ScaleMeTestMod::beforeTick);
         ClientTickEvents.END_CLIENT_TICK.register(ScaleMeTestMod::afterTick);
-        //? if >=1.21.10 {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("scaleme-testmod", "panel"), (graphics, delta) -> ScaleMeTestMod.drawHud(graphics));
-        //?} else
+        //? if >=26.4 {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("scaleme-testmod", "panel"), ScaleMeTestMod::drawHud);
+        //?} elif >=1.21.10 {
+        /*HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("scaleme-testmod", "panel"), (graphics, delta) -> ScaleMeTestMod.drawHud(graphics));
+        *///?} else
         //HudRenderCallback.EVENT.register((graphics, delta) -> ScaleMeTestMod.drawHud(graphics));
     }
 }

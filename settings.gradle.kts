@@ -19,11 +19,11 @@ stonecutter {
     create(rootProject) {
         versions("1.20.1", "1.21.1", "1.21.10", "1.21.11")
         version("26.1", "26.1.2")
-        versions("26.2", "26.3")
+        versions("26.2", "26.3", "26.4")
         // NeoForge builds, from 26.1. Same Minecraft versions, their own build script.
-        versions("26.1-neoforge" to "26.1.2", "26.2-neoforge" to "26.2", "26.3-neoforge" to "26.3")
+        versions("26.1-neoforge" to "26.1.2", "26.2-neoforge" to "26.2", "26.3-neoforge" to "26.3", "26.4-neoforge" to "26.4")
             .buildscript("neoforge.gradle.kts")
-        vcsVersion = "26.3"
+        vcsVersion = "26.4"
     }
 }
 

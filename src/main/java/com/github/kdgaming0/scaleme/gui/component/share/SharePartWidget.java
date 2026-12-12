@@ -37,7 +37,7 @@ class SharePartWidget extends ScaleMeButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void drawContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.nextStratum();
         extractDefaultSprite(graphics);
         if (isHovered()) ScaleMeState.session().share.hovered = part;

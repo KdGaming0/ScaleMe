@@ -121,13 +121,13 @@ public final class ConfigFiles {
         percent(old, "swingArmYScale", 0.2F, json, "mainSwingMoveY");
         percent(old, "swingArmZScale", -0.2F, json, "mainSwingMoveZ");
         Float angle = number(old, "swingPreRotationY");
-        if (angle != null) json.addProperty("mainSwingAngle", Mth.clamp(Math.round(angle), -180, 180));
+        if (angle != null) json.addProperty("mainSwingAngle", Math.clamp(Math.round(angle), -180, 180));
         if (old.has("swingCounterRotation")) json.addProperty("mainSwingTurnBack", on(old, "swingCounterRotation"));
     }
 
     private static void percent(JsonObject old, String oldKey, float vanilla, JsonObject json, String key) {
         Float value = number(old, oldKey);
-        if (value != null) json.addProperty(key, Mth.clamp(Math.round(value / vanilla * 100), -200, 200));
+        if (value != null) json.addProperty(key, Math.clamp(Math.round(value / vanilla * 100), -200, 200));
     }
 
     // 4.0 mirrors the off-hand and points Z away from you; 3.x used the values as they were.

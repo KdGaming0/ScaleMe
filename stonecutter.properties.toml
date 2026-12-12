@@ -112,3 +112,16 @@ deps.modmenu_version = "21.0.0"
 deps.uilib_version = "22.1.0"
 deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
 deps.carpet_version = "yt9oDFOj" # Modrinth version id, test instance only
+
+["26.4"]
+mod.mc_compat = "~26.4"
+mod.mc_releases = ["26.4"]
+
+deps.fabric_api = "0.169.3+26.4"
+deps.midnightlib_version = "1.10.0+26.4-fabric"
+deps.midnightlib_neoforge = "1.10.0+26.4-neoforge"
+deps.neoforge = "26.4.0.21-beta"
+deps.hm_api_version = "1.0.6+26.4"
+deps.modmenu_version = "22.0.0-rc.1"
+deps.uilib_version = "23.1.0"
+deps.carpet_version = "njLz4gX0" # Modrinth version id, test instance only

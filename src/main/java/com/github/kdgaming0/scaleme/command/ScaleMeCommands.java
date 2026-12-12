@@ -12,9 +12,15 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+//? if >=26.4 {
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.server.MinecraftServer;
+//?}
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -47,10 +53,10 @@ public final class ScaleMeCommands {
         for (HandPresets handPreset : HandPresets.values()) {
             preset.then(literal(handPreset.id()).executes(context -> applyPreset(context, handPreset)));
         }
-        SuggestionProvider<Object> ownNames = (context, builder) -> {
+        SuggestionProvider<Object> ownNames = suggest((context, builder) -> {
             for (UserHandPreset own : UserHandPresets.all()) builder.suggest(own.name);
             return builder.buildFuture();
-        };
+        });
         preset.then(literal("save").then(argument(NAME, StringArgumentType.greedyString())
                 .executes(ScaleMeCommands::savePreset)));
         preset.then(literal("load").then(argument(NAME, StringArgumentType.greedyString()).suggests(ownNames)
@@ -59,7 +65,7 @@ public final class ScaleMeCommands {
                 .executes(ScaleMeCommands::deletePreset)));
 
         LiteralArgumentBuilder<Object> share = literal("share").executes(context -> share(context, ""));
-        share.then(argument(PARTS, StringArgumentType.greedyString()).suggests(ScaleMeCommands::suggestParts)
+        share.then(argument(PARTS, StringArgumentType.greedyString()).suggests(suggest(ScaleMeCommands::suggestParts))
                 .executes(context -> share(context, StringArgumentType.getString(context, PARTS))));
 
         LiteralArgumentBuilder<Object> root = literal("scaleme")
@@ -83,6 +89,29 @@ public final class ScaleMeCommands {
 
     static <T> RequiredArgumentBuilder<Object, T> argument(String name, ArgumentType<T> type) {
         return RequiredArgumentBuilder.argument(name, type);
+    }
+
+    // 26.4 wraps custom SuggestionProviders in CustomSuggestion so NeoForge's ClientCommandHandler can merge them.
+    @SuppressWarnings("unchecked")
+    static SuggestionProvider<Object> suggest(SuggestionProvider<Object> provider) {
+        //? if >=26.4 {
+        return new ServerOnlyCustomSuggestion() {
+            @Override
+            public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context,
+                                                           SuggestionsBuilder builder) throws CommandSyntaxException {
+                return provider.getSuggestions((CommandContext<Object>) (CommandContext<?>) context, builder);
+            }
+
+            @Override
+            public CompletableFuture<Suggestions> generate(MinecraftServer server,
+                                                           CommandContext<? extends SuggestionContext> context,
+                                                           SuggestionsBuilder builder) throws CommandSyntaxException {
+                return generate(context, builder);
+            }
+        }.toBrigadier();
+        //?} else {
+        /*return provider;
+        *///?}
     }
 
     static void feedback(Component message) {

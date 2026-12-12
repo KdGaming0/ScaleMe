@@ -3,7 +3,12 @@ package com.github.kdgaming0.scaleme.gui;
 //? if >=1.21.10 {
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+// 26.4 replaced RenderPipelines.GUI_TEXTURED with GuiPipeline.TEXTURED.
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
@@ -80,7 +85,7 @@ public final class ScaleMeStyle {
     }
 
     public static int panelWidth(int screenWidth) {
-        return Mth.clamp(Math.round(screenWidth * 0.38F), MIN_PANEL_WIDTH, MAX_PANEL_WIDTH) + MARGIN * 2;
+        return Math.clamp(Math.round(screenWidth * 0.38F), MIN_PANEL_WIDTH, MAX_PANEL_WIDTH) + MARGIN * 2;
     }
 
     public static int textY(Font font, int y, int height) {
@@ -127,7 +132,11 @@ public final class ScaleMeStyle {
     }
 
     public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+        //? if >=26.4 {
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height);
+        //?} else {
+        /*graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+        *///?}
     }
 
     public static void tray(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
@@ -152,13 +161,21 @@ public final class ScaleMeStyle {
     private static void iconLayer(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height,
                                   int color, float rotation) {
         if (rotation == 0.0F) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, color);
+            //? if >=26.4 {
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height, color);
+            //?} else {
+            /*graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, color);
+            *///?}
             return;
         }
         graphics.pose().pushMatrix();
         graphics.pose().translate(x + width / 2.0F, y + height / 2.0F);
         graphics.pose().rotate(rotation);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, -width / 2, -height / 2, width, height, color);
+        //? if >=26.4 {
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, -width / 2, -height / 2, width, height, color);
+        //?} else {
+        /*graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, -width / 2, -height / 2, width, height, color);
+        *///?}
         graphics.pose().popMatrix();
     }
 }
