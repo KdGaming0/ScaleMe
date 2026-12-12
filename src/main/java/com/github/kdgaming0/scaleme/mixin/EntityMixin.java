@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//? if <1.21.2 {
+/*import com.github.kdgaming0.scaleme.util.EntityHighlights;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+*///?}
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements EntityFactsHolder {
@@ -42,4 +46,15 @@ public abstract class EntityMixin implements EntityFactsHolder {
     private void scaleme$hideSprintParticles(CallbackInfo ci) {
         if (HiddenParticles.fromHidden((Entity) (Object) this)) ci.cancel();
     }
+
+    //? if <1.21.2 {
+    /*// Before render states (1.21.2), custom outline color comes from Entity#getTeamColor.
+    @ModifyReturnValue(method = "getTeamColor", at = @At("RETURN"))
+    private int scaleme$highlightColor(int color) {
+        Entity self = (Entity) (Object) this;
+        if (self.isCurrentlyGlowing()) return color;
+        int highlight = EntityHighlights.outlineColor(self);
+        return highlight != 0 ? highlight & 0xFFFFFF : color;
+    }
+    *///?}
 }

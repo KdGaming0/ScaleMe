@@ -31,6 +31,9 @@ public final class PlayerOverrideRows {
         rows.addSlider(Setting.ofObject(override, "nameTagScale", KEY + "name_tag_scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
         rows.addSlider(Setting.ofObject(override, "heldItemScale", KEY + "held_item_scale", 1.0F, PreviewTarget.PLAYER_OVERRIDE));
         rows.addVisibility(() -> override.visibility, value -> override.visibility = value, true);
+        rows.addHighlight(() -> override.highlight, value -> override.highlight = value,
+                () -> override.highlightColor, value -> override.highlightColor = value,
+                () -> override.highlightThroughWalls, value -> override.highlightThroughWalls = value, true);
         rows.addBottom(override);
     }
 

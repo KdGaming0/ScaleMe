@@ -259,7 +259,8 @@ public final class EntityScales {
                 || isLimitedZone() && changesOthersHeldItems()
                 || ThirdPersonCamera.isLimited()
                 || ScreenOverlays.isLimited()
-                || NameTagScales.hasLimitedNameTags();
+                || NameTagScales.hasLimitedNameTags()
+                || EntityHighlights.isLimited();
     }
 
     //? if <1.21.2 {

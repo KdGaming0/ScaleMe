@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.testmod;
 
 import com.github.kdgaming0.scaleme.config.override.ItemOverride.Type;
 import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
 import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
 import com.github.kdgaming0.scaleme.config.override.OverrideVisibility;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
@@ -92,6 +93,16 @@ final class MobScenes {
         s.add(new Scene("Mobs", "Override: hide", MOB_LABELS,
                 "A hiding override for \"test creeper\" hides the creeper and both of its labels. The pig is visible.",
                 () -> addMob("Hidden", 1.0F, new MobOverride.Entry(MobOverride.Type.NAME, "test creeper")).visibility = OverrideVisibility.HIDE));
+        s.add(new Scene("Mobs", "Override: highlight", MOB_LABELS,
+                "The creeper has an aqua outline (matched by its floating label, at normal size) and the pig has a gold outline.", () -> {
+                    MobOverride creeper = addMob("Labelled", 1.0F, new MobOverride.Entry(MobOverride.Type.NAME, "test creeper"));
+                    creeper.highlight = true;
+                    creeper.highlightColor = "#55FFFF";
+                    MobOverride pig = addMob("Pigs", 1.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "minecraft:pig"));
+                    pig.highlight = true;
+                    pig.highlightColor = "#FFAA00";
+                    MobOverrides.changed();
+                }));
 
         s.add(new Scene("Mobs", "Dragon, baseline", DRAGON,
                 "The Ender Dragon hangs still, ten blocks back, at normal size. In front: a husk on a horse, a pig tied to a fence, "

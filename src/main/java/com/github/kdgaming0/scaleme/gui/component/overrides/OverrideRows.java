@@ -5,6 +5,7 @@ import com.daqem.uilib.gui.component.EmptyComponent;
 import com.daqem.uilib.gui.component.text.TextComponent;
 import com.daqem.uilib.gui.widget.EditBoxWidget;
 import com.github.kdgaming0.scaleme.gui.component.RowParts;
+import com.github.kdgaming0.scaleme.config.override.HighlightColors;
 import com.github.kdgaming0.scaleme.config.override.OverrideEntry;
 import com.github.kdgaming0.scaleme.config.override.OverrideList;
 import com.github.kdgaming0.scaleme.config.override.OverrideVisibility;
@@ -21,6 +22,7 @@ import com.github.kdgaming0.scaleme.gui.settings.Setting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -201,6 +203,54 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         list.addComponent(row);
     }
 
+    void addHighlight(BooleanSupplier highlight, Consumer<Boolean> setHighlight,
+                      Supplier<String> color, Consumer<String> setColor,
+                      BooleanSupplier throughWalls, Consumer<Boolean> setThroughWalls,
+                      boolean isPlayer) {
+        boolean on = highlight.getAsBoolean();
+        Component toggleLabel = Component.translatable(Rows.KEY + "highlight",
+                (on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).copy()
+                        .withColor(on ? ScaleMeStyle.ACCENT : ScaleMeStyle.VALUE_OFF));
+        EmptyComponent toggleRow = row();
+        place(toggleRow, button(toggleLabel, rowWidth, isPlayer ? "highlight.players.tooltip" : "highlight.tooltip", () -> {
+            setHighlight.accept(!highlight.getAsBoolean());
+            kind.list().changed();
+            screen.refresh();
+        }), 0, true);
+        list.addComponent(toggleRow);
+        if (!on) return;
+
+        int gap = ScaleMeStyle.GAP;
+        EmptyComponent colorRow = row();
+        place(colorRow, new ColorSwatchButton(color, Rows.text("highlight.color.swatch.tooltip"), () -> {
+            setColor.accept(HighlightColors.nextPreset(color.get()));
+            kind.list().changed();
+            screen.refresh();
+        }), 0, true);
+        EditBoxWidget hex = hexBox(rowWidth - SMALL_BUTTON - gap, color.get());
+        hex.setTooltip(Tooltip.create(Rows.text("highlight.color.tooltip")));
+        hex.setResponder(value -> {
+            if (HighlightColors.isValid(value)) {
+                setColor.accept(HighlightColors.normalize(value));
+                kind.list().changed();
+            }
+        });
+        place(colorRow, hex, SMALL_BUTTON + gap, true);
+        list.addComponent(colorRow);
+
+        boolean walls = throughWalls.getAsBoolean();
+        Component wallsLabel = Component.translatable(Rows.KEY + "highlight.through_walls",
+                (walls ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).copy()
+                        .withColor(walls ? ScaleMeStyle.ACCENT : ScaleMeStyle.VALUE_OFF));
+        EmptyComponent wallsRow = row();
+        place(wallsRow, button(wallsLabel, rowWidth, "highlight.through_walls.tooltip", () -> {
+            setThroughWalls.accept(!throughWalls.getAsBoolean());
+            kind.list().changed();
+            screen.refresh();
+        }), 0, true);
+        list.addComponent(wallsRow);
+    }
+
     public void addBottom(T override) {
         int gap = ScaleMeStyle.GAP;
         int width = (rowWidth - gap) / 2;
@@ -249,6 +299,22 @@ public final class OverrideRows<T extends OverrideList.Listed<E>, E extends Over
         box.setMaxLength(maxLength);
         box.setValue(value);
         box.setHint(label);
+        return box;
+    }
+
+    private static EditBoxWidget hexBox(int width, String value) {
+        EditBoxWidget box = new EditBoxWidget(Minecraft.getInstance().font, 0, 0, width, ScaleMeStyle.ROW_HEIGHT,
+                Rows.text("highlight.color")) {
+            @Override
+            public List<Component> validateInput(String input) {
+                List<Component> errors = new ArrayList<>();
+                if (!HighlightColors.isValid(input)) errors.add(Rows.text("highlight.color.invalid"));
+                return errors;
+            }
+        };
+        box.setMaxLength(7);
+        box.setValue(value);
+        box.setHint(Component.literal(HighlightColors.DEFAULT));
         return box;
     }
 }

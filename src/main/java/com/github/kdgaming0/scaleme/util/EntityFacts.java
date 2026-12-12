@@ -31,6 +31,8 @@ public final class EntityFacts<T> {
 
     public int tagWidth;
     public int tagWidthBucket = -1;
+    public boolean losVisible;
+    public int losBucket = -1;
     public AABB cullBase;
     public double cullH;
     public double cullV;

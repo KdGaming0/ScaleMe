@@ -26,7 +26,7 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
   - `/scaleme` opens the live menu (`>=1.21.10`; MidnightLib's menu below), `/scaleme config` MidnightLib's menu, `/scaleme help` the list.
   - `/scaleme preset <id>` loads a ready-made hand preset; `preset save|load|delete <name>` handle the player's own.
   - `/scaleme share [parts] [name <text>]` copies a share code, `paste` (alias `import`) applies one from the clipboard, `undo` restores the last paste.
-  - `/scaleme override <items|entities|players> list|toggle <name or number>|clear` edits the override lists on every version; clear asks to be run again within 10 seconds.
+  - `/scaleme override <items|entities|players> list|toggle <name or number>|clear` edits the override lists on every version; `entities` and `players` also support `highlight <name> [on|off|#RRGGBB]` and `throughwalls <name> [on|off]`; clear asks to be run again within 10 seconds.
   - `/scaleme hidehypixelnotice` (`>=1.21.9`) backs the Hypixel chat link.
 - `ScaleMeKeys` holds the optional keys (open the menu, toggle Custom Hand, toggle Hide Other Players), all unbound by default.
 
@@ -78,7 +78,11 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 
 ### Per-entity cache (`EntityFacts`)
 
-One `EntityFacts` per entity (`EntityFactsHolder`, `EntityMixin`, made the first time it is needed) holds the matched override (a `PlayerOverride` for players, a `MobOverride` for anything else, so `MobScales.overrideFor` never answers for a player), the labels found above it (expiring after 20 ticks), the tag width, the held-item override matches and a stand's label layout. Override matches refresh every 4 ticks (staggered by entity id) or when the list's `revision()` changes.
+One `EntityFacts` per entity (`EntityFactsHolder`, `EntityMixin`, made the first time it is needed) holds the matched override (a `PlayerOverride` for players, a `MobOverride` for anything else, so `MobScales.overrideFor` never answers for a player), the labels found above it (expiring after 20 ticks), the tag width, the cached highlight line-of-sight result, the held-item override matches and a stand's label layout. Override matches and line-of-sight checks refresh every 4 ticks (staggered by entity id) or when the list's `revision()` changes.
+
+### Highlighting
+
+`EntityHighlights.outlineColor` outlines entities matched by an enabled entity or player override with `highlight` on (gated by `ScaleGates.highlights`), skipping your own player, invisible entities and menu previews. On Hypixel, player highlights and through-wall highlights are disabled and entity highlights are disabled in `MINIGAME` (allowed in `OPEN` and `DUNGEON` with line-of-sight). Line-of-sight uses a 2-point `ClipContext.Block.VISUAL`/`Fluid.NONE` raycast (water does not block it), cached per entity in `EntityFacts`. Applied via `state.outlineColor` in `EntityRendererMixin` (`>=1.21.2`) and `MinecraftMixin.shouldEntityAppearGlowing` + `EntityMixin.getTeamColor` (`<1.21.2`), preserving vanilla glow outlines. `ArmorStandNameTags.linkMobs()` stays active for highlighted name-matched mobs even at `1.0x` and in `DUNGEON`.
 
 ### Hiding
 

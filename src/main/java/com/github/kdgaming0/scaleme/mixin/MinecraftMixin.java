@@ -18,6 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.10
 import com.github.kdgaming0.scaleme.util.LookedAt;
+//? if <1.21.2 {
+/*import com.github.kdgaming0.scaleme.util.EntityHighlights;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.world.entity.Entity;
+*///?}
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -54,4 +59,12 @@ public abstract class MinecraftMixin {
         LookedAt.tick((Minecraft) (Object) this);
     }
     //?}
+
+    //? if <1.21.2 {
+    /*// Before render states (1.21.2), outlines are driven by shouldEntityAppearGlowing and Entity#getTeamColor.
+    @ModifyReturnValue(method = "shouldEntityAppearGlowing", at = @At("RETURN"))
+    private boolean scaleme$highlightEntity(boolean glowing, Entity entity) {
+        return glowing || EntityHighlights.outlineColor(entity) != 0;
+    }
+    *///?}
 }

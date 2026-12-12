@@ -26,7 +26,7 @@
 - **[1.8 Sword Blocking](#18-sword-blocking):** Option to bring back sword blocking for all swords or all items if you want that.
 - **[Camera and View](#camera-and-view):** Camera distance, player hider, low fire, and see-through overlays.
 - **[Dropped Items](#dropped-items):** Size, spin, bobbing, and item physics.
-- **[Overrides](#overrides):** Create different settings for specific players, mobs, or items.
+- **[Overrides](#overrides):** Create different sizes, visibility, or colored highlights for specific players, mobs, entities, or items.
 - **[Sharing](#sharing):** Send your setup to a friend with a share code.
 
 Scale Me is **client-side** only. It doesn't change your actual size, and other players don't see your changes. It's all on your screen.
@@ -166,8 +166,8 @@ Change the size, duration, and height of the totem pop.
 
 With overrides, you can give specific players, mobs, or items their own settings. Each override type controls different things.
 
-- **Player Overrides:** Controls size, name tag size, and held item size for specific players and NPCs, with the option to hide them or make them **Always Show** so they stay visible with [Hide Other Players](#camera-and-view) on. NPCs can be matched by name or by the floating text above them. On Hypixel (1.21.10+), a **My Party** entry matches everyone in your party and updates as players join or leave.
-- **Entity Overrides:** Controls size and held item size for specific mobs and entities, with the option to hide them. You can add them by type (like all zombies) or by name. Names also match the floating text above mobs, handy on servers that use armor stand name tags for mob or NPC names.
+- **Player Overrides:** Controls size, name tag size, and held item size for specific players and NPCs, with options to hide them, make them **Always Show** (so they stay visible with [Hide Other Players](#camera-and-view) on), or **Highlight** them with a custom outline color and optional **Through Walls** toggle (off Hypixel). NPCs can be matched by name or by the floating text above them. On Hypixel (1.21.10+), a **My Party** entry matches everyone in your party and updates as players join or leave.
+- **Entity Overrides:** Controls size and held item size for specific mobs and entities, with options to hide them or **Highlight** them with a custom outline color (and an optional **Through Walls** toggle off Hypixel). You can add them by type (like all zombies) or by name. Names also match the floating text above mobs, handy on servers that use armor stand name tags for mob or NPC names.
 - **Item Overrides:** Gives you control over items. Each item type can have its own [hand settings](#custom-hand) and held item size. You can add the item you're holding, a whole group (swords, axes, bows, and more), or items by name.
 
 Every override type can also match by name. Names ignore capital letters and colors, but you can turn on regex for more control.
@@ -186,9 +186,9 @@ Got a code? Click **Share**, then **Paste Code**. You see what's in it before an
 
 Some settings are limited on Hypixel (1.21.10+) so they can't give anyone an unfair advantage:
 
-- **Everywhere on Hypixel:** The third-person camera can't go past 4 blocks (vanilla).
-- **In minigames and Dungeons:** Other players, mobs, other entities, dropped items, and items other players and mobs hold stay normal size. In Dungeons, you can still make other players smaller, but not bigger, and NPCs stay normal.
-- **In minigames:** The pumpkin and powder snow overlays stay fully visible.
+- **Everywhere on Hypixel:** The third-person camera can't go past 4 blocks (vanilla). Player highlights and **Through Walls** highlights are turned off — entity highlights only show when you have line of sight (water doesn't block it).
+- **In minigames and Dungeons:** Other players, mobs, other entities, dropped items, and items other players and mobs hold stay normal size. In Dungeons, you can still make other players smaller, but not bigger, NPCs stay normal, and entity highlights stay available with line of sight.
+- **In minigames:** The pumpkin and powder snow overlays stay fully visible, and entity highlights are turned off.
 
 Your settings don't change. They come back as soon as you leave. The first time a limit kicks in, you get a chat message. Click **[Don't show again]** if you don't want to see it again.
 
@@ -207,7 +207,8 @@ Your settings don't change. They come back as soon as you leave. The first time 
 | Copy your settings as a share code         | `/scaleme share`                                                          |
 | Paste a share code from your clipboard     | `/scaleme paste`                                                          |
 | Undo the last paste                        | `/scaleme undo`                                                           |
-| List, turn on or off, or clear overrides   | `/scaleme override <items\|entities\|players> list\|toggle <name>\|clear` |
+| List, turn on or off, or clear overrides   | `/scaleme override <items\|entities\|players> list\|toggle <name>\|clear`                 |
+| Toggle or color an override's highlight    | `/scaleme override <entities\|players> highlight\|throughwalls <name> [on\|off\|#RRGGBB]` |
 | Show all commands                          | `/scaleme help`                                                           |
 
 `/scaleme share` can also take the parts to include, like `/scaleme share hand presets`, and a name with `name <text>`.

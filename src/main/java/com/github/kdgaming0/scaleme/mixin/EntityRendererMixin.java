@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.util.EntityFacts;
+import com.github.kdgaming0.scaleme.util.EntityHighlights;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -107,6 +108,16 @@ public abstract class EntityRendererMixin {
         Vec3 seat = EntityScales.seatOffset(entity);
         if (seat != Vec3.ZERO)
             state.passengerOffset = state.passengerOffset == null ? seat : state.passengerOffset.add(seat);
+    }
+
+    @Inject(
+            method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
+            at = @At("TAIL")
+    )
+    private void scaleme$applyHighlight(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
+        if (state.outlineColor != EntityRenderState.NO_OUTLINE) return;
+        int color = EntityHighlights.outlineColor(entity);
+        if (color != 0) state.outlineColor = color;
     }
 
     // Wrapped at the call site because AvatarRenderer overrides the target and, before 26.1, doesn't call super.

@@ -22,6 +22,7 @@ public final class ScaleGates {
     static boolean changeLabels;
     static boolean mobConfigured;
     static boolean anyHides;
+    static boolean highlights;
     static boolean culling;
 
     private ScaleGates() {
@@ -46,6 +47,7 @@ public final class ScaleGates {
         changeLabels = ArmorStandNameTags.canChangeLabels();
         anyHides = ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF
                 || PlayerOverrides.anyHides() || MobOverrides.anyHides();
+        highlights = MobOverrides.anyHighlights() || PlayerOverrides.anyHighlights();
         culling = sizes || ScaleMeConfig.droppedItemScale > 1.0F || enlargeTags
                 || enlargeHeldItems || changeLabels;
     }

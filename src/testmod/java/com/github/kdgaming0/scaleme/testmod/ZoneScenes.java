@@ -2,6 +2,7 @@ package com.github.kdgaming0.scaleme.testmod;
 
 //? if >=1.21.9 {
 import com.github.kdgaming0.scaleme.config.override.MobOverride;
+import com.github.kdgaming0.scaleme.config.override.MobOverrides;
 import com.github.kdgaming0.scaleme.config.override.PlayerOverride;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.ShareCode;
@@ -78,6 +79,27 @@ final class ZoneScenes {
                     ScaleMeConfig.otherEntityScale = 2.0F;
                     addMob("Arrows", 3.0F, new MobOverride.Entry(MobOverride.Type.TYPE, "arrow"));
                 }).zone(HypixelLocation.Zone.MINIGAME));
+        s.add(new Scene("Hypixel zones", "Highlight in a dungeon", MOB_LABELS,
+                "In a Dungeon, entity highlighting stays active with line-of-sight: the creeper has a green outline.", () -> {
+                    MobOverride creeper = addMob("Labelled", 1.0F, new MobOverride.Entry(MobOverride.Type.NAME, "test creeper"));
+                    creeper.highlight = true;
+                    creeper.highlightColor = "#55FF55";
+                    MobOverrides.changed();
+                }).zone(HypixelLocation.Zone.DUNGEON));
+        s.add(new Scene("Hypixel zones", "Highlight in a minigame", MOB_LABELS,
+                "In a minigame, entity highlighting is disabled: no outline on the creeper.", () -> {
+                    MobOverride creeper = addMob("Labelled", 1.0F, new MobOverride.Entry(MobOverride.Type.NAME, "test creeper"));
+                    creeper.highlight = true;
+                    creeper.highlightColor = "#55FF55";
+                    MobOverrides.changed();
+                }).zone(HypixelLocation.Zone.MINIGAME));
+        s.add(new Scene("Hypixel zones", "Player highlight on Hypixel", ZONES,
+                "On Hypixel, player highlighting is disabled even in open areas: Dream has no outline.", () -> {
+                    PlayerOverride dream = addPlayer("Dream", 1.0F, 1.0F, new PlayerOverride.Entry("Dream"));
+                    dream.highlight = true;
+                    dream.highlightColor = "#55FF55";
+                    PlayerOverrides.changed();
+                }).zone(HypixelLocation.Zone.OPEN));
         s.add(new Scene("Hypixel zones", "Dungeon, large players", ZONES,
                 "Dream is capped to normal size but keeps a large tag. The NPC, its label and the item are normal.",
                 everythingChanged).zone(HypixelLocation.Zone.DUNGEON));

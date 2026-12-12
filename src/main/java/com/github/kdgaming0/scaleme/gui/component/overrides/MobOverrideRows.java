@@ -34,6 +34,9 @@ public final class MobOverrideRows {
         rows.addSlider(Setting.ofObject(override, "scale", KEY + "scale", 1.0F, PreviewTarget.MOB_OVERRIDE));
         rows.addSlider(Setting.ofObject(override, "heldItemScale", KEY + "held_item_scale", 1.0F, PreviewTarget.MOB_OVERRIDE));
         rows.addVisibility(() -> override.visibility, value -> override.visibility = value, false);
+        rows.addHighlight(() -> override.highlight, value -> override.highlight = value,
+                () -> override.highlightColor, value -> override.highlightColor = value,
+                () -> override.highlightThroughWalls, value -> override.highlightThroughWalls = value, false);
         rows.addBottom(override);
     }
 

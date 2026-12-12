@@ -18,6 +18,8 @@ public final class MobOverrides {
     private static boolean anyEnabled;
     private static boolean anyNameEntry;
     private static boolean anyHides;
+    private static boolean anyHighlights;
+    private static boolean anyThroughWallsHighlights;
 
     private MobOverrides() {
     }
@@ -56,6 +58,16 @@ public final class MobOverrides {
         return anyHides;
     }
 
+    public static boolean anyHighlights() {
+        count();
+        return anyHighlights;
+    }
+
+    public static boolean anyThroughWallsHighlights() {
+        count();
+        return anyThroughWallsHighlights;
+    }
+
     private static void count() {
         List<MobOverride> all = all();
         if (countedRevision == revision()) return;
@@ -63,10 +75,16 @@ public final class MobOverrides {
         anyEnabled = false;
         anyNameEntry = false;
         anyHides = false;
+        anyHighlights = false;
+        anyThroughWallsHighlights = false;
         for (MobOverride override : all) {
             if (!override.enabled) continue;
             anyEnabled = true;
             if (override.visibility == OverrideVisibility.HIDE) anyHides = true;
+            if (override.highlight) {
+                anyHighlights = true;
+                if (override.highlightThroughWalls) anyThroughWallsHighlights = true;
+            }
             for (MobOverride.Entry entry : override.entries) {
                 if (entry.type == MobOverride.Type.NAME) {
                     anyNameEntry = true;
@@ -83,5 +101,6 @@ public final class MobOverrides {
         if (override.entries == null) override.entries = new ArrayList<>();
         override.scale = Float.isNaN(override.scale) ? 1.0f : Mth.clamp(override.scale, 0.1f, 5.0f);
         override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
+        override.highlightColor = HighlightColors.normalize(override.highlightColor);
     }
 }

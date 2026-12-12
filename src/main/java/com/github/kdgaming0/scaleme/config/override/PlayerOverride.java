@@ -16,6 +16,9 @@ public final class PlayerOverride extends OverrideList.Listed<PlayerOverride.Ent
     @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 3.0f)
     public float heldItemScale = 1.0f;
     public OverrideVisibility visibility = OverrideVisibility.DEFAULT;
+    public boolean highlight = false;
+    public String highlightColor = HighlightColors.DEFAULT;
+    public boolean highlightThroughWalls = false;
 
     public PlayerOverride() {
     }

@@ -15,8 +15,8 @@ Type `/scaleme` to open the new settings menu. Every change shows right away in 
 In addition to the existing player size and dropped item size, Scale Me 4.0 adds:
 - **Mob scaling:** Separate sizes for hostile, neutral and passive mobs and for bosses.
 - **Other Entities Size:** Make arrows, tridents, boats, minecarts, item frames, experience orbs and anything else that isn't a player or mob bigger or smaller.
-- **Player overrides:** Give specific players their own size, name tag size and held item size, hide them, or set them to **Always Show** so they stay visible with Hide Other Players on. NPCs can be matched by their name or by the floating text above them. On Hypixel, a **My Party** entry matches everyone in your party, and keeps up as players join or leave (Minecraft 1.21.10 or newer).
-- **Entity overrides:** Give one kind of entity, or entities with a certain name, their own size. Names also match the floating text above a mob, as on Hypixel SkyBlock, and that text moves with the mob, even when it has several lines.
+- **Player overrides:** Give specific players their own size, name tag size and held item size, hide them, set them to **Always Show** so they stay visible with Hide Other Players on, or highlight them with a custom outline color (off Hypixel). NPCs can be matched by their name or by the floating text above them. On Hypixel, a **My Party** entry matches everyone in your party, and keeps up as players join or leave (Minecraft 1.21.10 or newer).
+- **Entity overrides:** Give one kind of entity, or entities with a certain name, their own size, hide them, or highlight them with a custom outline color (with an option to show through walls off Hypixel; line-of-sight only on Hypixel and disabled in minigames). Names also match the floating text above a mob, as on Hypixel SkyBlock, and that text moves with the mob, even when it has several lines.
 
 #### Name Tags
 - You can give name tags one size for all of them, or separate sizes for your own, other players, NPCs, floating text, dropped items and other entities.

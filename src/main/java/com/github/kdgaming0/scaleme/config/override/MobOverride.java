@@ -18,6 +18,9 @@ public final class MobOverride extends OverrideList.Listed<MobOverride.Entry> {
     @MidnightConfig.Entry(isSlider = true, min = 0.1f, max = 3.0f)
     public float heldItemScale = 1.0f;
     public OverrideVisibility visibility = OverrideVisibility.DEFAULT;
+    public boolean highlight = false;
+    public String highlightColor = HighlightColors.DEFAULT;
+    public boolean highlightThroughWalls = false;
 
     public MobOverride() {
     }

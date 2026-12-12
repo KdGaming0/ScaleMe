@@ -91,7 +91,10 @@ public final class ArmorStandNameTags {
     }
 
     private static boolean linkMobs() {
-        return MobOverrides.anyHides() || !EntityScales.isLimitedZone() && MobScales.configured()
+        return MobOverrides.anyHides()
+                || (MobOverrides.anyHighlights() && MobOverrides.anyNameEntry()
+                && HypixelLocation.zone() != HypixelLocation.Zone.MINIGAME)
+                || !EntityScales.isLimitedZone() && MobScales.configured()
                 && (ScaleMeConfig.moveNameTagWithScale || MobOverrides.anyNameEntry());
     }
 

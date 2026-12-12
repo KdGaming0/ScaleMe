@@ -19,6 +19,8 @@ public final class PlayerOverrides {
     private static int countedRevision = -1;
     private static boolean anyEnabled;
     private static boolean anyHides;
+    private static boolean anyHighlights;
+    private static boolean anyThroughWallsHighlights;
 
     private PlayerOverrides() {
     }
@@ -53,17 +55,33 @@ public final class PlayerOverrides {
         return anyHides;
     }
 
+    public static boolean anyHighlights() {
+        count();
+        return anyHighlights;
+    }
+
+    public static boolean anyThroughWallsHighlights() {
+        count();
+        return anyThroughWallsHighlights;
+    }
+
     private static void count() {
         List<PlayerOverride> all = all();
         if (countedRevision == revision()) return;
         countedRevision = revision();
         anyEnabled = false;
         anyHides = false;
+        anyHighlights = false;
+        anyThroughWallsHighlights = false;
         for (PlayerOverride override : all) {
             if (!override.enabled || override.entries.stream().noneMatch(PlayerOverrides::canMatch))
                 continue;
             anyEnabled = true;
             if (override.visibility == OverrideVisibility.HIDE) anyHides = true;
+            if (override.highlight) {
+                anyHighlights = true;
+                if (override.highlightThroughWalls) anyThroughWallsHighlights = true;
+            }
         }
     }
 
@@ -85,6 +103,7 @@ public final class PlayerOverrides {
         override.scale = clamp(override.scale);
         override.nameTagScale = clamp(override.nameTagScale);
         override.heldItemScale = Float.isNaN(override.heldItemScale) ? 1.0f : Mth.clamp(override.heldItemScale, 0.1f, 3.0f);
+        override.highlightColor = HighlightColors.normalize(override.highlightColor);
     }
 
     private static float clamp(float scale) {

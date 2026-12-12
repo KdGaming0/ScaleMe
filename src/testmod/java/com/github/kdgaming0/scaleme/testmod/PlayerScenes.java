@@ -97,6 +97,13 @@ final class PlayerScenes {
                     ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE;
                     addPlayer("Friends", 1.0F, 1.0F, new PlayerOverride.Entry("Grian")).visibility = OverrideVisibility.ALWAYS_SHOW;
                 }));
+        s.add(new Scene("Players", "Override: highlight", PLAYER_OVERRIDES,
+                "Technoblade has a green outline (off-Hypixel). Grian and the NPC have no outline.", () -> {
+                    PlayerOverride techno = addPlayer("Techno", 1.0F, 1.0F, new PlayerOverride.Entry("Technoblade"));
+                    techno.highlight = true;
+                    techno.highlightColor = "#55FF55";
+                    PlayerOverrides.changed();
+                }));
         s.add(new Scene("Players", "Override: share code", PLAYER_OVERRIDES,
                 "A Techno override (×2) was copied as a code, deleted and pasted back: Technoblade is twice as tall. The log "
                         + "has no SMOKE PROBLEM lines.", () -> {
