@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig.HideOtherPlayers;
 import com.github.kdgaming0.scaleme.util.Screens;
+import com.github.kdgaming0.scaleme.util.WelcomeNotice;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -58,7 +59,12 @@ public final class ScaleMeKeys {
         while (toggleHidePlayers.consumeClick()) toggleHidePlayers(client);
     }
 
+    public static Component openMenuShortcut() {
+        return openMenu == null || openMenu.isUnbound() ? null : openMenu.getTranslatedKeyMessage();
+    }
+
     private static void openMenu() {
+        WelcomeNotice.menuOpened();
         //? if >=1.21.10 {
         Screens.open(new ScaleMeScreen());
         //?} else

@@ -7,6 +7,7 @@ import com.github.kdgaming0.scaleme.preset.HandPresets;
 import com.github.kdgaming0.scaleme.preset.UserHandPreset;
 import com.github.kdgaming0.scaleme.preset.UserHandPresets;
 import com.github.kdgaming0.scaleme.util.Screens;
+import com.github.kdgaming0.scaleme.util.WelcomeNotice;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -139,6 +140,7 @@ public final class ScaleMeCommands {
     }
 
     private static int openConfig(CommandContext<Object> context) {
+        WelcomeNotice.menuOpened();
         return openScreen(() -> MidnightConfig.getScreen(null, ScaleMe.MOD_ID));
     }
 

@@ -35,6 +35,7 @@ import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.github.kdgaming0.scaleme.util.HandOverrides;
 import com.github.kdgaming0.scaleme.util.Screens;
 import com.github.kdgaming0.scaleme.util.ThirdPersonCamera;
+import com.github.kdgaming0.scaleme.util.WelcomeNotice;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -139,6 +140,7 @@ public class ScaleMeScreen extends AbstractScreen {
         openedCamera = minecraft.options.getCameraType();
         openedHudHidden = Screens.hudHidden();
         ThirdPersonCamera.resetZoom();
+        WelcomeNotice.menuOpened();
     }
 
     /**

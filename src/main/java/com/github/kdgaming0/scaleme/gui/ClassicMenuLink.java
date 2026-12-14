@@ -4,6 +4,7 @@ package com.github.kdgaming0.scaleme.gui;
 import com.github.kdgaming0.scaleme.ScaleMe;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.Screens;
+import com.github.kdgaming0.scaleme.util.WelcomeNotice;
 import eu.midnightdust.lib.config.MidnightConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -34,8 +35,10 @@ public final class ClassicMenuLink {
      */
     public static void afterInit(Minecraft client, Screen screen, List<? extends GuiEventListener> children,
                                  Consumer<AbstractWidget> add) {
-        if (screen instanceof MidnightConfigScreen config && ScaleMe.MOD_ID.equals(config.modid))
+        if (screen instanceof MidnightConfigScreen config && ScaleMe.MOD_ID.equals(config.modid)) {
+            WelcomeNotice.menuOpened();
             addButton(client, config, children, add);
+        }
     }
 
     private static void addButton(Minecraft client, MidnightConfigScreen screen, List<? extends GuiEventListener> children,

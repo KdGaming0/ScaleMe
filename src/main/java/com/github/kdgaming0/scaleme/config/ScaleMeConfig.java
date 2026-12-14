@@ -634,6 +634,10 @@ public class ScaleMeConfig extends MidnightConfig {
     @Entry(category = OTHER)
     public static boolean showWelcomeNotice = true;
 
+    @Hidden
+    @Entry(category = OTHER)
+    public static int noticeShown = 0;
+
     @Override
     public Path getJsonFilePath() {
         return ConfigFiles.file("settings");
