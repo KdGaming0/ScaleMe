@@ -15,8 +15,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Decides whether an entity should be outlined and in which color. On Hypixel, player highlights and through-wall
- * highlights are disabled, and entity highlights are disabled in minigames.
+ * Decides whether an entity should be outlined and in which color. On Hypixel, through-wall highlights are disabled
+ * and entity and player highlights are disabled in minigames.
  */
 public final class EntityHighlights {
     private EntityHighlights() {
@@ -30,16 +30,18 @@ public final class EntityHighlights {
         if (EntityScales.isOwner(entity) || entity.isInvisible()) return 0;
 
         HypixelLocation.Zone zone = HypixelLocation.zone();
+        if (zone == HypixelLocation.Zone.MINIGAME) return 0;
+
         if (entity instanceof Player player) {
-            // Player highlighting is off-Hypixel only.
-            if (zone != HypixelLocation.Zone.OFF_HYPIXEL || !PlayerOverrides.anyHighlights()) return 0;
+            if (!PlayerOverrides.anyHighlights()) return 0;
             PlayerOverride override = PlayerScales.overrideFor(player);
             if (override == null || !override.highlight) return 0;
-            if (!override.highlightThroughWalls && !hasLineOfSight(entity)) return 0;
+            boolean throughWalls = zone == HypixelLocation.Zone.OFF_HYPIXEL && override.highlightThroughWalls;
+            if (!throughWalls && !hasLineOfSight(entity)) return 0;
             return HighlightColors.argb(override.highlightColor);
         }
 
-        if (zone == HypixelLocation.Zone.MINIGAME || !MobOverrides.anyHighlights()) return 0;
+        if (!MobOverrides.anyHighlights()) return 0;
         MobOverride override = MobScales.overrideFor(entity);
         if (override == null || !override.highlight) return 0;
         boolean throughWalls = zone == HypixelLocation.Zone.OFF_HYPIXEL && override.highlightThroughWalls;
@@ -53,8 +55,9 @@ public final class EntityHighlights {
     public static boolean isLimited() {
         HypixelLocation.Zone zone = HypixelLocation.zone();
         if (zone == HypixelLocation.Zone.OFF_HYPIXEL) return false;
-        if (PlayerOverrides.anyHighlights() || MobOverrides.anyThroughWallsHighlights()) return true;
-        return zone == HypixelLocation.Zone.MINIGAME && MobOverrides.anyHighlights();
+        if (PlayerOverrides.anyThroughWallsHighlights() || MobOverrides.anyThroughWallsHighlights()) return true;
+        return zone == HypixelLocation.Zone.MINIGAME
+                && (PlayerOverrides.anyHighlights() || MobOverrides.anyHighlights());
     }
 
     private static boolean hasLineOfSight(Entity entity) {

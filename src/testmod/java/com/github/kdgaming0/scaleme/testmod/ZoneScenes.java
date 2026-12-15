@@ -93,13 +93,20 @@ final class ZoneScenes {
                     creeper.highlightColor = "#55FF55";
                     MobOverrides.changed();
                 }).zone(HypixelLocation.Zone.MINIGAME));
-        s.add(new Scene("Hypixel zones", "Player highlight on Hypixel", ZONES,
-                "On Hypixel, player highlighting is disabled even in open areas: Dream has no outline.", () -> {
+        s.add(new Scene("Hypixel zones", "Player highlight in a lobby", ZONES,
+                "In a lobby or SkyBlock, player highlighting stays active with line-of-sight: Dream has a green outline.", () -> {
                     PlayerOverride dream = addPlayer("Dream", 1.0F, 1.0F, new PlayerOverride.Entry("Dream"));
                     dream.highlight = true;
                     dream.highlightColor = "#55FF55";
                     PlayerOverrides.changed();
                 }).zone(HypixelLocation.Zone.OPEN));
+        s.add(new Scene("Hypixel zones", "Player highlight in a minigame", ZONES,
+                "In a minigame, player highlighting is disabled: Dream has no outline.", () -> {
+                    PlayerOverride dream = addPlayer("Dream", 1.0F, 1.0F, new PlayerOverride.Entry("Dream"));
+                    dream.highlight = true;
+                    dream.highlightColor = "#55FF55";
+                    PlayerOverrides.changed();
+                }).zone(HypixelLocation.Zone.MINIGAME));
         s.add(new Scene("Hypixel zones", "Dungeon, large players", ZONES,
                 "Dream is capped to normal size but keeps a large tag. The NPC, its label and the item are normal.",
                 everythingChanged).zone(HypixelLocation.Zone.DUNGEON));

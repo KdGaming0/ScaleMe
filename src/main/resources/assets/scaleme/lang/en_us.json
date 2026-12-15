@@ -618,7 +618,7 @@
   "scaleme.screen.override.visibility.players.tooltip": "Hide stops these players and NPCs from being drawn, along with the floating text above them.\nAlways Show keeps them visible when Hide Other Players is on, such as for friends.",
   "scaleme.screen.override.highlight": "Highlight: %s",
   "scaleme.screen.override.highlight.tooltip": "Draws a colored outline around matched mobs and entities. Disabled in Hypixel minigames.",
-  "scaleme.screen.override.highlight.players.tooltip": "Draws a colored outline around matched players and NPCs. Off-Hypixel only.",
+  "scaleme.screen.override.highlight.players.tooltip": "Draws a colored outline around matched players and NPCs. Disabled in Hypixel minigames.",
   "scaleme.screen.override.highlight.color": "Highlight Color",
   "scaleme.screen.override.highlight.color.tooltip": "Outline color in #RRGGBB hex format.",
   "scaleme.screen.override.highlight.color.invalid": "Enter a 6-digit hex color like #55FF55.",
