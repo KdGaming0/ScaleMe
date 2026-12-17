@@ -44,6 +44,7 @@ public final class ArmorStandNameTags {
 
     // Returns the stand's layout with tagScale and tagYOffset filled in, or null if it needs no change.
     public static Layout resolve(ArmorStand stand) {
+        if (!ScaleMeConfig.modEnabled) return null;
         float npcScale = EntityScales.npcScale();
         // An NPC's labels follow the NPC's distance setting, so the stack grows with the NPC's own tag.
         float npcDistanceScale = NameTagScales.distanceTagScale(stand, NameTagScales.configuredDistanceSize(TagKind.NPC));

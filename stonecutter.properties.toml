@@ -4,6 +4,7 @@ mod.name = "Scale Me"
 mod.version = "4.0.0"
 
 deps.fabric_loader = "0.20.1"
+deps.oneconfig_toggles = "1.0.0"
 deps.devauth_version = "1.2.2"
 loomx.loom_version = "1.19-SNAPSHOT"
 deps.hypixel_mod_api = "1.0.3" # NeoForge only; Fabric uses hm-api

@@ -29,6 +29,21 @@ public final class ScaleGates {
     }
 
     public static void refresh() {
+        if (!ScaleMeConfig.modEnabled) {
+            sizes = false;
+            otherEntities = false;
+            tags = false;
+            enlargeTags = false;
+            distanceSize = false;
+            heldItems = false;
+            enlargeHeldItems = false;
+            changeLabels = false;
+            mobConfigured = false;
+            anyHides = false;
+            highlights = false;
+            culling = false;
+            return;
+        }
         boolean preview = MenuPreview.showsSizes();
         boolean players = PlayerOverrides.anyEnabled();
         boolean mobs = MobOverrides.anyEnabled();
@@ -39,7 +54,7 @@ public final class ScaleGates {
         distanceSize = NameTagScales.usesDistanceSize();
         tags = players || preview || distanceSize || NameTagScales.changesTagScale();
         enlargeTags = distanceSize || players || preview || NameTagScales.enlargesTagScale();
-        heldItems = ScaleMeConfig.customHandEnabled && (players || mobs || preview || !ItemOverrides.all().isEmpty()
+        heldItems = ScaleMeConfig.customHandActive() && (players || mobs || preview || !ItemOverrides.all().isEmpty()
                 || MenuPreview.edited() != null || ScaleMeConfig.heldItemSize != 1.0F || ScaleMeConfig.splitHeldItemSize
                 && (ScaleMeConfig.ownerHeldItemSize != 1.0F || ScaleMeConfig.othersHeldItemSize != 1.0F
                 || ScaleMeConfig.npcHeldItemSize != 1.0F || ScaleMeConfig.mobHeldItemSize != 1.0F));

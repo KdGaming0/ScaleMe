@@ -20,7 +20,7 @@ public final class SwingTiming {
     }
 
     public static boolean isCustomized(InteractionHand hand) {
-        return ScaleMeConfig.customHandEnabled
+        return ScaleMeConfig.customHandActive()
                 && (HandAnimations.swingSpeed(hand) != 1.0F
                 || HandAnimations.ignoreHaste(hand)
                 || HandAnimations.ignoreMiningFatigue(hand));

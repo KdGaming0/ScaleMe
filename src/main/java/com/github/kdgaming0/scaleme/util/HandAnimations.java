@@ -19,7 +19,7 @@ public final class HandAnimations {
      */
     public static float startDrawing(InteractionHand hand, ItemStack stack, float equipProgress) {
         HandOverrides.startDrawing(hand, stack);
-        if (!ScaleMeConfig.customHandEnabled) return equipProgress;
+        if (!ScaleMeConfig.customHandActive()) return equipProgress;
         HandSettings settings = HandOverrides.forHand(hand);
         return equipProgress * (usesMain(hand, settings) ? settings.mainEquipAnimation : settings.offEquipAnimation) / 100.0F;
     }
@@ -32,6 +32,7 @@ public final class HandAnimations {
     // Swing types were added in 1.21.11, so older versions have no swing style option.
     //? if >=1.21.11 {
     public static SwingAnimationType swingType(InteractionHand hand, SwingAnimationType itemDefault) {
+        if (!ScaleMeConfig.customHandActive()) return itemDefault;
         HandSettings settings = HandOverrides.forHand(hand);
         return switch (usesMain(hand, settings) ? settings.mainSwingStyle : settings.offSwingStyle) {
             case ITEM_DEFAULT -> itemDefault;
@@ -48,7 +49,7 @@ public final class HandAnimations {
     }
 
     public static boolean swingHidden(InteractionHand hand) {
-        return ScaleMeConfig.customHandEnabled && swingSpeed(hand) <= 0.0F;
+        return ScaleMeConfig.customHandActive() && swingSpeed(hand) <= 0.0F;
     }
 
     public static boolean ignoreHaste(InteractionHand hand) {
@@ -75,7 +76,7 @@ public final class HandAnimations {
     }
 
     public static boolean advancedSwing(InteractionHand hand) {
-        if (!ScaleMeConfig.customHandEnabled) return false;
+        if (!ScaleMeConfig.customHandActive()) return false;
         HandSettings settings = HandOverrides.forHand(hand);
         return usesMain(hand, settings) ? settings.mainAdvancedSwing : settings.offAdvancedSwing;
     }
@@ -91,7 +92,7 @@ public final class HandAnimations {
     }
 
     public static float swingMove(InteractionHand hand, Direction.Axis axis) {
-        if (!ScaleMeConfig.customHandEnabled) return 1.0F;
+        if (!ScaleMeConfig.customHandActive()) return 1.0F;
         HandSettings settings = HandOverrides.forHand(hand);
         boolean main = usesMain(hand, settings);
         if (!(main ? settings.mainAdvancedSwing : settings.offAdvancedSwing)) return swingMovement(hand);
@@ -115,7 +116,7 @@ public final class HandAnimations {
     }
 
     public static ScaleMeConfig.RepeatedSwings repeatedSwings(InteractionHand hand) {
-        if (!ScaleMeConfig.customHandEnabled) return ScaleMeConfig.RepeatedSwings.RESTART;
+        if (!ScaleMeConfig.customHandActive()) return ScaleMeConfig.RepeatedSwings.RESTART;
         return HandOverrides.forHand(hand).repeatedSwings;
     }
 
@@ -125,19 +126,19 @@ public final class HandAnimations {
     }
 
     public static boolean lowerOnAttackCooldown() {
-        return !ScaleMeConfig.customHandEnabled || HandOverrides.forHand(InteractionHand.MAIN_HAND).lowerOnAttackCooldown;
+        return !ScaleMeConfig.customHandActive() || HandOverrides.forHand(InteractionHand.MAIN_HAND).lowerOnAttackCooldown;
     }
 
     public static int handSway() {
-        return ScaleMeConfig.customHandEnabled ? ScaleMeConfig.handSway : 100;
+        return ScaleMeConfig.customHandActive() ? ScaleMeConfig.handSway : 100;
     }
 
     public static boolean handBobbing() {
-        return !ScaleMeConfig.customHandEnabled || ScaleMeConfig.handBobbing;
+        return !ScaleMeConfig.customHandActive() || ScaleMeConfig.handBobbing;
     }
 
     public static float handFov(float baseFov) {
-        return ScaleMeConfig.customHandEnabled ? ScaleMeConfig.handFov : baseFov;
+        return ScaleMeConfig.customHandActive() ? ScaleMeConfig.handFov : baseFov;
     }
 
     private static boolean usesMain(InteractionHand hand, HandSettings settings) {

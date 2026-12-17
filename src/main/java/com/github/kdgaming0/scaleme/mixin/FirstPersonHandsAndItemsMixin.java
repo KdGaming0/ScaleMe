@@ -58,7 +58,7 @@ public abstract class FirstPersonHandsAndItemsMixin {
 
     @Inject(method = "itemUsed(Lnet/minecraft/world/InteractionHand;)V", at = @At("HEAD"), cancellable = true)
     private void scaleme$skipItemUsedDip(InteractionHand hand, CallbackInfo ci) {
-        if (ScaleMeConfig.customHandEnabled && !HandAnimations.lowerAfterUse(hand)) {
+        if (ScaleMeConfig.customHandActive() && !HandAnimations.lowerAfterUse(hand)) {
             ci.cancel();
         }
     }

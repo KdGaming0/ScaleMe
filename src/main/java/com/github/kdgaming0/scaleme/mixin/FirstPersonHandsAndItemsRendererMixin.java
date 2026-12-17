@@ -143,7 +143,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
             )
     )
     private SwingAnimationType scaleme$swingStyle(SwingAnimationType itemDefault, @Local(argsOnly = true, name = "hand") InteractionHand hand) {
-        if (!ScaleMeConfig.customHandEnabled) return itemDefault;
+        if (!ScaleMeConfig.customHandActive()) return itemDefault;
         return HandAnimations.swingType(hand, itemDefault);
     }
 
@@ -316,7 +316,7 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
             )
     )
     private SwingAnimationType scaleme$swingStyle(SwingAnimationType itemDefault, @Local(argsOnly = true) InteractionHand hand) {
-        if (!ScaleMeConfig.customHandEnabled) return itemDefault;
+        if (!ScaleMeConfig.customHandActive()) return itemDefault;
         return HandAnimations.swingType(hand, itemDefault);
     }
 

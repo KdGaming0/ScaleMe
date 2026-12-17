@@ -32,7 +32,7 @@ public abstract class LivingEntityRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;")
     )
     private Entity scaleme$showOwnNameTag(Entity cameraEntity) {
-        if (!ScaleMeConfig.showOwnNameTag) return cameraEntity;
+        if (!ScaleMeConfig.modEnabled || !ScaleMeConfig.showOwnNameTag) return cameraEntity;
 
         Minecraft minecraft = Minecraft.getInstance();
         if (cameraEntity != minecraft.player || minecraft.options.getCameraType().isFirstPerson()) return cameraEntity;

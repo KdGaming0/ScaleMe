@@ -13,11 +13,11 @@ public final class EmptyHandTransform {
     }
 
     public static boolean hidden() {
-        return ScaleMeConfig.customHandEnabled && ScaleMeConfig.hideEmptyHand;
+        return ScaleMeConfig.customHandActive() && ScaleMeConfig.hideEmptyHand;
     }
 
     public static boolean isActive() {
-        return ScaleMeConfig.customHandEnabled
+        return ScaleMeConfig.customHandActive()
                 && (ScaleMeConfig.emptyHandSize != 1.0F
                 || ScaleMeConfig.emptyHandX != 0.0F
                 || ScaleMeConfig.emptyHandY != 0.0F

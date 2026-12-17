@@ -20,7 +20,7 @@ public abstract class MouseHandlerMixin {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void scaleme$zoomCamera(long window, double horizontal, double vertical, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!ScaleMeConfig.scrollZoom || vertical == 0.0D || minecraft.player == null) return;
+        if (!ScaleMeConfig.modEnabled || !ScaleMeConfig.scrollZoom || vertical == 0.0D || minecraft.player == null) return;
         if (minecraft.options.getCameraType().isFirstPerson() || !scaleme$altDown(minecraft)) return;
         if (Screens.anyOpen()) return;
         if (window != scaleme$windowHandle(minecraft)) return;

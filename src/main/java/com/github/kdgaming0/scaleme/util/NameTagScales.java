@@ -86,6 +86,7 @@ public final class NameTagScales {
     }
 
     public static boolean isNameTagTooFar(Entity entity) {
+        if (!ScaleMeConfig.modEnabled) return false;
         int max = ScaleMeConfig.nameTagMaxDistance;
         if (max >= 64) return false;
         Vec3 cam = cameraPosition();

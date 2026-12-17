@@ -9,14 +9,14 @@ public final class NameTagStyle {
     }
 
     public static float backgroundOpacity(float vanilla) {
-        return Math.min(1.0F, vanilla * ScaleMeConfig.nameTagBackground / 100.0F);
+        return ScaleMeConfig.modEnabled ? Math.min(1.0F, vanilla * ScaleMeConfig.nameTagBackground / 100.0F) : vanilla;
     }
 
     public static boolean shadow(int textColor) {
-        return ScaleMeConfig.nameTagShadow && textColor == MAIN_TEXT_COLOR;
+        return ScaleMeConfig.modEnabled && ScaleMeConfig.nameTagShadow && textColor == MAIN_TEXT_COLOR;
     }
 
     public static boolean throughWalls() {
-        return ScaleMeConfig.nameTagsThroughWalls;
+        return !ScaleMeConfig.modEnabled || ScaleMeConfig.nameTagsThroughWalls;
     }
 }

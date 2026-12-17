@@ -58,6 +58,7 @@ repositories {
     strictMaven("https://maven.daqem.com/releases", "DAQEM Studios Maven", "com.daqem.uilib")
     strictMaven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1", "DevAuth", "me.djtheredstoner")
     strictMaven("https://maven.azureaaron.net/releases", "AzureAaron Maven", "net.azureaaron")
+    strictMaven("https://repo.polyfrost.org/releases", "Polyfrost", "org.polyfrost.oneconfig")
 }
 
 val testCarpet: Configuration = if (sc.current.parsed >= "26.1") {
@@ -103,6 +104,8 @@ dependencies {
         modImplementation("net.azureaaron:hm-api:$it")
         include("net.azureaaron:hm-api:$it")
     }
+
+    compileOnly("org.polyfrost.oneconfig:mod-toggles:${property("deps.oneconfig_toggles")}")
 
     findProperty("deps.rpc_version")?.let {
         modRuntimeOnly("maven.modrinth:resourcepackcached:$it")

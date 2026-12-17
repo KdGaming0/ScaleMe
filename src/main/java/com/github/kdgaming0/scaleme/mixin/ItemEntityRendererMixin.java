@@ -165,7 +165,7 @@ public abstract class ItemEntityRendererMixin {
     )
     private void scaleme$scaleItem(ItemEntity entity, float yaw, float partialTicks, PoseStack poseStack,
                                    MultiBufferSource bufferSource, int packedLight, CallbackInfo ci) {
-        float scale = ScaleMeConfig.droppedItemScale;
+        float scale = ScaleMeConfig.modEnabled ? ScaleMeConfig.droppedItemScale : 1.0F;
         if (scale != 1.0F) {
             poseStack.scale(scale, scale, scale);
         }

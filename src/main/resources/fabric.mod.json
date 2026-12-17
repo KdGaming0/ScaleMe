@@ -15,6 +15,9 @@
     ],
     "client": [
       "com.github.kdgaming0.scaleme.platform.fabric.ScaleMeFabric"
+    ],
+    "oneconfig:toggle": [
+      "com.github.kdgaming0.scaleme.compat.OneConfigModToggle"
     ]
   },
   "mixins": [

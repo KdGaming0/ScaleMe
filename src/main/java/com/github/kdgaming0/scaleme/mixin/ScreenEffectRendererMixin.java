@@ -118,7 +118,7 @@ public abstract class ScreenEffectRendererMixin {
     private PlayerRenderState.WaterOverlay scaleme$underwater(PlayerRenderState.WaterOverlay overlay) {
         if (overlay == null && MenuPreview.overlay() == MenuPreview.Overlay.UNDERWATER)
             overlay = new PlayerRenderState.WaterOverlay(ARGB.colorFromFloat(0.1F, 1.0F, 1.0F, 1.0F), 0.0F, 0.0F);
-        if (overlay == null || ScaleMeConfig.underwaterOverlayOpacity == 100) return overlay;
+        if (overlay == null || !ScaleMeConfig.modEnabled || ScaleMeConfig.underwaterOverlayOpacity == 100) return overlay;
         return new PlayerRenderState.WaterOverlay(ScreenOverlays.withOpacity(overlay.color(), ScreenOverlays.underwaterOpacity()),
                 overlay.uOffset(), overlay.vOffset());
     }

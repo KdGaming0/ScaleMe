@@ -31,19 +31,19 @@ public final class DroppedItemPhysics {
     }
 
     public static boolean liesFlat(boolean onGround) {
-        return ScaleMeConfig.droppedItemsLieFlat && onGround;
+        return ScaleMeConfig.modEnabled && ScaleMeConfig.droppedItemsLieFlat && onGround;
     }
 
     public static float bobWave(boolean liesFlat, float vanillaWave) {
-        return liesFlat || !ScaleMeConfig.droppedItemBobbing ? -1.0F : vanillaWave;
+        return liesFlat || (ScaleMeConfig.modEnabled && !ScaleMeConfig.droppedItemBobbing) ? -1.0F : vanillaWave;
     }
 
     public static boolean keepsDirection(boolean liesFlat) {
-        return liesFlat || !ScaleMeConfig.droppedItemSpin;
+        return liesFlat || (ScaleMeConfig.modEnabled && !ScaleMeConfig.droppedItemSpin);
     }
 
     public static float spinAge(float ageInTicks) {
-        return ageInTicks * ScaleMeConfig.droppedItemSpinSpeed / 100.0F;
+        return ScaleMeConfig.modEnabled ? ageInTicks * ScaleMeConfig.droppedItemSpinSpeed / 100.0F : ageInTicks;
     }
 
     public static void raise(PoseStack poseStack, AABB bounds, int count) {

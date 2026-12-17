@@ -101,7 +101,7 @@ public final class SwordBlocking {
     }
 
     private static boolean allowed(ItemStack stack) {
-        if (!ScaleMeConfig.customHandEnabled || !ScaleMeConfig.swordBlocking || stack.isEmpty()) return false;
+        if (!ScaleMeConfig.customHandActive() || !ScaleMeConfig.swordBlocking || stack.isEmpty()) return false;
         HandSettings settings = HandOverrides.forStack(stack);
         return switch (settings.blockPose) {
             case ALWAYS -> true;

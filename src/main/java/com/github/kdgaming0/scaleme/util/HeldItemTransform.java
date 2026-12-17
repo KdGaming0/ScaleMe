@@ -41,11 +41,11 @@ public final class HeldItemTransform {
     *///?}
 
     private static boolean hidesOffHand(boolean usingOffHand) {
-        return ScaleMeConfig.customHandEnabled && ScaleMeConfig.hideOffHandItem && !usingOffHand;
+        return ScaleMeConfig.customHandActive() && ScaleMeConfig.hideOffHandItem && !usingOffHand;
     }
 
     private static boolean shouldApply(InteractionHand hand, boolean usingThisHand) {
-        if (!ScaleMeConfig.customHandEnabled) return false;
+        if (!ScaleMeConfig.customHandActive()) return false;
         if (HandOverrides.forHand(hand).keepItemTransformWhileUsing) return true;
         return !usingThisHand;
     }

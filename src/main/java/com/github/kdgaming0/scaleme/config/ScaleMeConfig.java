@@ -628,6 +628,10 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Hidden
     @Entry(category = OTHER)
+    public static boolean modEnabled = true;
+
+    @Hidden
+    @Entry(category = OTHER)
     public static boolean showUpdateNotice = false;
 
     @Hidden
@@ -637,6 +641,10 @@ public class ScaleMeConfig extends MidnightConfig {
     @Hidden
     @Entry(category = OTHER)
     public static int noticeShown = 0;
+
+    public static boolean customHandActive() {
+        return modEnabled && customHandEnabled;
+    }
 
     @Override
     public Path getJsonFilePath() {

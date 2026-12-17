@@ -17,6 +17,7 @@ public final class ThirdPersonCamera {
     }
 
     public static float distance() {
+        if (!ScaleMeConfig.modEnabled) return VANILLA_DISTANCE;
         float distance = clamp(ScaleMeConfig.thirdPersonDistance + zoom);
         return onHypixel() ? Math.min(distance, VANILLA_DISTANCE) : distance;
     }
@@ -39,6 +40,10 @@ public final class ThirdPersonCamera {
      * The view F5 moves to: vanilla's next one, past the one Perspective Cycle skips. First person ends the zoom.
      */
     public static CameraType next(CameraType cycled, UnaryOperator<CameraType> cycle) {
+        if (!ScaleMeConfig.modEnabled) {
+            if (cycled.isFirstPerson()) resetZoom();
+            return cycled;
+        }
         CameraType skipped = switch (ScaleMeConfig.perspectiveCycle) {
             case VANILLA -> null;
             case SKIP_FRONT -> CameraType.THIRD_PERSON_FRONT;
@@ -51,6 +56,7 @@ public final class ThirdPersonCamera {
 
     // Whether the crosshair shows in third person, seen from the front or the back.
     public static boolean showsCrosshair(boolean front) {
+        if (!ScaleMeConfig.modEnabled) return false;
         return switch (ScaleMeConfig.thirdPersonCrosshair) {
             case OFF -> false;
             case BACK -> !front;

@@ -29,7 +29,7 @@ public final class SwingShape {
     }
 
     public static void apply(PoseStack poseStack, InteractionHand hand, HumanoidArm arm, boolean withMove, Consumer<PoseStack> vanillaSwing) {
-        if (!ScaleMeConfig.customHandEnabled) {
+        if (!ScaleMeConfig.customHandActive()) {
             vanillaSwing.accept(poseStack);
             return;
         }

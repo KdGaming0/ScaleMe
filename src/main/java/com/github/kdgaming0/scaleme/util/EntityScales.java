@@ -206,7 +206,7 @@ public final class EntityScales {
 
     // Whether anyone's held item could be drawn larger, checked before reading what a holder holds.
     static boolean canEnlargeHeldItems() {
-        if (!ScaleMeConfig.customHandEnabled) return false;
+        if (!ScaleMeConfig.customHandActive()) return false;
         if (ScaleMeConfig.splitHeldItemSize
                 ? ScaleMeConfig.ownerHeldItemSize > 1.0F || ScaleMeConfig.othersHeldItemSize > 1.0F
                 || ScaleMeConfig.npcHeldItemSize > 1.0F || ScaleMeConfig.mobHeldItemSize > 1.0F
@@ -217,7 +217,7 @@ public final class EntityScales {
 
     // Whether a held item size other than your own is set, before Hypixel limits.
     private static boolean changesOthersHeldItems() {
-        if (!ScaleMeConfig.customHandEnabled) return false;
+        if (!ScaleMeConfig.customHandActive()) return false;
         if (changesOthersHeldItems(ScaleMeConfig.splitHeldItemSize, ScaleMeConfig.heldItemSize,
                 ScaleMeConfig.othersHeldItemSize, ScaleMeConfig.npcHeldItemSize, ScaleMeConfig.mobHeldItemSize))
             return true;
@@ -234,15 +234,15 @@ public final class EntityScales {
     }
 
     public static float npcScale() {
-        return HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON ? 1.0F : ScaleMeConfig.npcScale;
+        return !ScaleMeConfig.modEnabled || HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON ? 1.0F : ScaleMeConfig.npcScale;
     }
 
     public static float npcScale(Player npc) {
-        return HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON ? 1.0F : PlayerScales.modelScale(npc, ScaleMeConfig.npcScale);
+        return !ScaleMeConfig.modEnabled || HypixelLocation.zone() == HypixelLocation.Zone.DUNGEON ? 1.0F : PlayerScales.modelScale(npc, ScaleMeConfig.npcScale);
     }
 
     public static float droppedItemScale() {
-        return isLimitedZone() ? 1.0F : ScaleMeConfig.droppedItemScale;
+        return !ScaleMeConfig.modEnabled || isLimitedZone() ? 1.0F : ScaleMeConfig.droppedItemScale;
     }
 
     public static boolean isLimitedZone() {
@@ -251,6 +251,7 @@ public final class EntityScales {
     }
 
     public static boolean hasLimitedSettings() {
+        if (!ScaleMeConfig.modEnabled) return false;
         return othersScale(ScaleMeConfig.othersScale) != ScaleMeConfig.othersScale
                 || npcScale() != ScaleMeConfig.npcScale
                 || isLimitedZone() && PlayerOverrides.anyEnabled()
@@ -265,7 +266,7 @@ public final class EntityScales {
 
     //? if <1.21.2 {
     /*public static float shadowScale(Entity entity) {
-        return entity instanceof ItemEntity ? ScaleMeConfig.droppedItemScale : modelScale(entity);
+        return entity instanceof ItemEntity ? droppedItemScale() : modelScale(entity);
     }
     *///?}
 
