@@ -14,9 +14,36 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Give slower Maven hosts (e.g. repo.polyfrost.org) extra headroom over Gradle's 30s default.
+  GRADLE_OPTS: -Dorg.gradle.internal.http.socketTimeout=60000 -Dorg.gradle.internal.http.connectionTimeout=60000
+
 jobs:
+  # Warm the Gradle cache once before fanning out so 12 runners don't burst third-party
+  # Maven repos simultaneously on a cold cache or after a dependency bump.
+  prepare:
+    name: Prepare cache
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Gradle itself runs on Java 25; foojay-resolver-convention provides Java 17/21 toolchains for older versions.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # Allow caching on non-default branches; keep PRs read-only.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Warm Gradle cache
+        run: ./gradlew help
+
   build:
     name: ${{ matrix.project }}
+    needs: prepare
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -36,15 +63,17 @@ jobs:
           - 26.4-neoforge
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Gradle itself runs on Java 25; foojay-resolver-convention provides Java 17/21 toolchains for older versions.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Build
         run: ./gradlew ":${{ matrix.project }}:build"
@@ -55,7 +84,7 @@ jobs:
           jar=$(ls versions/${{ matrix.project }}/build/libs/*.jar | grep -v -- '-sources\.jar$')
           echo "name=$(basename "$jar" .jar)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.jar.outputs.name }}
           path: |

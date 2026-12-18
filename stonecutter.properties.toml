@@ -6,7 +6,7 @@ mod.version = "4.0.0"
 deps.fabric_loader = "0.20.1"
 deps.oneconfig_toggles = "1.0.0"
 deps.devauth_version = "1.2.2"
-loomx.loom_version = "1.19-SNAPSHOT"
+loomx.loom_version = "1.20.2"
 deps.hypixel_mod_api = "1.0.3" # NeoForge only; Fabric uses hm-api
 
 # Mixins whose target exists only in some versions, with the versions that keep them. Elsewhere Stonecutter comments the
@@ -76,12 +76,12 @@ deps.carpet_version = "HzPcczDK" # Modrinth version id, test instance only
 mod.mc_compat = "~26.1"
 mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]
 
-deps.fabric_api = "0.155.3+26.1.2"
-deps.midnightlib_version = "1.10.0+26.1-fabric"
-deps.midnightlib_neoforge = "1.10.0+26.1-neoforge"
-deps.neoforge = "26.1.2.129"
+deps.fabric_api = "0.155.5+26.1.2"
+deps.midnightlib_version = "1.10.1+26.1-fabric"
+deps.midnightlib_neoforge = "1.10.1+26.1-neoforge"
+deps.neoforge = "26.1.2.130"
 deps.hm_api_version = "1.0.3+26.1"
-deps.modmenu_version = "18.0.2"
+deps.modmenu_version = "18.1.0-beta.2"
 deps.uilib_version = "20.1.4"
 deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
 deps.carpet_version = "ygtmLbO3" # Modrinth version id, test instance only
@@ -90,12 +90,12 @@ deps.carpet_version = "ygtmLbO3" # Modrinth version id, test instance only
 mod.mc_compat = "~26.2"
 mod.mc_releases = ["26.2"]
 
-deps.fabric_api = "0.161.0+26.2"
-deps.midnightlib_version = "1.10.0+26.2-fabric"
-deps.midnightlib_neoforge = "1.10.0+26.2-neoforge"
+deps.fabric_api = "0.161.2+26.2"
+deps.midnightlib_version = "1.10.1+26.2-fabric"
+deps.midnightlib_neoforge = "1.10.1+26.2-neoforge"
 deps.neoforge = "26.2.0.95"
 deps.hm_api_version = "1.0.4+26.2"
-deps.modmenu_version = "20.0.3"
+deps.modmenu_version = "20.0.5"
 deps.uilib_version = "21.1.2"
 deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
 deps.carpet_version = "bGrLxJ8v" # Modrinth version id, test instance only
@@ -104,25 +104,25 @@ deps.carpet_version = "bGrLxJ8v" # Modrinth version id, test instance only
 mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
 
-deps.fabric_api = "0.166.2+26.3"
-deps.midnightlib_version = "1.10.0+26.3-fabric"
-deps.midnightlib_neoforge = "1.10.0+26.3-neoforge"
-deps.neoforge = "26.3.0.115"
+deps.fabric_api = "0.169.4+26.3"
+deps.midnightlib_version = "1.10.1+26.3-fabric"
+deps.midnightlib_neoforge = "1.10.1+26.3-neoforge"
+deps.neoforge = "26.3.0.119"
 deps.hm_api_version = "1.0.5+26.3"
-deps.modmenu_version = "21.0.0"
-deps.uilib_version = "22.1.0"
+deps.modmenu_version = "21.0.3"
+deps.uilib_version = "22.1.1"
 deps.rpc_version = "IM1rEA8n" # 1.3.0-fabric for 26.1.x-26.3
 deps.carpet_version = "yt9oDFOj" # Modrinth version id, test instance only
 
 ["26.4"]
 mod.mc_compat = "~26.4"
-mod.mc_releases = ["26.4"]
+mod.mc_releases = ["26.4", "26.4.1"]
 
-deps.fabric_api = "0.169.3+26.4"
-deps.midnightlib_version = "1.10.0+26.4-fabric"
-deps.midnightlib_neoforge = "1.10.0+26.4-neoforge"
-deps.neoforge = "26.4.0.21-beta"
+deps.fabric_api = "0.169.5+26.4.1"
+deps.midnightlib_version = "1.10.1+26.4-fabric"
+deps.midnightlib_neoforge = "1.10.1+26.4-neoforge"
+deps.neoforge = "26.4.1.0-beta"
 deps.hm_api_version = "1.0.6+26.4"
-deps.modmenu_version = "22.0.0-rc.1"
+deps.modmenu_version = "22.0.0-rc.2"
 deps.uilib_version = "23.1.0"
 deps.carpet_version = "njLz4gX0" # Modrinth version id, test instance only

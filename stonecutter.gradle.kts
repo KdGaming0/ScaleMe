@@ -1,6 +1,6 @@
 plugins {
     id("me.modmuss50.mod-publish-plugin") version "2.2.+" apply false
-    id("net.neoforged.moddev") version "2.0.150" apply false
+    id("net.neoforged.moddev") version "2.0.151" apply false
 }
 
 // Keep this in sync with `vcsVersion` in settings.gradle.kts
@@ -80,8 +80,9 @@ tasks.register("publishToAllPlatforms") {
 
 gradle.projectsEvaluated {
     releaseVersions.zipWithNext().forEach { (prev, next) ->
-        project(":$next").tasks.matching { it.name == "publishMods" }.configureEach {
-            mustRunAfter(project(":$prev").tasks.matching { it.name == "publishMods" })
+        val prevPublish = project(":$prev").tasks.matching { it.name == "publishMods" }
+        project(":$next").tasks.matching { it.name.startsWith("publish") }.configureEach {
+            mustRunAfter(prevPublish)
         }
     }
 }
