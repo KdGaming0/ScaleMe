@@ -12,7 +12,7 @@
 
 <div align="center" style="text-align: center">
 
-<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/main/docs/images/hero.webp" alt="Opening /scaleme and adjusting Size, Name Tags, Hand, and View settings while the live preview updates instantly" width="900">
+<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/master/docs/images/hero.webp" alt="Opening /scaleme and adjusting Size, Name Tags, Hand, and View settings while the live preview updates instantly" width="900">
 
 </div>
 
@@ -39,7 +39,7 @@ The live menu needs Minecraft 1.21.10+ and you need to be in a world. On 1.20.1 
 
 ### Size
 
-<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/main/docs/images/size.webp" alt="A tiny player standing next to a normal-size player, a giant zombie and a small cow" width="450" align="right" style="float: right; margin-left: 16px">
+<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/master/docs/images/size.webp" alt="A tiny player standing next to a normal-size player, a giant zombie and a small cow" width="450" align="right" style="float: right; margin-left: 16px">
 
 Scale the size of various entities in the game. Different entity types get their own slider. Want to be tiny while everyone else stays normal? Go for it.
 
@@ -53,7 +53,7 @@ If that's not enough and you want one specific player or mob to be a different s
 
 ### Name Tags
 
-<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/main/docs/images/name-tags.webp" alt="Name tags kept readable at a distance and floating just above resized players" width="450" align="right" style="float: right; margin-left: 16px">
+<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/master/docs/images/name-tags.webp" alt="Name tags kept readable at a distance and floating just above resized players" width="450" align="right" style="float: right; margin-left: 16px">
 
 - **Name Tag Size:** Scale all name tags to 0.1–5×, or turn on **Separate Size per Name Tag Type** so each name tag holder gets its own size slider.
 - **Name Tags Follow Size:** Keeps name tags right above resized players, mobs, and items, instead of floating in midair or sinking into someone's head when you scale them up.
@@ -66,7 +66,7 @@ If that's not enough and you want one specific player or mob to be a different s
 
 ### Custom Hand
 
-<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/main/docs/images/custom-hand.webp" alt="Switching between hand presets and swinging a sword with a custom hand position" width="450" align="right" style="float: right; margin-left: 16px">
+<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/master/docs/images/custom-hand.webp" alt="Switching between hand presets and swinging a sword with a custom hand position" width="450" align="right" style="float: right; margin-left: 16px">
 
 Change how your first-person hand and items look and move.
 
@@ -118,7 +118,7 @@ Made a setup you like? Use **Save as Preset** and share it with a [share code](#
 
 ### 1.8 Sword Blocking
 
-<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/main/docs/images/sword-blocking.webp" alt="Holding right-click with a sword shows the 1.8 block pose in first person" width="450" align="right" style="float: right; margin-left: 16px">
+<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/master/docs/images/sword-blocking.webp" alt="Holding right-click with a sword shows the 1.8 block pose in first person" width="450" align="right" style="float: right; margin-left: 16px">
 
 Hold right-click with a sword to get the 1.8 block pose, in first and third person. It's just visual: it doesn't block damage, and other players can't see it.
 
@@ -162,7 +162,7 @@ Change the size, duration, and height of the totem pop.
 
 ### Overrides
 
-<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/main/docs/images/overrides.webp" alt="A player override making one friend bigger while everyone else stays normal size" width="450" align="right" style="float: right; margin-left: 16px">
+<img src="https://raw.githubusercontent.com/KdGaming0/ScaleMe/master/docs/images/overrides.webp" alt="A player override making one friend bigger while everyone else stays normal size" width="450" align="right" style="float: right; margin-left: 16px">
 
 With overrides, you can give specific players, mobs, or items their own settings. Each override type controls different things.
 
