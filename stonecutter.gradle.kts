@@ -64,13 +64,12 @@ stonecutter parameters {
 }
 
 val releaseVersions = listOf(
-    "1.20.1", "1.21.1", "1.21.10", "1.21.11", "26.1", "26.2", "26.3", "26.4",
-    "26.1-neoforge", "26.2-neoforge", "26.3-neoforge", "26.4-neoforge",
+    "1.20.1", "1.21.1", "1.21.10", "1.21.11",
+    "26.1", "26.1-neoforge",
+    "26.2", "26.2-neoforge",
+    "26.3", "26.3-neoforge",
+    "26.4", "26.4-neoforge",
 )
-
-stonecutter tasks {
-    order("publishMods")
-}
 
 tasks.register("publishToAllPlatforms") {
     group       = "publishing"
