@@ -1,3 +1,6 @@
+## Update 4.0.1
+- Added a **Vanilla Swords** option to **Block Pose** (1.8 Sword Blocking) so only vanilla sword items block, ignoring Hypixel SkyBlock sword lore on non-sword items such as Aspect of the Void.
+
 ## Update 4.0.0
 
 Scale Me 4.0 is a full rewrite. It brings a new live settings menu, mob and entity scaling, per-player and per-item overrides, many more hand and camera settings, and support for more Minecraft versions.

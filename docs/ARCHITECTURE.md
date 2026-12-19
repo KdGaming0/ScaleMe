@@ -122,7 +122,7 @@ Everything Scale Me stores on a render state is a `@Unique` field of `EntityRend
 
 ### Sword blocking
 
-`SwordBlocking` decides 1.8's visual block pose, own player only, nothing sent to the server. It shows while right-click is held and the last right-click reached `MultiPlayerGameMode.useItem` for the main hand (`MinecraftMixin`), not while really using an item, with Custom Hand and `swordBlocking` on, for items whose `HandSettings.blockPose` allows it (Auto: the swords tag, plus on Hypixel a SkyBlock `SWORD`/`LONGSWORD` type line in the lore).
+`SwordBlocking` decides 1.8's visual block pose, own player only, nothing sent to the server. It shows while right-click is held and the last right-click reached `MultiPlayerGameMode.useItem` for the main hand (`MinecraftMixin`), not while really using an item, with Custom Hand and `swordBlocking` on, for items whose `HandSettings.blockPose` allows it (Auto: the swords tag, plus on Hypixel a SkyBlock `SWORD`/`LONGSWORD` type line in the lore; Vanilla Swords: the swords tag only).
 - First person is a fixed insert before the item's own display, because modern first-person displays are 1.8's arm and display chain combined. It replaces Custom Hand's item position and rotation but keeps its size, and hides the swing and the cooldown dip unless `swingWhileBlocking`.
 - Third person sets 1.8's arm angles in `HumanoidModelMixin` (the arm pose methods are matched by name, since their arguments differ by version), from 1.21.2 read from the `swordBlocking` render state value written in `AvatarRendererMixin`.
 

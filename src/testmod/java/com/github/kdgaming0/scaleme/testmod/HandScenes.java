@@ -486,6 +486,16 @@ final class HandScenes {
         s.add(new Scene("Hand", "Sword blocking, sword lore off Hypixel", PLAYERS,
                 "Off Hypixel, the same SWORD tooltip on a shovel is ignored: the shovel stays in its normal spot.",
                 blocking).hands(skyBlockSword, "air").blocking(false));
+        Runnable vanillaBlocking = () -> {
+            blocking.run();
+            ScaleMeConfig.blockPose = ScaleMeConfig.BlockPose.VANILLA_SWORDS;
+        };
+        s.add(new Scene("Hand", "Sword blocking, Vanilla Swords on SkyBlock sword", PLAYERS,
+                "On SkyBlock with Vanilla Swords, a shovel whose tooltip ends with LEGENDARY DUNGEON SWORD stays in its normal spot.",
+                vanillaBlocking).hands(skyBlockSword, "air").zone(HypixelLocation.Zone.OPEN).blocking(false));
+        s.add(new Scene("Hand", "Sword blocking, Vanilla Swords on sword", PLAYERS,
+                "On SkyBlock with Vanilla Swords, a vanilla sword is still in the block pose.",
+                vanillaBlocking).hands(sword, "air").zone(HypixelLocation.Zone.OPEN).blocking(true));
         //?}
     }
 }

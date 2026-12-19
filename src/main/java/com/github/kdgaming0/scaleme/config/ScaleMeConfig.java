@@ -608,7 +608,7 @@ public class ScaleMeConfig extends MidnightConfig {
 
     public enum HiddenPlayerParticles {SHOW, THEIRS, NEARBY}
 
-    public enum BlockPose {AUTO, ALWAYS, NEVER}
+    public enum BlockPose {AUTO, VANILLA_SWORDS, ALWAYS, NEVER}
 
     public enum RepeatedSwings {RESTART, FINISH_FIRST, HOLD_AT_BOTTOM}
 

@@ -106,6 +106,7 @@ public final class SwordBlocking {
         return switch (settings.blockPose) {
             case ALWAYS -> true;
             case NEVER -> false;
+            case VANILLA_SWORDS -> stack.is(ItemTags.SWORDS);
             case AUTO -> isSword(stack);
         };
     }
