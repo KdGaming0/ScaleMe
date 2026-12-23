@@ -31,6 +31,17 @@ final class PlayerScenes {
         s.add(new Scene("Players", "Own model, small", PLAYERS,
                 "You are half size, and the others are normal.",
                 () -> ScaleMeConfig.ownerScale = 0.5F).camera(BACK));
+        s.add(new Scene("Players", "Inventory model, normal", PLAYERS,
+                "The model in the inventory is vanilla's size. Compare the next scenes with it. Esc closes the inventory.",
+                () -> {}).inventory());
+        s.add(new Scene("Players", "Inventory model, large", PLAYERS,
+                "Your Size is 3: the model in the inventory is a little larger than normal, centred, and head and feet stay "
+                        + "inside the black box.",
+                () -> ScaleMeConfig.ownerScale = 3.0F).inventory());
+        s.add(new Scene("Players", "Inventory model, small", PLAYERS,
+                "Your Size is 0.5: the model in the inventory is half size, in the middle of the black box "
+                        + "(standing at the bottom of it on 1.20.1).",
+                () -> ScaleMeConfig.ownerScale = 0.5F).inventory());
         s.add(new Scene("Players", "Other players", PLAYERS,
                 "Notch is twice as tall, with the name tag above the head. The NPC is normal.",
                 () -> ScaleMeConfig.othersScale = 2.0F));

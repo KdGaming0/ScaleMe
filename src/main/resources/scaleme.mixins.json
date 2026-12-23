@@ -24,6 +24,7 @@
     "GuiGraphicsExtractorMixin",
     "HudMixin",
     "HumanoidModelMixin",
+    "InventoryScreenMixin",
     "ItemActivationMixin",
     "ItemInHandLayerMixin",
     "ItemEntityRendererMixin",

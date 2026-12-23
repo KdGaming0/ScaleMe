@@ -27,6 +27,7 @@ public final class Scene {
     int menuPage = -1;
     Runnable menuOpened = () -> {};
     int classicMenuTab = -1;
+    boolean inventory;
     Consumer<Minecraft> everyTick = client -> {};
     Boolean blocking;
     // Place in the full scene list, 1-based, set by TestScenes.all().
@@ -96,6 +97,12 @@ public final class Scene {
     // Opens MidnightLib's menu (/scaleme config) on this tab (0 Size & Name Tags, 1 Hand, ...) once the scene is set up.
     public Scene classicMenu(int tab) {
         this.classicMenuTab = tab;
+        return this;
+    }
+
+    // Opens the survival inventory once the scene is set up.
+    public Scene inventory() {
+        this.inventory = true;
         return this;
     }
 

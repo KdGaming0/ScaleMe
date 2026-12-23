@@ -1,3 +1,6 @@
+## Update 4.0.3
+- Fixed your model being off-centre in the inventory when your size is changed (Minecraft 1.21.11 and newer). The inventory now shows your size on every version, limited so the model stays inside its box.
+
 ## Update 4.0.2
 - Added **First Swing Only** to **Repeated Swings**: while attack is held, only the first swing plays, like 3.x's "Hide Repeated Swings While Holding Attack". Upgrades from 3.x now pick it instead of **Finish First**.
 - Fixed **Swing Speed** not applying to right-click ability swings from Skyblocker's "Swing on Abilities" (Minecraft 26.3 and newer).

@@ -6,6 +6,8 @@ import com.github.kdgaming0.scaleme.util.Screens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.level.GameType;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -181,6 +183,8 @@ final class TestRunner {
         // Closed first, so it restores the camera and HUD before the next scene sets them.
         //? if >=1.21.10
         TestMenu.close(client);
+        if (Screens.current() instanceof InventoryScreen) Screens.open(null);
+        client.gameMode.setLocalMode(GameType.CREATIVE);
         TestConfig.reset();
         scene.settings.run();
         // Scenes set config fields directly, so the hand settings copy is read again before this frame draws.
@@ -208,6 +212,12 @@ final class TestRunner {
         //?}
         //? if >=1.21.10
         if (scene.classicMenuTab >= 0) TestMenu.openClassic(client, scene.classicMenuTab);
+
+        if (scene.inventory) {
+            // In creative, the inventory opens the creative one instead. Only the client is told, so the world stays creative.
+            client.gameMode.setLocalMode(GameType.SURVIVAL);
+            Screens.open(new InventoryScreen(client.player));
+        }
 
         // Hypixel code only exists on 1.21.9 and newer.
         //? if >=1.21.9 {

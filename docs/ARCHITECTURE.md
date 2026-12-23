@@ -46,6 +46,10 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 - `NameTagScales.nameTagScale` follows the same split, plus item, armor stand and other-entity scales. `configuredTagScale` and `configuredDistanceSize` give one `TagKind`'s slider, so other rules don't repeat the split.
 - `ScaleGates` decides once per frame, from the settings alone, whether model sizes, other entities, name tags, held items or culling growth can change anything, so the per-entity rules in `EntityScales`, `NameTagScales` and `CullingBoxes` return at once when nothing is set. A gate may be on when nothing changes, never off when something does, so Hypixel limits are left out. It is also refreshed by `OverrideList.changed()`, `HandOverrides.mainChanged()` and `MenuPreview`'s setters.
 
+### Inventory model
+
+`InventoryModels` sizes the model an inventory screen shows (yours, or a mount's in its own screen). `InventoryScreenMixin` takes our scale off the model and changes the size of the whole drawing instead, so it stays centred. From 1.21.11 vanilla divides the model's height by its scale and draws it at scale 1, so a scale left on the model only moves it. The size is capped at what fits the box at standing height plus a small margin, about 1.12× in the survival inventory and 1.04× in the creative one; smaller sizes aren't limited. 1.20.1 isn't told the box size, so it has a fixed 1.05× cap and the model stands at its vanilla feet position. Held items aren't part of the cap.
+
 ### NPCs and Hypixel
 
 - `EntityScales.isNpc` treats a player whose UUID isn't version 4 as an NPC, because servers give fake players non-random UUIDs. In Hypixel minigames `isResizableNpc` narrows NPC sizing to version 2 UUIDs, so real players are never resized as NPCs.
@@ -195,6 +199,7 @@ Rules ask it first and hold no preview state of their own. The menu calls `clear
 - Preview viewport: `ProjectionMixin` `>=26.1`; `CachedPerspectiveProjectionMatrixBufferMixin` (the hands before 26.1) `>=1.21.10 <26.1`; `GuiGraphicsExtractorMixin`, `WindowMixin` `>=1.21.10` (targeting `GuiGraphics` below 26.1 through the replacement); `PreviewHudMixin` `>=1.21.10` (the HUD in the preview area and the faked overlay; `HudMixin` keeps the game's own HUD hooks). The preview draws only vanilla HUD parts, without chat or mods' HUD elements: on Fabric `HudElementRootMixin` (`>=1.21.10`, Fabric only) lets Fabric API's root layer draw only the listed vanilla element ids while the preview is up; on NeoForge `PreviewHudMixin` calls the vanilla layers itself in NeoForge's order (`Hud.registerVanillaLayers`). Lineup and held-item previews blur the world behind them (`SettingsPanelComponent`).
 - `FirstPersonHandsAndItemsMixin`, `FirstPersonHandsAndItemsRendererMixin`: target 26.3's `FirstPersonHandsAndItems` classes, and `ItemInHandRenderer` on older versions through a `>=26.3` branch on `@Mixin`.
 - `HumanoidModelMixin`: every version; injects into `poseRightArm`/`poseLeftArm` by name and reads the entity (`<1.21.2`) or the render state (`>=1.21.2`).
+- `InventoryScreenMixin`: every version; targets `InventoryScreen`, and `EntityPortraitWidget` from 26.4. Its `extractRenderState` hook needs the full signature, since from 26.1 the screen's own drawing method has the same name.
 - `ItemActivationMixin`: 26.3 only (the totem's state moved to `LocalPlayer.itemActivation()`).
 - Name tag style: see Name tags.
 
