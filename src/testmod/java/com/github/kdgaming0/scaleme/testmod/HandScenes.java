@@ -210,6 +210,13 @@ final class HandScenes {
                     ScaleMeConfig.mainSwingSpeed = 25;
                 }).hands(sword, stone)
                 .script(clicks(4, 5, "Click fast: each slow swing finishes before the next starts"), pause(40, "Each swing finished first"), look(0, 60, 10, "Look down at the floor"), clicks(1, 8, "Click to start a slow swing"), use("Right-click the floor during the swing: the left hand still swings"), pause(30, "The left hand swung"), clearPlaced("stone"), look(0, 0, 10, "Look back up")));
+        s.add(new Scene("Hand", "First swing only", PLAYERS,
+                "Hold left click on the floor: the pickaxe swings once, comes back up and stays still while it keeps breaking blocks, until you let go (Home rebuilds them). Click fast in the air instead: every click swings as normal.",
+                () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.repeatedSwings = ScaleMeConfig.RepeatedSwings.FIRST_SWING_ONLY;
+                }).hands(pickaxe, shield)
+                .script(look(0, 60, 10, "Look down at the floor"), holdAttack(60, "Hold left click on the floor: the pickaxe swings once, then stays still while it breaks blocks"), pause(10, "Let go: the next click swings again"), repairFloor(), look(0, 0, 10, "Look back up"), clicks(4, 6, "Click fast in the air: every click swings as normal"), pause(20, "Normal swings")));
         s.add(new Scene("Hand", "Hold at bottom", PLAYERS,
                 "Hold left click on the floor: the pickaxe swings down once and stays down while it keeps breaking blocks, until you let go (Home rebuilds them). Click fast in the air instead: every click swings as normal.",
                 () -> {

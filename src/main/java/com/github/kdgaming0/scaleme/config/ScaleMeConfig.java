@@ -610,7 +610,7 @@ public class ScaleMeConfig extends MidnightConfig {
 
     public enum BlockPose {AUTO, VANILLA_SWORDS, ALWAYS, NEVER}
 
-    public enum RepeatedSwings {RESTART, FINISH_FIRST, HOLD_AT_BOTTOM}
+    public enum RepeatedSwings {RESTART, FINISH_FIRST, FIRST_SWING_ONLY, HOLD_AT_BOTTOM}
 
     //? if >=1.21.11
     public enum SwingStyle {ITEM_DEFAULT, WHACK, STAB, NONE}

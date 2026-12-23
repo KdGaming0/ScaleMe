@@ -356,9 +356,10 @@
   "scaleme.midnightconfig.mainSwingTurnBack.tooltip": "On: the item turns by the Swing Angle only while it swings. Off: it stays turned by the Swing Angle between swings too, like 1.8.",
 
   "scaleme.midnightconfig.repeatedSwings": "Repeated Swings",
-  "scaleme.midnightconfig.repeatedSwings.tooltip": "What happens when you click again during a swing.\nRestart: the swing starts over (vanilla).\nFinish First: the swing finishes before the next one starts. The other hand can still swing meanwhile.\nHold at Bottom: while the attack button stays held, like when mining, the item stays at the bottom of the swing.",
+  "scaleme.midnightconfig.repeatedSwings.tooltip": "What happens when you click again during a swing.\nRestart: the swing starts over (vanilla).\nFinish First: the swing finishes before the next one starts. The other hand can still swing meanwhile.\nFirst Swing Only: while the attack button stays held, like when mining, only the first swing plays.\nHold at Bottom: while the attack button stays held, like when mining, the item stays at the bottom of the swing.",
   "scaleme.midnightconfig.enum.RepeatedSwings.RESTART": "Restart",
   "scaleme.midnightconfig.enum.RepeatedSwings.FINISH_FIRST": "Finish First",
+  "scaleme.midnightconfig.enum.RepeatedSwings.FIRST_SWING_ONLY": "First Swing Only",
   "scaleme.midnightconfig.enum.RepeatedSwings.HOLD_AT_BOTTOM": "Hold at Bottom",
 
   "scaleme.midnightconfig.offHandAnimation": "§f§o────── Off-Hand Animation ──────",

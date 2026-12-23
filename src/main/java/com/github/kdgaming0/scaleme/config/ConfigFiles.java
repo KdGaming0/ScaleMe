@@ -89,7 +89,7 @@ public final class ConfigFiles {
         }
         customHand |= flag(old, "disableSwingBobbing", json, "lowerOnAttackCooldown", false);
         if (on(old, "suppressRepeatedSwingAnimation")) {
-            json.addProperty("repeatedSwings", on(old, "holdRepeatedSwingsAtBottom") ? "HOLD_AT_BOTTOM" : "FINISH_FIRST");
+            json.addProperty("repeatedSwings", on(old, "holdRepeatedSwingsAtBottom") ? "HOLD_AT_BOTTOM" : "FIRST_SWING_ONLY");
             customHand = true;
         }
         if (on(old, "enableSwingOverride")) {

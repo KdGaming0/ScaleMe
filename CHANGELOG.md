@@ -1,4 +1,5 @@
 ## Unreleased
+- Added **First Swing Only** to **Repeated Swings**: while attack is held, only the first swing plays, like 3.x's "Hide Repeated Swings While Holding Attack". Upgrades from 3.x now pick it instead of **Finish First**.
 - Fixed **Swing Speed** not applying to right-click ability swings from Skyblocker's "Swing on Abilities" (Minecraft 26.3 and newer).
 
 ## Update 4.0.1
