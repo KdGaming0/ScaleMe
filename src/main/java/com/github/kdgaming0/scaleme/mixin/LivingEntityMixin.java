@@ -3,10 +3,6 @@ package com.github.kdgaming0.scaleme.mixin;
 import com.github.kdgaming0.scaleme.compat.CompatHook;
 import com.github.kdgaming0.scaleme.compat.HookFeatures;
 import com.github.kdgaming0.scaleme.util.HiddenParticles;
-import com.github.kdgaming0.scaleme.util.SwingRepeats;
-import com.github.kdgaming0.scaleme.util.SwingTiming;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.InteractionHand;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,12 +11,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-//? if >=26.3 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.world.item.component.SwingAnimation;
-//?} else {
-/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+//? if <26.3 {
+/*import com.github.kdgaming0.scaleme.util.SwingRepeats;
+import com.github.kdgaming0.scaleme.util.SwingTiming;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >=1.21.11
@@ -40,27 +36,7 @@ public abstract class LivingEntityMixin {
         return !HiddenParticles.fromHidden((LivingEntity) (Object) this);
     }
 
-    //? if >=26.3 {
-    @WrapOperation(
-            method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/LivingEntity$SwingState;startIfAble(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;I)Z"
-            )
-    )
-    private boolean scaleme$customSwing(LivingEntity.SwingState swingState, InteractionHand hand, SwingAnimation animation,
-                                        int vanillaTicks, Operation<Boolean> original) {
-        LivingEntity self = (LivingEntity) (Object) this;
-        if (!(self instanceof LocalPlayer)) return original.call(swingState, hand, animation, vanillaTicks);
-
-        LivingEntity.SwingDescription current = self.getCurrentSwing();
-        if (SwingRepeats.blocksSwing(hand, current != null && current.hand() == hand && self.isSwinging()))
-            return false;
-
-        return SwingTiming.start(self, hand, animation, vanillaTicks,
-                ticks -> original.call(swingState, hand, animation, ticks));
-    }
-    //?} else {
+    //? if <26.3 {
     /*@ModifyReturnValue(method = "getCurrentSwingDuration()I", at = @At("RETURN"))
     private int scaleme$customSwingDuration(int vanillaTicks) {
         LivingEntity self = (LivingEntity) (Object) this;

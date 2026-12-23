@@ -22,6 +22,9 @@ PreviewHudMixin = ">=1.21.10"
 HudElementRootMixin = ">=1.21.10" # Fabric only, in platform/fabric/mixin
 WindowMixin = ">=1.21.10"
 ItemActivationMixin = ">=26.3"
+# Swing start, own player
+LivingEntityAccessor = ">=26.3"
+LivingEntitySwingStateMixin = ">=26.3"
 # Name tag style hooks, one class per drawing path
 SubmitNodeCollectionMixin = ">=26.2"
 NameTagFeatureRendererMixin = ">=1.21.10 <26.3"

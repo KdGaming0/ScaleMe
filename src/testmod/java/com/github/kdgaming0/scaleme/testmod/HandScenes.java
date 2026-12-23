@@ -9,6 +9,15 @@ import com.github.kdgaming0.scaleme.util.HypixelLocation;
 
 import java.util.List;
 
+//? if >=26.3 {
+import java.lang.reflect.Field;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.component.SwingAnimation;
+//?}
+
 import static com.github.kdgaming0.scaleme.testmod.Steps.*;
 import static com.github.kdgaming0.scaleme.testmod.TestStations.*;
 import static com.github.kdgaming0.scaleme.testmod.SceneHelpers.*;
@@ -174,6 +183,15 @@ final class HandScenes {
                     ScaleMeConfig.mainSwingSpeed = 50;
                 }).hands(sword, shield)
                 .script(click("Click: the swing takes about twice as long, smoothly"), pause(30, "Slow, smooth swing")));
+        // From 26.3 some mods start a swing on the swing state itself, skipping LivingEntity.swing.
+        //? if >=26.3 {
+        s.add(new Scene("Hand", "Slow swing, started by another mod", PLAYERS,
+                "A swing started the way another mod would: it takes about twice as long, like a clicked one. The log has no SMOKE PROBLEM lines.", () -> {
+                    ScaleMeConfig.customHandEnabled = true;
+                    ScaleMeConfig.mainSwingSpeed = 50;
+                }).hands(sword, shield)
+                .script(run(30, "The sword swings by itself, about twice as long as normal", HandScenes::swingDirectly)));
+        //?}
         s.add(new Scene("Hand", "Swing off", PLAYERS,
                 "Click: the sword doesn't move at all. Hitting still works.", () -> {
                     ScaleMeConfig.customHandEnabled = true;
@@ -498,4 +516,25 @@ final class HandScenes {
                 vanillaBlocking).hands(sword, "air").zone(HypixelLocation.Zone.OPEN).blocking(true));
         //?}
     }
+
+    //? if >=26.3 {
+    // Starts a swing on the player's swing state, as a mod does when it wants a swing without sending a packet.
+    private static void swingDirectly(Minecraft client) {
+        LocalPlayer player = client.player;
+        if (player == null) return;
+        SwingAnimation animation = SwingAnimation.DEFAULT;
+        try {
+            Field field = LivingEntity.class.getDeclaredField("swingState");
+            field.setAccessible(true);
+            ((LivingEntity.SwingState) field.get(player))
+                    .startIfAble(InteractionHand.MAIN_HAND, animation, animation.duration());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        LivingEntity.SwingDescription swing = player.getCurrentSwing();
+        int expected = animation.duration() * 2;
+        if (swing == null || swing.durationTicks() != expected)
+            TestSmoke.problem("direct swing: {} ticks, expected {}", swing == null ? "no swing" : swing.durationTicks(), expected);
+    }
+    //?}
 }

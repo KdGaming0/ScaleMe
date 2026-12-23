@@ -1,3 +1,6 @@
+## Unreleased
+- Fixed **Swing Speed** not applying to right-click ability swings from Skyblocker's "Swing on Abilities" (Minecraft 26.3 and newer).
+
 ## Update 4.0.1
 - Added a **Vanilla Swords** option to **Block Pose** (1.8 Sword Blocking) so only vanilla sword items block, ignoring Hypixel SkyBlock sword lore on non-sword items such as Aspect of the Void.
 
