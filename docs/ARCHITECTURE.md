@@ -48,7 +48,7 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 
 ### Inventory model
 
-`InventoryModels` sizes the model an inventory screen shows (yours, or a mount's in its own screen). `InventoryScreenMixin` takes our scale off the model and changes the size of the whole drawing instead, so it stays centred. From 1.21.11 vanilla divides the model's height by its scale and draws it at scale 1, so a scale left on the model only moves it. The size is capped at what fits the box at standing height plus a small margin, about 1.12× in the survival inventory and 1.04× in the creative one; smaller sizes aren't limited. 1.20.1 isn't told the box size, so it has a fixed 1.05× cap and the model stands at its vanilla feet position. Held items aren't part of the cap.
+`InventoryModels` sizes the model an inventory screen shows (yours, or a mount's in its own screen). `InventoryScreenMixin` gives the model its vanilla scale back and changes the size of the whole drawing instead, so it stays centred. From 1.21.11 vanilla divides the model's height by its scale and draws it at scale 1, so a scale left on the model only moves it. The size is capped at what fits the box at standing height plus a small margin, about 1.12× in the survival inventory and 1.04× in the creative one; smaller sizes aren't limited. 1.20.1 isn't told the box size, so it has a fixed 1.05× cap and the model stands at its vanilla feet position. Held items aren't part of the cap.
 
 ### NPCs and Hypixel
 
@@ -69,7 +69,7 @@ How each part of the mod works. `CLAUDE.md` holds the rules and points here; rea
 
 - `MobScales` picks a mob's scale: the enabled `MobOverride` whose entry matches most specifically (name > type, list order breaks ties), else its category slider (boss > neutral > hostile > passive). `EntityScales.mobScale` adds the Hypixel limit.
 - Mob overrides are "entity overrides" in the menu: their entries match any entity, not only mobs. Name entries match the custom name and the floating labels `ArmorStandNameTags` found above the entity.
-- Mobs are scaled in `LivingEntityRendererMixin`, the Ender Dragon (own renderer) in `EnderDragonRendererMixin`. Armor stands are left to `ArmorStandNameTags`.
+- Players and mobs are scaled in `LivingEntityRendererMixin`, from 1.21.2 where vanilla reads `getScale()` during extraction. Never multiply the state's `scale` afterwards: Lunar Client's fast entity state option reuses a state for several frames, so the size would add up. Before 1.21.2 players are scaled in `AvatarRendererMixin`. The Ender Dragon (own renderer) is scaled in `EnderDragonRendererMixin`. Armor stands are left to `ArmorStandNameTags`.
 - Riders on a resized mob are drawn at the scaled seat (`EntityScales.seatOffset`, applied in `EntityRendererMixin` and to the camera in `CameraMixin`), and leads attach to the scaled body (`LeashRendererMixin`). Both only move the drawing, never the entity.
 - `EntityScales.otherEntityScale` sizes everything that isn't living or a dropped item (arrows, boats, item frames): an entity override, else the Other Entities slider (display entities and fishing bobbers excluded), 1.0 in minigames and dungeons. It is applied around the renderer's whole draw call in `EntityRenderDispatcherMixin`, pivoting on the entity's position rather than the render offset, and stored per render state as `otherScale`, apart from `modelScale`. Name tags undo it in `EntityRendererMixin`, so they keep their own size.
 

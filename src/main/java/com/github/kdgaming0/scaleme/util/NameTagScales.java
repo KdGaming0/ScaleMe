@@ -163,6 +163,14 @@ public final class NameTagScales {
         //return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
     }
 
+    //? if >=1.21.2 {
+    // Keeps a name tag above a resized model.
+    public static Vec3 followModel(Vec3 attachment, float scale) {
+        if (attachment == null || scale == 1.0F || !ScaleMeConfig.moveNameTagWithScale) return attachment;
+        return attachment.scale(scale);
+    }
+    //?}
+
     //? if <1.21.2 {
     /*// The item renderer sets this just before the same item's name tag is drawn.
     public static void setItemTop(double top) {

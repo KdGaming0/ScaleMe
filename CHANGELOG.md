@@ -1,3 +1,6 @@
+## Update 4.0.4
+- Fixed players and mobs quickly growing and shrinking on Lunar Client when their size is changed and Lunar's fast entity state option is on.
+
 ## Update 4.0.3
 - Fixed your model being off-centre in the inventory when your size is changed (Minecraft 1.21.11 and newer). The inventory now shows your size on every version, limited so the model stays inside its box.
 

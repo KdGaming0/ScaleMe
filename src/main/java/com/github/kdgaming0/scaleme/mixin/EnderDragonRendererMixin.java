@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -31,9 +31,7 @@ public abstract class EnderDragonRendererMixin {
     private void scaleme$resolveScale(EnderDragon entity, EnderDragonRenderState state, float partialTicks, CallbackInfo ci) {
         float scale = EntityScales.mobScale(entity);
         RenderExtrasHolder.of(state).scaleme$setModelScale(scale);
-        if (scale != 1.0F && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
-            state.nameTagAttachment = state.nameTagAttachment.scale(scale);
-        }
+        state.nameTagAttachment = NameTagScales.followModel(state.nameTagAttachment, scale);
     }
 
     @Inject(

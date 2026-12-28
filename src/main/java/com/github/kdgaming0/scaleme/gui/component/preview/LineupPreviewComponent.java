@@ -2,7 +2,6 @@ package com.github.kdgaming0.scaleme.gui.component.preview;
 
 //? if >=1.21.10 {
 import com.daqem.uilib.gui.component.AbstractComponent;
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.gui.ScaleMeStyle;
 import com.github.kdgaming0.scaleme.gui.settings.PreviewTarget;
@@ -177,8 +176,8 @@ public class LineupPreviewComponent extends AbstractComponent {
             // The preview item isn't in a level, so it counts as lying on the ground.
             RenderExtrasHolder.of(item).scaleme$setOnGround(true);
             DroppedItemPhysics.raiseNameTag(item);
-        } else if ((entity instanceof Player || entity instanceof Mob) && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
-            state.nameTagAttachment = state.nameTagAttachment.scale(EntityScales.modelScale(entity));
+        } else if (entity instanceof Player || entity instanceof Mob) {
+            state.nameTagAttachment = NameTagScales.followModel(state.nameTagAttachment, EntityScales.modelScale(entity));
         }
         return state;
     }

@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
+import com.github.kdgaming0.scaleme.util.NameTagScales;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?} else {
 /*import com.mojang.blaze3d.vertex.PoseStack;
@@ -41,20 +43,23 @@ public abstract class LivingEntityRendererMixin {
     }
 
     //? if >=1.21.2 {
+    // Players and mobs. Scaled where vanilla reads the size, not on the state afterwards: Lunar Client's fast entity state
+    // option keeps a state for several frames, so multiplying the state's scale would add up.
+    @ModifyExpressionValue(
+            method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getScale()F")
+    )
+    private float scaleme$scaleModel(float scale, @Local(argsOnly = true) LivingEntity entity) {
+        return scale * EntityScales.modelScale(entity);
+    }
+
     @Inject(
             method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
             at = @At("TAIL")
     )
-    private void scaleme$scaleMob(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
-        if (!(entity instanceof Mob mob)) return;
-        float scale = EntityScales.mobScale(mob);
-        if (scale == 1.0F) return;
-
-        state.scale *= scale;
-
-        if (state.nameTag != null && state.nameTagAttachment != null && ScaleMeConfig.moveNameTagWithScale) {
-            state.nameTagAttachment = state.nameTagAttachment.scale(scale);
-        }
+    private void scaleme$moveMobNameTag(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
+        if (state.nameTag == null || !(entity instanceof Mob mob)) return;
+        state.nameTagAttachment = NameTagScales.followModel(state.nameTagAttachment, EntityScales.mobScale(mob));
     }
     //?} else {
     /*// Before render states, the model is scaled at its feet before its own rotations and scale.

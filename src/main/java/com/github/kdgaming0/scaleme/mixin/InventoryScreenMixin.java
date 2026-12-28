@@ -1,6 +1,5 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.github.kdgaming0.scaleme.util.InventoryModels;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +18,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?} else {
-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+/*import com.github.kdgaming0.scaleme.util.EntityScales;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
@@ -56,7 +56,7 @@ public abstract class InventoryScreenMixin {
     }
     *///?}
 
-    // Takes our scale off the model: the size above already holds it, and from 1.21.11 vanilla would divide the model's
+    // Gives the model its vanilla scale back: the size above already holds it, and from 1.21.11 vanilla would divide the model's
     // height by it and draw the model off centre.
     //? if >=1.21.2 {
     @ModifyExpressionValue(
@@ -75,7 +75,7 @@ public abstract class InventoryScreenMixin {
     //?} else {
     /*private static EntityRenderState scaleme$normalModel(EntityRenderState state, @Local(argsOnly = true) LivingEntity entity) {
     *///?}
-        if (state instanceof LivingEntityRenderState living) living.scale /= EntityScales.modelScale(entity);
+        if (state instanceof LivingEntityRenderState living && entity instanceof LivingEntity model) living.scale = model.getScale();
         return state;
     }
     //?} else {
