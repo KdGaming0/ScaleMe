@@ -2,32 +2,24 @@ package com.github.kdgaming0.scaleme.mixin;
 
 import com.github.kdgaming0.scaleme.util.EntityScales;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.world.phys.Vec3;
-//?}
-//? if <1.21.2 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-*///?}
+//?} else
+//import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
@@ -37,28 +29,26 @@ public abstract class EntityRenderDispatcherMixin {
     }
 
     //? if >=1.21.2 {
-    @WrapOperation(
-            method = "submit",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"
-            )
-    )
-    private void scaleme$scaleOtherEntity(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
-                                          SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
+    @Unique
+    private static final String DRAW = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
+
+    // Before and after the draw rather than wrapped around it: a profiler would count every entity's drawing as ours.
+    @Inject(method = "submit", at = @At(value = "INVOKE", target = DRAW))
+    private void scaleme$scaleOtherEntity(CallbackInfo ci, @Local(argsOnly = true) EntityRenderState state,
+                                          @Local(argsOnly = true) PoseStack poseStack, @Share("scaled") LocalBooleanRef scaled) {
         float scale = RenderExtrasHolder.of(state).scaleme$otherScale();
-        if (scale == 1.0F) {
-            original.call(renderer, state, poseStack, submitNodeCollector, camera);
-            return;
-        }
-        @SuppressWarnings("unchecked")
-        Vec3 offset = ((EntityRenderer<?, EntityRenderState>) renderer).getRenderOffset(state);
+        if (scale == 1.0F) return;
+        scaled.set(true);
+        Vec3 offset = ((EntityRenderDispatcher) (Object) this).getRenderer(state).getRenderOffset(state);
         poseStack.pushPose();
         poseStack.translate(-offset.x, -offset.y, -offset.z);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(offset.x, offset.y, offset.z);
-        original.call(renderer, state, poseStack, submitNodeCollector, camera);
-        poseStack.popPose();
+    }
+
+    @Inject(method = "submit", at = @At(value = "INVOKE", target = DRAW, shift = At.Shift.AFTER))
+    private void scaleme$endOtherEntity(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Share("scaled") LocalBooleanRef scaled) {
+        if (scaled.get()) poseStack.popPose();
     }
     //?}
 
@@ -75,28 +65,26 @@ public abstract class EntityRenderDispatcherMixin {
         return radius * EntityScales.shadowScale(entity);
     }
 
+    @Unique
+    private static final String DRAW = "Lnet/minecraft/client/renderer/entity/EntityRenderer;render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
+
     // Before render states (1.21.2), other entities are scaled around the renderer's draw call here, the same way.
-    @WrapOperation(
-            method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
-            )
-    )
-    private void scaleme$scaleOtherEntity(EntityRenderer<Entity> renderer, Entity entity, float yaw, float partialTicks, PoseStack poseStack,
-                                          MultiBufferSource buffers, int light, Operation<Void> original) {
+    @Inject(method = "render", at = @At(value = "INVOKE", target = DRAW))
+    private void scaleme$scaleOtherEntity(CallbackInfo ci, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true, ordinal = 1) float partialTicks,
+                                          @Local(argsOnly = true) PoseStack poseStack, @Share("scaled") LocalBooleanRef scaled) {
         float scale = EntityScales.otherEntityScale(entity);
-        if (scale == 1.0F) {
-            original.call(renderer, entity, yaw, partialTicks, poseStack, buffers, light);
-            return;
-        }
-        Vec3 offset = renderer.getRenderOffset(entity, partialTicks);
+        if (scale == 1.0F) return;
+        scaled.set(true);
+        Vec3 offset = ((EntityRenderDispatcher) (Object) this).getRenderer(entity).getRenderOffset(entity, partialTicks);
         poseStack.pushPose();
         poseStack.translate(-offset.x, -offset.y, -offset.z);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(offset.x, offset.y, offset.z);
-        original.call(renderer, entity, yaw, partialTicks, poseStack, buffers, light);
-        poseStack.popPose();
+    }
+
+    @Inject(method = "render", at = @At(value = "INVOKE", target = DRAW, shift = At.Shift.AFTER))
+    private void scaleme$endOtherEntity(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Share("scaled") LocalBooleanRef scaled) {
+        if (scaled.get()) poseStack.popPose();
     }
     *///?}
 }

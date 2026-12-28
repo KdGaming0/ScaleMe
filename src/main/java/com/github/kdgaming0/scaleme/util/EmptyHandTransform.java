@@ -24,6 +24,13 @@ public final class EmptyHandTransform {
                 || ScaleMeConfig.emptyHandZ != 0.0F);
     }
 
+    // Called right before the empty hand is drawn. False when it shouldn't be.
+    public static boolean prepare(PoseStack poseStack, HumanoidArm arm) {
+        if (hidden()) return false;
+        if (isActive()) apply(poseStack, arm);
+        return true;
+    }
+
     public static void apply(PoseStack poseStack, HumanoidArm arm) {
         float mirror = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         poseStack.translate(mirror * ScaleMeConfig.emptyHandX, ScaleMeConfig.emptyHandY, -ScaleMeConfig.emptyHandZ);

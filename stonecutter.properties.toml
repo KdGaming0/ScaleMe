@@ -19,6 +19,7 @@ ProjectionMixin = ">=26.1"
 CachedPerspectiveProjectionMatrixBufferMixin = ">=1.21.10 <26.1"
 GuiGraphicsExtractorMixin = ">=1.21.10"
 PreviewHudMixin = ">=1.21.10"
+PreviewHudPlacementMixin = ">=1.21.10"
 HudElementRootMixin = ">=1.21.10" # Fabric only, in platform/fabric/mixin
 WindowMixin = ">=1.21.10"
 ItemActivationMixin = ">=26.3"

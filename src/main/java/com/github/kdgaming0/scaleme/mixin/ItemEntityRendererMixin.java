@@ -20,14 +20,11 @@ import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 //?} else {
 /*import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.ItemTransform;
@@ -127,22 +124,17 @@ public abstract class ItemEntityRendererMixin {
     }
     *///?}
 
-    @WrapOperation(
-            method = SUBMIT,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/entity/ItemEntityRenderer;submitMultipleFromCount(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ItemClusterRenderState;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V"
-            )
-    )
-    private void scaleme$drawCluster(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, ItemClusterRenderState cluster,
-                                     RandomSource random, AABB modelBoundingBox, Operation<Void> original,
-                                     @Local(argsOnly = true) ItemEntityRenderState state) {
+    @Unique
+    private static final String DRAW_CLUSTER = "Lnet/minecraft/client/renderer/entity/ItemEntityRenderer;submitMultipleFromCount(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/ItemClusterRenderState;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/phys/AABB;)V";
+
+    @Inject(method = SUBMIT, at = @At(value = "INVOKE", target = DRAW_CLUSTER))
+    private void scaleme$startCluster(CallbackInfo ci, @Local(argsOnly = true) ItemEntityRenderState state) {
         DroppedItemPhysics.startCluster(state);
-        try {
-            original.call(poseStack, submitNodeCollector, lightCoords, cluster, random, modelBoundingBox);
-        } finally {
-            DroppedItemPhysics.endCluster();
-        }
+    }
+
+    @Inject(method = SUBMIT, at = @At(value = "INVOKE", target = DRAW_CLUSTER, shift = At.Shift.AFTER))
+    private void scaleme$endCluster(CallbackInfo ci) {
+        DroppedItemPhysics.endCluster();
     }
 
     @ModifyArg(
@@ -188,15 +180,15 @@ public abstract class ItemEntityRendererMixin {
     protected abstract int getRenderAmount(ItemStack stack);
     ^///?}
 
-    @WrapMethod(method = RENDER)
-    private void scaleme$drawCluster(ItemEntity entity, float yaw, float partialTicks, PoseStack poseStack,
-                                     MultiBufferSource bufferSource, int packedLight, Operation<Void> original) {
+    // Started after vanilla's first step rather than at the head, so a mod that cancels the drawing can't leave it on.
+    @Inject(method = RENDER, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0))
+    private void scaleme$startCluster(CallbackInfo ci, @Local(argsOnly = true) ItemEntity entity) {
         DroppedItemPhysics.startCluster(DroppedItemPhysics.liesFlat(DroppedItemPhysics.resting(entity)));
-        try {
-            original.call(entity, yaw, partialTicks, poseStack, bufferSource, packedLight);
-        } finally {
-            DroppedItemPhysics.endCluster();
-        }
+    }
+
+    @Inject(method = RENDER, at = @At("RETURN"))
+    private void scaleme$endCluster(CallbackInfo ci) {
+        DroppedItemPhysics.endCluster();
     }
 
     @ModifyExpressionValue(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(F)F"))

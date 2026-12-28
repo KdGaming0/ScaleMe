@@ -6,7 +6,6 @@ import com.github.kdgaming0.scaleme.preview.PreviewHeldItem;
 import com.github.kdgaming0.scaleme.preview.PreviewViewport;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.DeltaTracker;
@@ -85,51 +84,28 @@ public abstract class PreviewHudMixin {
     }
     //?}
 
-    // The settings menu's preview: the whole HUD is moved into the preview area and, through
-    // GuiGraphicsExtractorMixin, sees a screen that size, so it lays out as in a window that size. The hotbar shows
+    // The settings menu's preview: PreviewHudPlacementMixin moves the whole HUD into the preview area and, through
+    // GuiGraphicsExtractorMixin, it sees a screen that size, so it lays out as in a window that size. The hotbar shows
     // the items the menu shows in your hands, and the vignette is left out.
-    // 26.1 renamed the HUD's render methods to extract.
-    @CompatHook(MenuPreview.HUD_HOOK)
-            //? if >=26.1 {
-    @WrapMethod(require = 0, method = "extractRenderState")
-            //?} else
-    //@WrapMethod(require = 0, method = "render")
-    //? if >=26.4 {
-    private void scaleme$extractInPreview(GuiGraphicsExtractor graphics, Operation<Void> original) {
-    //?} else {
-    /*private void scaleme$extractInPreview(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
-    *///?}
-        if (!PreviewViewport.active()) {
-            //? if >=26.4 {
-            original.call(graphics);
-            //?} else {
-            /*original.call(graphics, deltaTracker);
-            *///?}
-            return;
-        }
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(PreviewViewport.x(), PreviewViewport.y());
-        PreviewViewport.setDrawingHud(true);
-        try {
-            //? if neoforge {
-            /*//? if >=26.4 {
-            scaleme$extractPreviewParts(graphics);
-            //?} else {
-            /^scaleme$extractPreviewParts(graphics, deltaTracker);
-            ^///?}
-            *///?} elif >=26.4 {
-            original.call(graphics);
-            //?} else {
-            /*original.call(graphics, deltaTracker);
-            *///?}
-        } finally {
-            PreviewViewport.setDrawingHud(false);
-            graphics.pose().popMatrix();
-        }
-    }
 
     //? if neoforge {
-    /*@Shadow
+    /*@CompatHook(MenuPreview.HUD_HOOK)
+    @Inject(require = 0, method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    //? if >=26.4 {
+    private void scaleme$onlyPreviewParts(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (!PreviewViewport.drawingHud()) return;
+        ci.cancel();
+        scaleme$extractPreviewParts(graphics);
+    }
+    //?} else {
+    /^private void scaleme$onlyPreviewParts(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        if (!PreviewViewport.drawingHud()) return;
+        ci.cancel();
+        scaleme$extractPreviewParts(graphics, deltaTracker);
+    }
+    ^///?}
+
+    @Shadow
     public int leftHeight;
 
     @Shadow

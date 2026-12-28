@@ -18,13 +18,13 @@ import com.github.kdgaming0.scaleme.duck.RenderExtrasHolder;
 import com.github.kdgaming0.scaleme.util.EntityFacts;
 import com.github.kdgaming0.scaleme.util.EntityHighlights;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Unique;
 //?} else {
 /*import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.ArmorStandNameTags;
@@ -120,54 +120,43 @@ public abstract class EntityRendererMixin {
         if (color != 0) state.outlineColor = color;
     }
 
-    // Wrapped at the call site because AvatarRenderer overrides the target and, before 26.1, doesn't call super.
-    // Suppressed because the Minecraft Development plugin flags this valid handler, it matches the target's erased descriptor.
-    @SuppressWarnings({"MixinExtrasOperationParameters"})
-    @WrapOperation(
-            method = "submit",
-            at = @At(
-                    value = "INVOKE",
-                    // submitNameTag became submitNameDisplay in 26.1.
-                    //? if >=26.1 {
-                    target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"
-                    //?} else
-                    //target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submitNameTag(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"
-            )
-    )
-    private void scaleme$applyNameTagScale(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack,
-                                           SubmitNodeCollector submitNodeCollector, CameraRenderState camera, Operation<Void> original) {
+    // submitNameTag became submitNameDisplay in 26.1.
+    //? if >=26.1 {
+    @Unique
+    private static final String DRAW_TAG = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
+    //?} else {
+    /*@Unique
+    private static final String DRAW_TAG = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submitNameTag(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
+    *///?}
+
+    // At the call site because AvatarRenderer overrides the target and, before 26.1, doesn't call super.
+    @Inject(method = "submit", at = @At(value = "INVOKE", target = DRAW_TAG))
+    private void scaleme$applyNameTagScale(CallbackInfo ci, @Local(argsOnly = true) EntityRenderState state,
+                                           @Local(argsOnly = true) PoseStack poseStack, @Share("scaledTag") LocalBooleanRef scaled) {
         //? if >=26.1 {
-        if (state.nameTag == null && state.scoreText == null) {
-            original.call(renderer, state, poseStack, submitNodeCollector, camera);
-            return;
-        }
-        //?} else {
-        /*if (state.nameTag == null) {
-            original.call(renderer, state, poseStack, submitNodeCollector, camera);
-            return;
-        }
-        *///?}
+        if (state.nameTag == null && state.scoreText == null) return;
+        //?} else
+        //if (state.nameTag == null) return;
         RenderExtrasHolder extras = RenderExtrasHolder.of(state);
-        float scale = extras.scaleme$nameTagScale();
         // The whole renderer is already scaled for other entities, so the tag undoes that size, and its height unless
         // it should move with the scale.
         float otherScale = extras.scaleme$otherScale();
-        scale /= otherScale;
+        float scale = extras.scaleme$nameTagScale() / otherScale;
         Vec3 a = state.nameTagAttachment;
-        if (scale == 1.0F && otherScale == 1.0F || a == null) {
-            original.call(renderer, state, poseStack, submitNodeCollector, camera);
-            return;
-        }
+        if (scale == 1.0F && otherScale == 1.0F || a == null) return;
 
+        scaled.set(true);
         poseStack.pushPose();
         if (otherScale != 1.0F && !ScaleMeConfig.moveNameTagWithScale)
             poseStack.translate(0.0D, a.y * (1.0D / otherScale - 1.0D), 0.0D);
         poseStack.translate(a.x, a.y, a.z);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(-a.x, -a.y, -a.z);
+    }
 
-        original.call(renderer, state, poseStack, submitNodeCollector, camera);
-        poseStack.popPose();
+    @Inject(method = "submit", at = @At(value = "INVOKE", target = DRAW_TAG, shift = At.Shift.AFTER))
+    private void scaleme$endNameTagScale(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Share("scaledTag") LocalBooleanRef scaled) {
+        if (scaled.get()) poseStack.popPose();
     }
     //?} else {
     /*@ModifyExpressionValue(

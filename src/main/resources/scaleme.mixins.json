@@ -39,6 +39,7 @@
     "NameTagStorageMixin",
     "PlayerItemInHandLayerMixin",
     "PreviewHudMixin",
+    "PreviewHudPlacementMixin",
     "ProjectionMixin",
     "ScreenEffectRendererMixin",
     "SubmitNodeCollectionMixin",

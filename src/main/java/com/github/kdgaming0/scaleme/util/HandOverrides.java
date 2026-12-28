@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Arrays;
 import java.util.Locale;
 
 //? if >=1.21.10
@@ -65,16 +66,15 @@ public final class HandOverrides {
         ScaleGates.refresh();
     }
 
+    // Only one arm is drawn at a time, so starting one ends the other.
     public static void startDrawing(InteractionHand hand, ItemStack stack) {
-        int ordinal = hand.ordinal();
-        DRAWING[ordinal] = stack;
-        DRAWING_SETTINGS[ordinal] = null;
+        stopDrawing();
+        DRAWING[hand.ordinal()] = stack;
     }
 
-    public static void stopDrawing(InteractionHand hand) {
-        int ordinal = hand.ordinal();
-        DRAWING[ordinal] = null;
-        DRAWING_SETTINGS[ordinal] = null;
+    public static void stopDrawing() {
+        Arrays.fill(DRAWING, null);
+        Arrays.fill(DRAWING_SETTINGS, null);
     }
 
     // The settings the menu's Hand rows edit: the open item override's, else the main ones.

@@ -3,6 +3,7 @@ package com.github.kdgaming0.scaleme.mixin;
 import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.*;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -10,13 +11,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=26.3 {
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,10 +31,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 //? if >=1.21.10 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -46,69 +46,52 @@ import net.minecraft.world.item.SwingAnimationType;
 //@Mixin(ItemInHandRenderer.class)
 public abstract class FirstPersonHandsAndItemsRendererMixin {
 
+    // Hooked before what is drawn rather than wrapped around it: a profiler would count the game's drawing as ours.
     //? if >=26.3 {
-
-    @WrapOperation(
+    // Vanilla drops the arm's pose right after its item, so nothing is put back.
+    @Inject(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"
             )
     )
-    private void scaleme$transformHeldItem(ItemStackRenderState itemState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
-                                           int lightCoords, int overlayCoords, int outlineColor, Operation<Void> original,
+    private void scaleme$transformHeldItem(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack,
                                            @Local(argsOnly = true, name = "playerState") PlayerRenderState playerState,
                                            @Local(argsOnly = true, name = "state") FirstPersonHandsAndItemsRenderState handsState,
                                            @Local(argsOnly = true, name = "hand") InteractionHand hand) {
         AvatarRenderState avatar = playerState.avatarRenderState;
-        boolean blocking = avatar != null && SwordBlocking.firstPerson(hand);
-        if (!blocking && !HeldItemTransform.shouldApply(avatar, handsState, hand)) {
-            original.call(itemState, poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
-            return;
-        }
-
-        poseStack.pushPose();
-        if (blocking) SwordBlocking.applyFirstPerson(poseStack, avatar.mainArm);
-        else HeldItemTransform.apply(poseStack, hand, avatar.mainArm);
-        original.call(itemState, poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
-        poseStack.popPose();
+        if (avatar == null) return;
+        if (SwordBlocking.firstPerson(hand)) SwordBlocking.applyFirstPerson(poseStack, avatar.mainArm);
+        else if (HeldItemTransform.shouldApply(avatar, handsState, hand)) HeldItemTransform.apply(poseStack, hand, avatar.mainArm);
     }
-
 
     // 26.4 renamed renderPlayerArm to submitPlayerArm and added the hand parameter.
     //? if >=26.4 {
-    @WrapOperation(
+    @WrapWithCondition(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;submitPlayerArm(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IFFLnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V"
             )
     )
-    private void scaleme$transformEmptyHand(FirstPersonHandsAndItemsRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+    private boolean scaleme$transformEmptyHand(FirstPersonHandsAndItemsRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                                             int lightCoords, float inverseArmHeight, float attackValue, InteractionHand hand, HumanoidArm arm,
-                                            PlayerRenderState playerState, Operation<Void> original) {
-        if (EmptyHandTransform.hidden()) return;
-        if (EmptyHandTransform.isActive()) {
-            EmptyHandTransform.apply(poseStack, arm);
-        }
-        original.call(renderer, poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attackValue, hand, arm, playerState);
+                                            PlayerRenderState playerState) {
+        return EmptyHandTransform.prepare(poseStack, arm);
     }
     //?} else {
-    /*@WrapOperation(
+    /*@WrapWithCondition(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;renderPlayerArm(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IFFLnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V"
             )
     )
-    private void scaleme$transformEmptyHand(FirstPersonHandsAndItemsRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+    private boolean scaleme$transformEmptyHand(FirstPersonHandsAndItemsRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                                             int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm,
-                                            PlayerRenderState playerState, Operation<Void> original) {
-        if (EmptyHandTransform.hidden()) return;
-        if (EmptyHandTransform.isActive()) {
-            EmptyHandTransform.apply(poseStack, arm);
-        }
-        original.call(renderer, poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attackValue, arm, playerState);
+                                            PlayerRenderState playerState) {
+        return EmptyHandTransform.prepare(poseStack, arm);
     }
     *///?}
 
@@ -194,107 +177,71 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     }
     *///?}
 
-    @WrapOperation(
-            method = "submitHandsWithItems",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
-            )
-    )
-    private void scaleme$drawArm(FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state,
-                                 float partialTicks, float xRot, InteractionHand hand, float attack, ItemStack itemStack, float inverseArmHeight,
-                                 PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
-        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(playerState.avatarRenderState, state))
-            return;
-        // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
-        // inverseArmHeight is how far the arm is lowered for the equip animation.
-        float lowered = HandAnimations.startDrawing(hand, itemStack, inverseArmHeight);
-        try {
-            original.call(renderer, playerState, state, partialTicks, xRot, hand, SwingRepeats.progress(hand, attack), itemStack, lowered, poseStack, submitNodeCollector, lightCoords);
-        } finally {
-            HandOverrides.stopDrawing(hand);
-        }
+    // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void scaleme$hideOffHand(CallbackInfo ci, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) PlayerRenderState playerState,
+                                     @Local(argsOnly = true) FirstPersonHandsAndItemsRenderState state) {
+        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(playerState.avatarRenderState, state)) ci.cancel();
+    }
+
+    // inverseArmHeight, how far the arm is lowered for the equip animation. Declared before the swing, which reads the
+    // settings of the stack this starts drawing.
+    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 3)
+    private float scaleme$startArm(float inverseArmHeight, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) ItemStack stack) {
+        return HandAnimations.startDrawing(hand, stack, inverseArmHeight);
+    }
+
+    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    private float scaleme$holdSwing(float attack, @Local(argsOnly = true) InteractionHand hand) {
+        return SwingRepeats.progress(hand, attack);
+    }
+
+    @Inject(method = "submitHandsWithItems", at = @At("RETURN"))
+    private void scaleme$endArms(CallbackInfo ci) {
+        HandOverrides.stopDrawing();
     }
     //?} else {
     /*// ItemInHandRenderer draws straight from the player. submitArmWithItem and submitHandsWithItems were
     // called render... before 26.2 (see the replacement in stonecutter.gradle.kts).
 
     //? if >=1.21.10 {
-    @WrapOperation(
-            method = "submitArmWithItem",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
-            )
-    )
-    private void scaleme$transformHeldItem(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack, ItemDisplayContext context,
-                                           PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original,
-                                           @Local(argsOnly = true) AbstractClientPlayer player, @Local(argsOnly = true) InteractionHand hand) {
-        scaleme$withHeldItemTransform(poseStack, player, hand,
-                () -> original.call(renderer, entity, stack, context, poseStack, submitNodeCollector, lightCoords));
-    }
+    @Unique
+    private static final String DRAW_ITEM = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V";
 
-    @WrapOperation(
+    @WrapWithCondition(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderPlayerArm(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IFFLnet/minecraft/world/entity/HumanoidArm;)V"
             )
     )
-    private void scaleme$transformEmptyHand(ItemInHandRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
-                                            int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm, Operation<Void> original) {
-        if (EmptyHandTransform.hidden()) return;
-        if (EmptyHandTransform.isActive()) {
-            EmptyHandTransform.apply(poseStack, arm);
-        }
-        original.call(renderer, poseStack, submitNodeCollector, lightCoords, inverseArmHeight, attackValue, arm);
+    private boolean scaleme$transformEmptyHand(ItemInHandRenderer renderer, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+                                            int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm) {
+        return EmptyHandTransform.prepare(poseStack, arm);
     }
     //?} else {
-    /^@WrapOperation(
-            method = "submitArmWithItem",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
-            )
-    )
-    private void scaleme$transformHeldItem(ItemInHandRenderer renderer, LivingEntity entity, ItemStack stack, ItemDisplayContext context,
-                                           boolean leftHand, PoseStack poseStack, MultiBufferSource bufferSource, int lightCoords,
-                                           Operation<Void> original,
-                                           @Local(argsOnly = true) AbstractClientPlayer player, @Local(argsOnly = true) InteractionHand hand) {
-        scaleme$withHeldItemTransform(poseStack, player, hand,
-                () -> original.call(renderer, entity, stack, context, leftHand, poseStack, bufferSource, lightCoords));
-    }
+    /^@Unique
+    private static final String DRAW_ITEM = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
 
-    @WrapOperation(
+    @WrapWithCondition(
             method = "submitArmWithItem",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderPlayerArm(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFFLnet/minecraft/world/entity/HumanoidArm;)V"
             )
     )
-    private void scaleme$transformEmptyHand(ItemInHandRenderer renderer, PoseStack poseStack, MultiBufferSource bufferSource,
-                                            int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm, Operation<Void> original) {
-        if (EmptyHandTransform.hidden()) return;
-        if (EmptyHandTransform.isActive()) {
-            EmptyHandTransform.apply(poseStack, arm);
-        }
-        original.call(renderer, poseStack, bufferSource, lightCoords, inverseArmHeight, attackValue, arm);
+    private boolean scaleme$transformEmptyHand(ItemInHandRenderer renderer, PoseStack poseStack, MultiBufferSource bufferSource,
+                                            int lightCoords, float inverseArmHeight, float attackValue, HumanoidArm arm) {
+        return EmptyHandTransform.prepare(poseStack, arm);
     }
     ^///?}
 
-    @Unique
-    private static void scaleme$withHeldItemTransform(PoseStack poseStack, AbstractClientPlayer player, InteractionHand hand, Runnable render) {
-        boolean blocking = SwordBlocking.firstPerson(hand);
-        if (!blocking && !HeldItemTransform.shouldApply(player, hand)) {
-            render.run();
-            return;
-        }
-
-        poseStack.pushPose();
-        if (blocking) SwordBlocking.applyFirstPerson(poseStack, player.getMainArm());
-        else HeldItemTransform.apply(poseStack, hand, player.getMainArm());
-        render.run();
-        poseStack.popPose();
+    // Vanilla drops the arm's pose right after its item, so nothing is put back.
+    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = DRAW_ITEM))
+    private void scaleme$transformHeldItem(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack,
+                                           @Local(argsOnly = true) AbstractClientPlayer player, @Local(argsOnly = true) InteractionHand hand) {
+        if (SwordBlocking.firstPerson(hand)) SwordBlocking.applyFirstPerson(poseStack, player.getMainArm());
+        else if (HeldItemTransform.shouldApply(player, hand)) HeldItemTransform.apply(poseStack, hand, player.getMainArm());
     }
 
     @ModifyExpressionValue(
@@ -398,48 +345,27 @@ public abstract class FirstPersonHandsAndItemsRendererMixin {
     }
     ^///?}
 
-    //? if >=1.21.10 {
-    @WrapOperation(
-            method = "submitHandsWithItems",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
-            )
-    )
-    private void scaleme$drawArm(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
-                                 float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
-                                 SubmitNodeCollector submitNodeCollector, int lightCoords, Operation<Void> original) {
-        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) return;
-        // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
-        // inverseArmHeight is how far the arm is lowered for the equip animation.
-        float lowered = HandAnimations.startDrawing(hand, stack, inverseArmHeight);
-        try {
-            original.call(renderer, player, frameInterp, xRot, hand, SwingRepeats.progress(hand, attack), stack, lowered, poseStack, submitNodeCollector, lightCoords);
-        } finally {
-            HandOverrides.stopDrawing(hand);
-        }
+    // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void scaleme$hideOffHand(CallbackInfo ci, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) AbstractClientPlayer player) {
+        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) ci.cancel();
     }
-    //?} else {
-    /^@WrapOperation(
-            method = "submitHandsWithItems",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
-            )
-    )
-    private void scaleme$drawArm(ItemInHandRenderer renderer, AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
-                                 float attack, ItemStack stack, float inverseArmHeight, PoseStack poseStack,
-                                 MultiBufferSource bufferSource, int lightCoords, Operation<Void> original) {
-        if (hand == InteractionHand.OFF_HAND && HeldItemTransform.hidesOffHand(player)) return;
-        // The arm's settings follow the stack it draws until it is done, even if another mod cancels the drawing.
-        // inverseArmHeight is how far the arm is lowered for the equip animation.
-        float lowered = HandAnimations.startDrawing(hand, stack, inverseArmHeight);
-        try {
-            original.call(renderer, player, frameInterp, xRot, hand, SwingRepeats.progress(hand, attack), stack, lowered, poseStack, bufferSource, lightCoords);
-        } finally {
-            HandOverrides.stopDrawing(hand);
-        }
+
+    // inverseArmHeight, how far the arm is lowered for the equip animation. Declared before the swing, which reads the
+    // settings of the stack this starts drawing.
+    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 3)
+    private float scaleme$startArm(float inverseArmHeight, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) ItemStack stack) {
+        return HandAnimations.startDrawing(hand, stack, inverseArmHeight);
     }
-    ^///?}
+
+    @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+    private float scaleme$holdSwing(float attack, @Local(argsOnly = true) InteractionHand hand) {
+        return SwingRepeats.progress(hand, attack);
+    }
+
+    @Inject(method = "submitHandsWithItems", at = @At("RETURN"))
+    private void scaleme$endArms(CallbackInfo ci) {
+        HandOverrides.stopDrawing();
+    }
     *///?}
 }
