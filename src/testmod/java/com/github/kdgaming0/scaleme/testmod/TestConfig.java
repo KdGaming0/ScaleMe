@@ -48,6 +48,7 @@ final class TestConfig {
             // Hypixel code only exists on 1.21.9 and newer.
             //? if >=1.21.9
             HypixelParty.onPartyInfo(false, List.of());
+
             // Only in memory; a scene that saves a preset writes the instance's file, which runTestWorld deletes.
             Field ownPresets = UserHandPresets.class.getDeclaredField("presets");
             ownPresets.setAccessible(true);

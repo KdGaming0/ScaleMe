@@ -1,9 +1,8 @@
 package com.github.kdgaming0.scaleme.mixin;
 
-import com.github.kdgaming0.scaleme.config.ScaleMeConfig;
 import com.github.kdgaming0.scaleme.util.EntityScales;
+import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 // Render states arrived in 1.21.2; before, the renderer draws from the entity.
 import net.minecraft.world.entity.Entity;
@@ -15,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >=1.21.2 {
-import com.github.kdgaming0.scaleme.util.NameTagScales;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //?} else {
@@ -34,12 +32,7 @@ public abstract class LivingEntityRendererMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;")
     )
     private Entity scaleme$showOwnNameTag(Entity cameraEntity) {
-        if (!ScaleMeConfig.modEnabled || !ScaleMeConfig.showOwnNameTag) return cameraEntity;
-
-        Minecraft minecraft = Minecraft.getInstance();
-        if (cameraEntity != minecraft.player || minecraft.options.getCameraType().isFirstPerson()) return cameraEntity;
-
-        return null;
+        return NameTagScales.showOwnWorldNameTag(cameraEntity) ? null : cameraEntity;
     }
 
     //? if >=1.21.2 {

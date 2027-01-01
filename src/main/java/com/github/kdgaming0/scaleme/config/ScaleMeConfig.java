@@ -94,7 +94,7 @@ public class ScaleMeConfig extends MidnightConfig {
     public static boolean nameTagsThroughWalls = true;
 
     @Entry(category = SCALE)
-    public static boolean showOwnNameTag = false;
+    public static OwnNameTag showOwnNameTag = OwnNameTag.OFF;
 
     @Entry(category = SCALE, isSlider = true, min = 1, max = 64)
     public static int nameTagMaxDistance = 64;
@@ -599,6 +599,18 @@ public class ScaleMeConfig extends MidnightConfig {
 
     @Entry(category = VIEW, isSlider = true, min = -100, max = 100)
     public static int totemAnimationHeight = 0;
+
+    public enum OwnNameTag {
+        OFF, THIRD_PERSON, INVENTORY, BOTH;
+
+        public boolean inThirdPerson() {
+            return this == THIRD_PERSON || this == BOTH;
+        }
+
+        public boolean inInventory() {
+            return this == INVENTORY || this == BOTH;
+        }
+    }
 
     public enum PerspectiveCycle {VANILLA, SKIP_FRONT, SKIP_BACK}
 

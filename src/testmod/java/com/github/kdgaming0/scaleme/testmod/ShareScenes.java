@@ -110,11 +110,13 @@ final class ShareScenes {
                 "A code with Your Size 99, an unknown setting, a word for a number and an unknown choice was pasted: you are "
                         + "five times as tall, the largest the slider allows, and nothing else changed. The log has no SMOKE PROBLEM lines.", () -> {
                     pasteAll(code("{\"version\":1,\"parts\":{\"size\":{\"ownerScale\":99,\"futureScale\":2,\"othersScale\":\"big\"},"
+                            + "\"nametags\":{\"showOwnNameTag\":true},"
                             + "\"view\":{\"hideOtherPlayersMode\":\"FUTURE_MODE\"}}}"));
                     if (ScaleMeConfig.ownerScale != 5.0F || ScaleMeConfig.othersScale != 1.0F
+                            || ScaleMeConfig.showOwnNameTag != ScaleMeConfig.OwnNameTag.THIRD_PERSON
                             || ScaleMeConfig.hideOtherPlayersMode != ScaleMeConfig.HideOtherPlayers.OFF)
-                        TestSmoke.problem("share code: the hand-edited code gave owner {}, others {}, hide {}",
-                                ScaleMeConfig.ownerScale, ScaleMeConfig.othersScale, ScaleMeConfig.hideOtherPlayersMode);
+                        TestSmoke.problem("share code: the hand-edited code gave owner {}, others {}, ownTag {}, hide {}",
+                                ScaleMeConfig.ownerScale, ScaleMeConfig.othersScale, ScaleMeConfig.showOwnNameTag, ScaleMeConfig.hideOtherPlayersMode);
                 }));
         s.add(new Scene("Share", "Refused codes", PLAYERS,
                 "Nothing changes. The log lists five codes rejected as expected and has no SMOKE PROBLEM lines.", () -> {

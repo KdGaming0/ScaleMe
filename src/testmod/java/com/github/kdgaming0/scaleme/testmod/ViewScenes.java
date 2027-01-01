@@ -81,7 +81,7 @@ final class ViewScenes {
                 () -> ScaleMeConfig.scrollZoom = false).camera(BACK));
         s.add(new Scene("View", "Own name tag", PLAYERS,
                 "Your name tag shows above you in third person, and is gone in first person.",
-                () -> ScaleMeConfig.showOwnNameTag = true).camera(BACK));
+                () -> ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.THIRD_PERSON).camera(BACK));
         s.add(new Scene("View", "Hide other players", PLAYERS,
                 "Notch is gone, while the NPC and you are still visible.",
                 () -> ScaleMeConfig.hideOtherPlayersMode = ScaleMeConfig.HideOtherPlayers.EVERYWHERE).camera(BACK));

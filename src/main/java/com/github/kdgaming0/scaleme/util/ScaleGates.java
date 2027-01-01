@@ -29,6 +29,9 @@ public final class ScaleGates {
     }
 
     public static void refresh() {
+        //? if <1.21.2
+        //InventoryModels.endDrawing();
+
         if (!ScaleMeConfig.modEnabled) {
             sizes = false;
             otherEntities = false;

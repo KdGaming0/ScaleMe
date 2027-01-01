@@ -163,7 +163,7 @@ final class MenuScenes {
                         + "First Person / Back View / Front View buttons on top, Back View pressed in.",
                 () -> {
                     ScaleMeConfig.thirdPersonCrosshair = ScaleMeConfig.ThirdPersonCrosshair.BOTH;
-                    ScaleMeConfig.showOwnNameTag = true;
+                    ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.THIRD_PERSON;
                 }).menu(3));
         s.add(new Scene("Menu", "View page: SkyBlock islands", PLAYERS,
                 "On SkyBlock's Hub, with the Dungeon Hub seen before. Under Hide Other Players: Only on Chosen Islands ON, "

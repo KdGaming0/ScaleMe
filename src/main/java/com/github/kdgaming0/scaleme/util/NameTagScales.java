@@ -26,6 +26,15 @@ public final class NameTagScales {
     private NameTagScales() {
     }
 
+    public static boolean showOwnWorldNameTag(Entity cameraEntity) {
+        if (!ScaleMeConfig.modEnabled || !ScaleMeConfig.showOwnNameTag.inThirdPerson()) return false;
+        //? if <1.21.2
+        //if (InventoryModels.isDrawing()) return false;
+
+        Minecraft minecraft = Minecraft.getInstance();
+        return cameraEntity == minecraft.player && !minecraft.options.getCameraType().isFirstPerson();
+    }
+
     public static float nameTagScale(Entity entity) {
         if (!ScaleGates.tags || isTagSizeLimited(entity)) return 1.0F;
         if (entity instanceof Player player && !EntityScales.isOwner(player)) {

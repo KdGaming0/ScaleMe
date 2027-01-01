@@ -7,6 +7,7 @@ import com.github.kdgaming0.scaleme.platform.Platform;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.util.Mth;
 
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 
 /**
  * Creates Scale Me's config directory at {@code config/scaleme/} and carries 3.x configs {@code config/scaleme.json} over to 4.0's
@@ -43,9 +45,18 @@ public final class ConfigFiles {
     public static void prepare() {
         try {
             Files.createDirectories(DIR);
-            Path old = CONFIG.resolve(ScaleMe.MOD_ID + ".json");
-            Path settings = file("settings");
-            if (!Files.exists(old) || Files.exists(settings)) return;
+        } catch (IOException e) {
+            ScaleMe.LOGGER.error("Couldn't create Scale Me's config folder", e);
+            return;
+        }
+        Path settings = file("settings");
+        if (Files.exists(settings)) {
+            migrateSettings(settings);
+            return;
+        }
+        Path old = CONFIG.resolve(ScaleMe.MOD_ID + ".json");
+        if (!Files.exists(old)) return;
+        try {
             JsonObject json = JsonParser.parseString(Files.readString(old)).getAsJsonObject();
             if (!json.has("playerScale")) return;
             Files.writeString(settings, JsonListFile.GSON.toJson(fromVersion3(json)));
@@ -53,6 +64,35 @@ public final class ConfigFiles {
             ScaleMe.LOGGER.info("Carried the Scale Me 3 settings over, the old file is kept as settings-3.x.json");
         } catch (IOException | RuntimeException e) {
             ScaleMe.LOGGER.error("Couldn't carry Scale Me 3's settings over", e);
+        }
+    }
+
+    // Upgrades a single setting value whose JSON format changed in 4.x.
+    static JsonElement upgradeField(String name, JsonElement value) {
+        if ("showOwnNameTag".equals(name) && value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean()) {
+            return new JsonPrimitive(value.getAsBoolean() ? "THIRD_PERSON" : "OFF");
+        }
+        return value;
+    }
+
+    // Upgrades settings whose format changed in 4.x before MidnightLib reads the file.
+    private static void migrateSettings(Path settings) {
+        try {
+            JsonElement parsed = JsonParser.parseString(Files.readString(settings));
+            if (!parsed.isJsonObject()) return;
+            JsonObject json = parsed.getAsJsonObject();
+            boolean changed = false;
+            for (String key : List.copyOf(json.keySet())) {
+                JsonElement original = json.get(key);
+                JsonElement upgraded = upgradeField(key, original);
+                if (upgraded != original) {
+                    json.add(key, upgraded);
+                    changed = true;
+                }
+            }
+            if (changed) Files.writeString(settings, JsonListFile.GSON.toJson(json));
+        } catch (IOException | RuntimeException e) {
+            ScaleMe.LOGGER.error("Couldn't upgrade Scale Me's settings", e);
         }
     }
 
@@ -103,7 +143,7 @@ public final class ConfigFiles {
         boolean front = on(old, "enableCrosshairInThirdPersonFront");
         if (back || front) json.addProperty("thirdPersonCrosshair", back && front ? "BOTH" : back ? "BACK" : "FRONT");
         if (on(old, "disableSelfieCam")) json.addProperty("perspectiveCycle", "SKIP_FRONT");
-        flag(old, "showOwnNametagInThirdPerson", json, "showOwnNameTag", true);
+        if (on(old, "showOwnNametagInThirdPerson")) json.addProperty("showOwnNameTag", "THIRD_PERSON");
         if (on(old, "hidePlayers") && !on(old, "hidePlayersOnlyOnSkyblock")) {
             json.addProperty("hideOtherPlayersMode", "EVERYWHERE");
         }

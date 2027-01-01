@@ -1,3 +1,6 @@
+## Update 4.0.5
+- **Show Your Own Name Tag** can now also display your name tag on the player model in the inventory (choose **Off**, **Third Person**, **Inventory**, or **Both**), fitted inside the preview box with your name tag size and style settings.
+
 ## Update 4.0.4
 - Fixed players and mobs quickly growing and shrinking on Lunar Client when their size is changed and Lunar's fast entity state option is on.
 - Profilers such as spark no longer count much of Minecraft's own drawing (entities, the HUD and your hands) as Scale Me's.

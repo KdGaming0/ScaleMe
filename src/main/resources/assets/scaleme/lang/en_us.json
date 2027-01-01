@@ -445,7 +445,11 @@
 
 
   "scaleme.midnightconfig.showOwnNameTag": "Show Your Own Name Tag",
-  "scaleme.midnightconfig.showOwnNameTag.tooltip": "Shows your own name above your head while in third person.",
+  "scaleme.midnightconfig.showOwnNameTag.tooltip": "Shows your own name tag above your head in third person, on the model in the inventory, or both.",
+  "scaleme.midnightconfig.enum.OwnNameTag.OFF": "Off",
+  "scaleme.midnightconfig.enum.OwnNameTag.THIRD_PERSON": "Third Person",
+  "scaleme.midnightconfig.enum.OwnNameTag.INVENTORY": "Inventory",
+  "scaleme.midnightconfig.enum.OwnNameTag.BOTH": "Both",
 
   "scaleme.midnightconfig.hideOtherPlayersMode": "Hide Other Players",
   "scaleme.midnightconfig.hideOtherPlayersMode.tooltip": "Stops other players from being drawn, everywhere or only close to you. Useful in crowded areas.\nNPCs and players set to Always Show in a player override stay visible.",

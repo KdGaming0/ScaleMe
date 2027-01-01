@@ -154,6 +154,7 @@ public enum SharePart {
         for (Field field : fields()) {
             JsonElement element = json.get(field.getName());
             if (element == null) continue;
+            element = ConfigFiles.upgradeField(field.getName(), element);
             Object value;
             try {
                 value = GSON.fromJson(element, field.getGenericType());

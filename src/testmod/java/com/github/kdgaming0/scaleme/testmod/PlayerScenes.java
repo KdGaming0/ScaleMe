@@ -42,6 +42,25 @@ final class PlayerScenes {
                 "Your Size is 0.5: the model in the inventory is half size, in the middle of the black box "
                         + "(standing at the bottom of it on 1.20.1).",
                 () -> ScaleMeConfig.ownerScale = 0.5F).inventory());
+        s.add(new Scene("Players", "Inventory name tag", PLAYERS,
+                "Show Your Own Name Tag is Inventory: your own name tag sits cleanly above your head inside the black preview box.",
+                () -> ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.INVENTORY).inventory());
+        s.add(new Scene("Players", "Inventory name tag, large", PLAYERS,
+                "Your Size is 3 with Inventory name tag: the model fills the preview box right down to the bottom and stays capped below the name tag with no overlap.", () -> {
+                    ScaleMeConfig.ownerScale = 3.0F;
+                    ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.INVENTORY;
+                }).inventory());
+        s.add(new Scene("Players", "Inventory name tag, styled", PLAYERS,
+                "Your Size is 0.5 with a larger, shadowed, darker-backed name tag fitted cleanly inside the black box above the smaller model's head.", () -> {
+                    ScaleMeConfig.ownerScale = 0.5F;
+                    ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.BOTH;
+                    ScaleMeConfig.nameTagScale = 1.4F;
+                    ScaleMeConfig.nameTagShadow = true;
+                    ScaleMeConfig.nameTagBackground = 200;
+                }).inventory());
+        s.add(new Scene("Players", "Inventory name tag, third person only", PLAYERS,
+                "Show Your Own Name Tag is Third Person: no name tag appears on the inventory model, and yours shows in third person when you close it.",
+                () -> ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.THIRD_PERSON).camera(BACK).inventory());
         s.add(new Scene("Players", "Other players", PLAYERS,
                 "Notch is twice as tall, with the name tag above the head. The NPC is normal.",
                 () -> ScaleMeConfig.othersScale = 2.0F));
@@ -70,7 +89,7 @@ final class PlayerScenes {
                     ScaleMeConfig.ownerNameTagScale = 0.5F;
                     ScaleMeConfig.othersNameTagScale = 2.0F;
                     ScaleMeConfig.npcNameTagScale = 3.0F;
-                    ScaleMeConfig.showOwnNameTag = true;
+                    ScaleMeConfig.showOwnNameTag = ScaleMeConfig.OwnNameTag.THIRD_PERSON;
                 }).camera(BACK));
         s.add(new Scene("Players", "Override: name", PLAYER_OVERRIDES,
                 "Technoblade, on the left, is twice as tall with a twice-as-large tag above his head. The NPC and Grian are normal.",
